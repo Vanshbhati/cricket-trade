@@ -7,234 +7,237 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg:#f5f5f7;
-      --panel:#ffffff;
-      --panel2:#f2f2f7;
-      --accent:#0071e3;
-      --accent-dark:#005bb5;
-      --text:#1d1d1f;
-      --muted:#6e6e73;
-      --line:#e5e5ea;
+      --bg:#0c0f15;
+      --panel:#171d2a;
+      --panel2:#20283a;
+      --gold:#dca943;
+      --gold2:#f5d388;
+      --text:#ffffff;
+      --muted:#b8c4d6;
+      --line:#2e3a4f;
     }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; }
     html, body {
       margin:0; padding:0; max-width:100%; overflow-x:hidden;
-      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;
+      font-family:system-ui,-apple-system,sans-serif;
       background:var(--bg); color:var(--text);
-      -webkit-font-smoothing:antialiased;
     }
 
     .topbar {
       position:sticky; top:0; z-index:30;
       display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:nowrap;
-      padding:10px 14px; background:rgba(255,255,255,0.96);
+      padding:10px 12px; background:#0f131b;
       border-bottom:1px solid var(--line);
     }
-    .brand { font-weight:800; letter-spacing:-0.2px; font-size:15px; white-space:nowrap; color:var(--text); flex-shrink:0; }
-    .brand span { color:var(--accent); }
-    .auth-actions { display:flex; gap:7px; align-items:center; flex-wrap:nowrap; flex-shrink:0; }
+    .brand { font-weight:900; letter-spacing:0.6px; font-size:13.5px; white-space:nowrap; color:#ffffff; flex-shrink:0; }
+    .brand span { color:var(--gold2); }
+    .auth-actions { display:flex; gap:6px; align-items:center; flex-wrap:nowrap; flex-shrink:0; }
     .btn-login {
-      background:var(--accent); color:#ffffff; border:none; border-radius:999px;
-      padding:7px 14px; font-weight:600; font-size:12px; cursor:pointer; white-space:nowrap;
+      background:linear-gradient(180deg,var(--gold2),var(--gold));
+      color:#11141a; border:none; border-radius:6px;
+      padding:7px 11px; font-weight:800; font-size:11.5px; cursor:pointer; white-space:nowrap;
     }
-    .btn-login:active { background:var(--accent-dark); }
     .btn-register {
-      background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:999px;
-      padding:7px 14px; font-weight:600; font-size:12px; cursor:pointer; white-space:nowrap;
+      background:#ffffff; color:#0c0f15; border:none; border-radius:6px;
+      padding:7px 11px; font-weight:800; font-size:11.5px; cursor:pointer; white-space:nowrap;
     }
     .pill {
-      background:var(--panel2); border:1px solid var(--line); color:var(--text);
-      padding:6px 11px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap;
+      background:var(--panel2); border:1px solid var(--line); color:#ffffff;
+      padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap;
     }
 
     /* Top Winners Ticker */
     .ticker-wrap {
       width:100%; overflow:hidden; touch-action:pan-y;
-      background:#ffffff; border-bottom:1px solid var(--line); padding:8px 0;
+      background:#131924; border-bottom:1px solid var(--line); padding:8px 0;
     }
     .ticker-track {
-      display:inline-flex; align-items:center; gap:10px;
+      display:inline-flex; align-items:center; gap:12px;
       white-space:nowrap; pointer-events:none; user-select:none;
-      will-change:transform; animation:tickerScroll 46s linear infinite;
+      will-change:transform; animation:tickerScroll 44s linear infinite;
     }
     .ticker-item {
-      font-size:11.5px; font-weight:600; color:#3a3a3c;
-      background:var(--bg); border:1px solid var(--line);
-      padding:4px 11px; border-radius:999px;
+      font-size:11.5px; font-weight:700; color:#f1f5f9;
+      background:#0c0f15; border:1px solid #354259;
+      padding:4px 10px; border-radius:999px;
     }
-    .ticker-item b { color:var(--text); font-weight:700; }
+    .ticker-item b { color:var(--gold2); font-weight:800; }
     @keyframes tickerScroll {
       0% { transform:translate3d(0,0,0); }
       100% { transform:translate3d(-50%,0,0); }
     }
 
-    .wrap { width:100%; max-width:740px; margin:0 auto; padding:14px 14px 96px; }
-    .sec-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:2px 0 12px; }
-    .sec-title { font-size:13px; font-weight:700; color:var(--text); letter-spacing:0.4px; text-transform:uppercase; }
+    .wrap { width:100%; max-width:740px; margin:0 auto; padding:12px 12px 92px; }
+    .sec-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:4px 0 10px; }
+    .sec-title { font-size:12.5px; font-weight:800; color:var(--gold2); letter-spacing:0.8px; text-transform:uppercase; }
     .new-release {
-      font-size:10.5px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase;
-      color:var(--accent); background:#eef6ff; border:1px solid #cce3ff;
-      padding:4px 10px; border-radius:999px; white-space:nowrap;
+      font-size:10.5px; font-weight:800; letter-spacing:0.7px; text-transform:uppercase;
+      color:var(--gold2); background:#182030; border:1px solid #445675;
+      padding:4px 9px; border-radius:999px; white-space:nowrap;
     }
 
     .lobby-grid {
       display:grid; grid-template-columns:repeat(2, minmax(0, 1fr));
-      gap:12px; width:100%;
+      gap:10px; width:100%;
     }
     .game-tile {
       position:relative; display:block; line-height:0;
       width:100%; min-width:0; aspect-ratio:4 / 3;
-      border-radius:16px; overflow:hidden;
-      border:1px solid var(--line); background:var(--panel);
-      box-shadow:0 4px 14px rgba(0,0,0,0.05);
-      cursor:pointer; contain:layout style; content-visibility:auto;
+      border-radius:12px; overflow:hidden;
+      border:1px solid #364359; background:var(--panel);
+      cursor:pointer; transition:border-color 0.14s ease;
     }
-    .game-tile.active { border-color:var(--accent); box-shadow:0 0 0 2px rgba(0,113,227,0.22); }
+    .game-tile.active { border-color:var(--gold2); }
 
     .tile-art {
-      position:absolute; inset:0; width:100%; height:100%;
-      overflow:hidden; background:#e5e5ea;
+      position:absolute; inset:-1px; width:calc(100% + 2px); height:calc(100% + 2px);
+      overflow:hidden; background:#141a26;
     }
     .tile-art img {
       width:100%; height:100%; object-fit:cover; object-position:center;
-      display:block;
+      transform:scale(1.03); filter:contrast(1.06) saturate(1.08); display:block;
     }
     .tile-foot {
       position:absolute; left:0; right:0; bottom:0; z-index:2; line-height:1.2;
-      background:linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.92) 48%, rgba(255,255,255,0.99) 100%);
-      padding:20px 10px 9px; display:flex; justify-content:space-between; align-items:center; gap:6px; min-width:0;
-      border-top:1px solid rgba(0,0,0,0.04);
+      background:linear-gradient(180deg, rgba(12,15,21,0) 0%, rgba(12,15,21,0.84) 52%, rgba(12,15,21,0.98) 100%);
+      padding:20px 8px 8px; display:flex; justify-content:space-between; align-items:center; gap:6px; min-width:0;
     }
     .tile-name {
-      flex:1 1 auto; min-width:0; font-size:10.5px; font-weight:700; letter-spacing:0.5px;
-      text-transform:uppercase; color:var(--text);
+      flex:1 1 auto; min-width:0; font-size:10.5px; font-weight:800; letter-spacing:0.6px;
+      text-transform:uppercase; color:#ffffff;
+      text-shadow:0 1px 4px rgba(0,0,0,0.95);
       white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     }
     .tile-play {
-      flex:0 0 auto; background:var(--text); color:#ffffff;
-      font-size:9.5px; font-weight:700; padding:4px 9px; border-radius:999px; letter-spacing:0.4px;
+      flex:0 0 auto; background:linear-gradient(180deg,var(--gold2),var(--gold));
+      color:#0c0f15; font-size:9.5px; font-weight:900; padding:4px 8px; border-radius:5px; letter-spacing:0.4px;
     }
 
     .toast {
-      margin-top:14px; padding:11px 14px; border-radius:12px;
-      background:var(--panel); border:1px solid var(--line);
-      font-size:11.5px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase;
-      color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      margin-top:12px; padding:10px 12px; border-radius:10px;
+      background:var(--panel); border:1px solid #3c4b66;
+      font-size:11.5px; font-weight:800; letter-spacing:0.6px; text-transform:uppercase;
+      color:var(--gold2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
       display:none;
     }
 
     /* Legal & Risk Footer */
     .legal-footer {
-      margin-top:18px; padding:18px; border-radius:16px;
+      margin-top:16px; padding:15px; border-radius:12px;
       background:var(--panel); border:1px solid var(--line);
-      box-shadow:0 2px 10px rgba(0,0,0,0.04);
-      font-size:12px; line-height:1.62; color:var(--muted);
+      font-size:11.5px; line-height:1.6; color:#cbd5e1;
     }
     .legal-top { display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
     .badge-18 {
-      background:#fff1f2; color:#be123c; border:1px solid #fecdd3;
-      font-weight:700; font-size:10.5px; padding:3px 9px; border-radius:999px; letter-spacing:0.4px;
+      background:#b91c1c; color:#ffffff; border:1px solid #dc2626;
+      font-weight:800; font-size:10.5px; padding:3px 8px; border-radius:5px; letter-spacing:0.6px;
     }
-    .legal-title { font-weight:700; color:var(--text); font-size:12.5px; letter-spacing:0.3px; text-transform:uppercase; }
-    .legal-footer b { color:var(--text); }
+    .legal-title { font-weight:800; color:#ffffff; font-size:12px; letter-spacing:0.6px; text-transform:uppercase; }
+    .legal-footer b { color:#f1f5f9; }
     .legal-footer p { margin:0 0 8px; }
     .legal-footer p:last-child { margin-bottom:0; }
 
     /* Permanent Bottom-Right Floating Telegram Button */
     .tg-fab {
-      position:fixed; right:16px; bottom:72px; z-index:40;
+      position:fixed; right:16px; bottom:70px; z-index:40;
       width:56px; height:56px; border-radius:999px;
-      border:1px solid rgba(0,0,0,0.08); background:#0071e3;
-      box-shadow:0 10px 24px rgba(0,113,227,0.32);
+      border:1.5px solid var(--gold2); background:#1d8fe1;
+      box-shadow:0 10px 24px rgba(0,0,0,0.55);
       display:flex; align-items:center; justify-content:center;
-      cursor:pointer;
+      cursor:pointer; transition:background-color 0.15s ease, transform 0.15s ease;
     }
-    .tg-fab:active { background:var(--accent-dark); }
+    .tg-fab:hover { background:#147bc7; }
+    .tg-fab:active { transform:scale(0.95); }
     .tg-fab svg { width:26px; height:26px; fill:#ffffff; transform:translateX(-1px); }
 
-    /* Bottom Dock (Live Players Left, 18+ Right) */
+    /* Bottom Dock */
     .bottom-dock {
       position:fixed; left:0; right:0; bottom:0; z-index:30;
-      height:54px; padding:0 14px;
-      background:rgba(255,255,255,0.97); border-top:1px solid var(--line);
+      height:52px; padding:0 14px;
+      background:#0f131b; border-top:1px solid var(--line);
       display:flex; align-items:center; justify-content:space-between; gap:10px;
       font-size:11.5px; color:var(--muted);
     }
     .dock-live {
       display:inline-flex; align-items:center; gap:7px;
-      background:var(--bg); border:1px solid var(--line);
-      padding:6px 12px; border-radius:999px;
-      font-weight:700; letter-spacing:0.4px; color:var(--text);
+      background:linear-gradient(180deg,#1a2436,#131b28);
+      border:1px solid #3c5173;
+      padding:6px 11px; border-radius:999px;
+      font-weight:800; letter-spacing:0.6px; color:#ffffff;
       font-variant-numeric:tabular-nums;
     }
-    .dock-dot { width:8px; height:8px; border-radius:999px; background:#34c759; }
+    .dock-dot {
+      width:8px; height:8px; border-radius:999px;
+      background:#22c55e; box-shadow:0 0 6px rgba(34,197,94,0.65);
+    }
     .dock-18 {
-      font-weight:700; letter-spacing:0.6px; color:#be123c;
-      background:#fff1f2; border:1px solid #fecdd3;
-      padding:6px 12px; border-radius:999px;
+      font-weight:900; letter-spacing:0.9px; color:#ffffff;
+      background:linear-gradient(180deg,#b91c1c,#7f1d1d);
+      border:1px solid #ef4444;
+      padding:6px 12px; border-radius:8px;
     }
 
-    /* Clean Lag-Free Modal Overlay */
+    /* Sharp Blurred Modal Overlay */
     .modal-bg {
       position:fixed; inset:0;
-      background:rgba(29,29,31,0.36);
+      background:rgba(7,10,16,0.72);
+      backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
       display:none; align-items:center; justify-content:center;
-      padding:16px; z-index:50; overscroll-behavior:contain; touch-action:none;
+      padding:14px; z-index:50; overscroll-behavior:contain; touch-action:none;
     }
     .modal {
       position:relative; overflow-y:auto;
-      width:100%; max-width:396px; max-height:90vh;
-      background:var(--panel); border:1px solid var(--line);
-      border-radius:20px; padding:20px;
-      box-shadow:0 20px 44px rgba(0,0,0,0.16);
+      width:100%; max-width:400px; max-height:90vh;
+      background:var(--panel); border:1px solid #3d4c66;
+      border-radius:14px; padding:18px;
+      box-shadow:0 22px 48px rgba(0,0,0,0.65);
       touch-action:pan-y;
     }
     .modal-sub {
-      display:block; font-size:11px; font-weight:700; letter-spacing:0.4px;
-      color:var(--accent); text-transform:uppercase; margin-bottom:4px;
+      display:block; font-size:10.5px; font-weight:800; letter-spacing:0.8px;
+      color:var(--gold2); text-transform:uppercase; margin-bottom:4px;
     }
     .card-hd { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:12px; }
     .close-btn {
-      background:var(--panel2); border:1px solid var(--line);
-      color:var(--text); width:30px; height:30px; border-radius:999px; font-size:14px; cursor:pointer;
+      background:var(--panel2); border:1px solid #3d4c66;
+      color:#ffffff; width:30px; height:30px; border-radius:8px; font-size:14px; cursor:pointer;
       flex-shrink:0;
     }
-    .title { font-size:18px; font-weight:700; margin:0; color:var(--text); letter-spacing:-0.2px; }
-    .muted { color:var(--muted); font-size:12px; }
-    .err { color:#be123c; background:#fff1f2; border:1px solid #fecdd3; padding:8px 11px; border-radius:10px; font-size:12px; font-weight:600; margin-top:10px; display:none; }
-    .ok { color:#15803d; background:#f0fdf4; border:1px solid #bbf7d0; padding:8px 11px; border-radius:10px; font-size:12px; font-weight:600; margin-top:10px; display:none; }
+    .title { font-size:16px; font-weight:800; margin:0; color:#ffffff; }
+    .muted { color:#cbd5e1; font-size:12px; }
+    .err { color:#fecaca; background:rgba(153,27,27,0.45); border:1px solid #dc2626; padding:7px 10px; border-radius:7px; font-size:11.5px; font-weight:700; margin-top:9px; display:none; }
+    .ok { color:#bbf7d0; background:rgba(22,101,52,0.45); border:1px solid #16a34a; padding:7px 10px; border-radius:7px; font-size:11.5px; font-weight:700; margin-top:9px; display:none; }
 
-    .field-wrap { position:relative; margin-top:10px; }
-    input, button.full { width:100%; border-radius:12px; font-size:14px; }
+    .field-wrap { position:relative; margin-top:9px; }
+    input, button.full { width:100%; border-radius:8px; font-size:14px; }
     input {
-      background:var(--bg); border:1px solid var(--line); color:var(--text);
-      padding:12px 13px; outline:none;
+      background:#0d121c; border:1px solid #364359; color:#ffffff;
+      padding:11px 12px; outline:none;
     }
-    input::placeholder { color:#8e8e93; }
-    input:focus { border-color:var(--accent); background:#ffffff; }
+    input::placeholder { color:#8fa0b8; }
+    input:focus { border-color:var(--gold2); }
     .toggle-pass {
-      position:absolute; right:12px; top:50%; transform:translateY(-50%);
-      background:none; border:none; color:var(--accent); font-size:11px; font-weight:700; cursor:pointer;
+      position:absolute; right:10px; top:50%; transform:translateY(-50%);
+      background:none; border:none; color:var(--gold2); font-size:10.5px; font-weight:800; cursor:pointer;
     }
     .upload-box {
-      margin-top:10px; padding:12px; border-radius:12px;
-      border:1px dashed #c7c7cc; background:var(--bg);
+      margin-top:9px; padding:11px; border-radius:10px;
+      border:1px dashed #4a5b78; background:#0d121c;
     }
-    .avatar-prev { width:64px; height:64px; border-radius:10px; object-fit:cover; display:none; margin-top:9px; border:1px solid var(--line); }
+    .avatar-prev { width:64px; height:64px; border-radius:8px; object-fit:cover; display:none; margin-top:9px; border:1px solid var(--gold2); }
 
     .tg-pop-body { text-align:center; padding:4px 0 2px; }
-    .tg-pop-heading { font-size:18px; font-weight:700; color:var(--text); margin:0 0 8px; line-height:1.35; letter-spacing:-0.2px; }
-    .tg-pop-desc { font-size:13.5px; color:var(--muted); margin:0 0 16px; line-height:1.5; }
+    .tg-pop-heading { font-size:17px; font-weight:900; color:#ffffff; margin:0 0 8px; line-height:1.35; }
+    .tg-pop-desc { font-size:13px; color:#cbd5e1; margin:0 0 16px; line-height:1.5; }
     .tg-cta {
       display:block; text-align:center; text-decoration:none;
-      background:var(--accent); color:#ffffff;
-      font-weight:700; font-size:14px; padding:12px 16px; border-radius:12px;
+      background:linear-gradient(180deg,#2da4f5,#177ec7);
+      border:1px solid #59b9fc; color:#ffffff;
+      font-weight:900; font-size:14px; padding:12px 16px; border-radius:9px;
+      letter-spacing:0.3px;
     }
-    .tg-cta:active { background:var(--accent-dark); }
-    .tg-pop-foot {
-      margin-top:14px; font-size:11.5px; font-weight:600; color:var(--muted);
-    }
+    .tg-pop-foot { margin-top:14px; font-size:11px; font-weight:700; letter-spacing:0.5px; color:#94a3b8; }
   </style>
 </head>
 <body>
@@ -246,7 +249,7 @@
     </div>
     <div class="auth-actions" id="userActions" style="display:none;">
       <span class="pill" id="balPill">Bal: 0</span>
-      <button class="btn-register" style="padding:6px 12px;" onclick="logout()">LOGOUT</button>
+      <button class="btn-register" style="padding:6px 10px;" onclick="logout()">LOGOUT</button>
     </div>
   </header>
 
@@ -275,20 +278,17 @@
     </footer>
   </main>
 
-  <!-- Permanent Fixed Telegram Support Button -->
   <button class="tg-fab" onclick="openModal('support')" aria-label="Telegram Customer Support" title="Telegram Support">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M21.8 4.4c.3-1.2-.8-2.2-2-1.7L2.9 9.5c-1.2.5-1.1 2.2.1 2.6l4.1 1.3 1.6 5.1c.3 1 1.6 1.3 2.3.5l2.3-2.5 4.5 3.3c.9.7 2.2.2 2.5-.9L21.8 4.4zM8.4 13.1l9.5-6-6.9 7.6-.3 3-2.3-4.6z"/>
     </svg>
   </button>
 
-  <!-- Bottom Dock -->
   <div class="bottom-dock">
     <span class="dock-live"><span class="dock-dot"></span><span id="livePlayersTxt">4,180 LIVE PLAYERS</span></span>
     <span class="dock-18">18+</span>
   </div>
 
-  <!-- Login Modal -->
   <div class="modal-bg" id="loginModal" onclick="if(event.target===this)closeModals()">
     <div class="modal">
       <div class="card-hd">
@@ -300,18 +300,17 @@
       </div>
       <input id="loginMobile" type="tel" maxlength="15" placeholder="Mobile Number" />
       <div class="field-wrap">
-        <input id="loginPass" type="password" placeholder="Password" style="margin-top:0;padding-right:58px;" />
+        <input id="loginPass" type="password" placeholder="Password" style="margin-top:0;padding-right:54px;" />
         <button type="button" class="toggle-pass" onclick="togglePass('loginPass', this)">SHOW</button>
       </div>
-      <button class="full btn-login" style="margin-top:14px;padding:12px;border-radius:12px;" onclick="loginWithMobile()">LOGIN</button>
-      <div style="text-align:center;margin-top:12px;">
-        <button type="button" onclick="openTelegramDirect()" style="background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;">Need help signing in? Telegram Support</button>
+      <button class="full btn-login" style="margin-top:12px;padding:11px;" onclick="loginWithMobile()">LOGIN</button>
+      <div style="text-align:center;margin-top:10px;">
+        <button type="button" onclick="openTelegramDirect()" style="background:none;border:none;color:#cbd5e1;font-size:11.5px;cursor:pointer;">Need help signing in? Telegram Support</button>
       </div>
       <div id="loginErr" class="err"></div>
     </div>
   </div>
 
-  <!-- Register Modal -->
   <div class="modal-bg" id="registerModal" onclick="if(event.target===this)closeModals()">
     <div class="modal">
       <div class="card-hd">
@@ -324,21 +323,20 @@
       <input id="regMobile" type="tel" maxlength="15" placeholder="Mobile Number" />
       <input id="regEmail" type="email" placeholder="Email Address" />
       <div class="field-wrap">
-        <input id="regPass" type="password" placeholder="Create Password (min 6 chars)" style="margin-top:0;padding-right:58px;" />
+        <input id="regPass" type="password" placeholder="Create Password (min 6 chars)" style="margin-top:0;padding-right:54px;" />
         <button type="button" class="toggle-pass" onclick="togglePass('regPass', this)">SHOW</button>
       </div>
       <div class="upload-box">
-        <div class="muted" style="font-weight:600;">Gallery Photo Required</div>
-        <input id="regPhoto" type="file" accept="image/*" onchange="previewPhoto()" style="margin-top:6px;padding:8px;background:#ffffff;" />
+        <div class="muted" style="font-weight:700;">Gallery Photo Required</div>
+        <input id="regPhoto" type="file" accept="image/*" onchange="previewPhoto()" style="margin-top:6px;padding:8px;" />
         <img id="photoPrev" class="avatar-prev" alt="Preview" />
       </div>
-      <button class="full btn-login" style="margin-top:14px;padding:12px;border-radius:12px;" onclick="registerUser()">CREATE ACCOUNT</button>
+      <button class="full btn-register" style="margin-top:12px;padding:11px;" onclick="registerUser()">CREATE ACCOUNT</button>
       <div id="regErr" class="err"></div>
       <div id="regOk" class="ok"></div>
     </div>
   </div>
 
-  <!-- Telegram Support Modal -->
   <div class="modal-bg" id="supportModal" onclick="if(event.target===this)closeModals()">
     <div class="modal">
       <div class="card-hd">
@@ -426,7 +424,7 @@
     function renderLobby() {
       lobbyGrid.innerHTML = GAMES.map(g => `
         <div class="game-tile ${g.id === activeGame.id ? "active" : ""}" onclick="selectGame('${g.id}')">
-          <div class="tile-art"><img src="${IMG_FOLDER}${g.file}" alt="${g.name}" loading="lazy" decoding="async" /></div>
+          <div class="tile-art"><img src="${IMG_FOLDER}${g.file}" alt="${g.name}" loading="lazy" /></div>
           <div class="tile-foot"><span class="tile-name">${g.name}</span><span class="tile-play">PLAY</span></div>
         </div>
       `).join("");
