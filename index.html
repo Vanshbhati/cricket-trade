@@ -47,7 +47,7 @@
       100% { transform:translate3d(-50%,0,0); }
     }
 
-    .wrap { width:100%; max-width:740px; margin:0 auto; padding:12px; padding-bottom:58px; }
+    .wrap { width:100%; max-width:740px; margin:0 auto; padding:12px; padding-bottom:110px; }
     .sec-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:4px 0 10px; }
     .sec-title { font-size:14px; font-weight:900; color:var(--gold2); text-transform:uppercase; }
 
@@ -58,108 +58,93 @@
       width:100%;
     }
     .game-tile {
-      position:relative;
-      display:block;
-      line-height:0;
-      width:100%; min-width:0;
-      aspect-ratio:4 / 3;
-      border-radius:14px;
-      overflow:hidden;
-      border:1px solid rgba(255,255,255,0.18);
-      background:var(--panel);
-      cursor:pointer;
-      box-shadow:0 8px 18px rgba(0,0,0,0.3);
+      position:relative; display:block; line-height:0;
+      width:100%; min-width:0; aspect-ratio:4 / 3;
+      border-radius:14px; overflow:hidden;
+      border:1px solid rgba(255,255,255,0.18); background:var(--panel);
+      cursor:pointer; box-shadow:0 8px 18px rgba(0,0,0,0.3);
       transition:transform 0.14s ease, border-color 0.14s ease;
     }
     .game-tile:active { transform:scale(0.98); }
     .game-tile.active { border-color:var(--gold2); box-shadow:0 0 0 2px var(--gold2); }
 
-    .tile-art {
-      position:absolute; inset:-1px; width:calc(100% + 2px); height:calc(100% + 2px);
-      overflow:hidden; background:#1c2536;
-    }
-    .tile-art img {
-      width:100%; height:100%;
-      object-fit:cover; object-position:center;
-      transform:scale(1.04);
-      display:block;
-    }
+    .tile-art { position:absolute; inset:-1px; width:calc(100% + 2px); height:calc(100% + 2px); overflow:hidden; background:#1c2536; }
+    .tile-art img { width:100%; height:100%; object-fit:cover; object-position:center; transform:scale(1.04); display:block; }
     .tile-foot {
-      position:absolute; left:0; right:0; bottom:0; z-index:2;
-      line-height:1.2;
+      position:absolute; left:0; right:0; bottom:0; z-index:2; line-height:1.2;
       background:linear-gradient(180deg, rgba(18,23,34,0) 0%, rgba(18,23,34,0.86) 52%, rgba(18,23,34,0.98) 100%);
-      padding:20px 8px 8px;
-      display:flex; justify-content:space-between; align-items:center; gap:6px;
-      min-width:0;
+      padding:20px 8px 8px; display:flex; justify-content:space-between; align-items:center; gap:6px; min-width:0;
     }
     .tile-name {
-      flex:1 1 auto; min-width:0;
-      font-size:11px; font-weight:900; letter-spacing:0.6px;
-      text-transform:uppercase;
-      color:#fff7dc;
+      flex:1 1 auto; min-width:0; font-size:11px; font-weight:900; letter-spacing:0.6px;
+      text-transform:uppercase; color:#fff7dc;
       text-shadow:0 2px 6px rgba(0,0,0,0.95), 0 0 8px rgba(247,213,124,0.35);
       white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     }
     .tile-play {
-      flex:0 0 auto;
-      background:linear-gradient(180deg,var(--gold2),var(--gold));
-      color:#141007; font-size:9.5px; font-weight:900;
-      padding:4px 8px; border-radius:6px; letter-spacing:0.4px;
+      flex:0 0 auto; background:linear-gradient(180deg,var(--gold2),var(--gold));
+      color:#141007; font-size:9.5px; font-weight:900; padding:4px 8px; border-radius:6px; letter-spacing:0.4px;
     }
 
-    .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:12px; }
-    .card-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
-    .title { font-size:15px; font-weight:800; margin:0; }
-    .muted { color:var(--muted); font-size:12px; }
-    .err { color:#fecaca; background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.5); padding:8px 10px; border-radius:8px; font-size:12px; margin-top:8px; display:none; }
-    .ok { color:#bbf7d0; background:rgba(34,197,94,0.18); border:1px solid rgba(34,197,94,0.5); padding:8px 10px; border-radius:8px; font-size:12px; margin-top:8px; display:none; }
-    canvas { width:100%; height:260px; background:#0d1320; border:1px solid var(--line); border-radius:10px; display:block; touch-action:manipulation; }
-    input, button.full { width:100%; border-radius:8px; font-size:14px; }
-    input { background:#101622; border:1px solid var(--line); color:#fff; padding:10px 12px; margin-top:8px; }
-    .btn-green { background:#16a34a; color:#fff; border:none; padding:11px; font-weight:800; cursor:pointer; margin-top:8px; }
-    .btn-blue { background:#2563eb; color:#fff; border:none; padding:11px; font-weight:800; cursor:pointer; margin-top:8px; }
-    .row { display:flex; gap:8px; } .row > * { flex:1; min-width:0; }
-    .qr { max-width:200px; width:100%; border-radius:8px; display:block; margin:8px auto; }
-    .avatar-prev { width:64px; height:64px; border-radius:10px; object-fit:cover; display:none; margin-top:8px; }
-    .mini-box { background:#101622; border:1px solid var(--line); border-radius:10px; padding:16px; text-align:center; }
-    .big-num { font-size:30px; font-weight:900; color:var(--gold2); margin:8px 0; }
-    .mines-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:10px; }
-    .mcell { background:#243046; border:1px solid #475569; color:#fff; padding:14px 0; border-radius:8px; font-weight:900; cursor:pointer; }
-    .mcell.safe { background:#15803d; border-color:#4ade80; }
-    .mcell.boom { background:#b91c1c; border-color:#f87171; }
+    .toast {
+      margin-top:12px; padding:10px 12px; border-radius:10px;
+      background:var(--panel2); border:1px solid var(--line);
+      font-size:12.5px; color:#f8fafc; display:none;
+    }
+
+    /* Legal & Risk Footer */
+    .legal-footer {
+      margin-top:20px; padding:16px; border-radius:14px;
+      background:#151c29; border:1px solid var(--line);
+      font-size:11.5px; line-height:1.58; color:#cbd5e1;
+    }
+    .legal-top { display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+    .badge-18 {
+      background:#dc2626; color:#fff; font-weight:900; font-size:11px;
+      padding:3px 8px; border-radius:6px; letter-spacing:0.5px;
+    }
+    .legal-title { font-weight:900; color:var(--gold2); font-size:13px; text-transform:uppercase; }
+    .legal-footer p { margin:0 0 8px; }
+    .legal-footer p:last-child { margin-bottom:0; }
+
+    /* Permanent Bottom-Right Floating Telegram Button */
+    .tg-fab {
+      position:fixed; right:16px; bottom:18px; z-index:40;
+      width:60px; height:60px; border-radius:999px; border:2px solid rgba(255,255,255,0.28);
+      background:linear-gradient(145deg, #38bdf8, #0284c7);
+      box-shadow:0 12px 28px rgba(2,132,199,0.52), 0 0 0 4px rgba(56,189,248,0.18);
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; transition:transform 0.16s ease;
+    }
+    .tg-fab:active { transform:scale(0.94); }
+    .tg-fab svg { width:30px; height:30px; fill:#fff; transform:translateX(-1px); }
 
     /* Blurred Modal Overlay */
     .modal-bg {
       position:fixed; inset:0;
-      background:rgba(10,14,22,0.52);
-      backdrop-filter:blur(8px);
-      -webkit-backdrop-filter:blur(8px);
+      background:rgba(10,14,22,0.56);
+      backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
       display:none; align-items:center; justify-content:center;
       padding:14px; z-index:50; overscroll-behavior:contain; touch-action:none;
     }
     .modal {
       width:100%; max-width:400px; max-height:90vh; overflow-y:auto;
       background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px;
-      box-shadow:0 18px 40px rgba(0,0,0,0.55);
-      touch-action:pan-y;
+      box-shadow:0 18px 40px rgba(0,0,0,0.55); touch-action:pan-y;
     }
-
-    /* Bottom Thin Floating Support Ticker */
-    .bottom-ticker {
-      position:fixed; bottom:0; left:0; right:0; z-index:25;
-      overflow:hidden; touch-action:pan-y;
-      background:#171f2e;
-      border-top:1px solid rgba(247,213,124,0.42);
-      padding:7px 0;
+    .card-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+    .title { font-size:15px; font-weight:800; margin:0; }
+    .muted { color:var(--muted); font-size:12px; }
+    .err { color:#fecaca; background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.5); padding:8px 10px; border-radius:8px; font-size:12px; margin-top:8px; display:none; }
+    .ok { color:#bbf7d0; background:rgba(34,197,94,0.18); border:1px solid rgba(34,197,94,0.5); padding:8px 10px; border-radius:8px; font-size:12px; margin-top:8px; display:none; }
+    input, button.full { width:100%; border-radius:8px; font-size:14px; }
+    input { background:#101622; border:1px solid var(--line); color:#fff; padding:10px 12px; margin-top:8px; }
+    .avatar-prev { width:64px; height:64px; border-radius:10px; object-fit:cover; display:none; margin-top:8px; }
+    .tg-cta {
+      display:block; text-align:center; text-decoration:none; margin-top:12px;
+      background:linear-gradient(135deg,#38bdf8,#0284c7); color:#fff;
+      font-weight:800; font-size:13px; padding:11px; border-radius:8px;
     }
-    .bottom-ticker-track {
-      display:inline-flex; align-items:center; gap:36px;
-      white-space:nowrap; pointer-events:none; user-select:none;
-      font-size:11.5px; font-weight:700; color:#f8fafc; letter-spacing:0.2px;
-      will-change:transform;
-      animation: tickerScroll 26s linear infinite;
-    }
-    .bottom-ticker-track span b { color:var(--gold2); }
   </style>
 </head>
 <body>
@@ -186,66 +171,28 @@
     </div>
     <div class="lobby-grid" id="lobbyGrid"></div>
 
-    <section class="card" id="stageCard">
-      <div class="card-hd">
-        <h2 class="title" id="stageTitle">SKY MULTIPLIER</h2>
-        <span class="pill" id="stageMult">1x</span>
-      </div>
-      <div id="canvasStage">
-        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
-          <span>Score: <b id="scoreTxt">0</b> / 10000</span>
-          <span>Run: <b id="runValTxt">0</b></span>
-          <span>Mode: <b id="modeTxt">FLAPPY</b></span>
-        </div>
-        <canvas id="game" width="460" height="260"></canvas>
-        <div class="row">
-          <button class="full btn-green" onclick="startAllInRun()">PLAY ALL-IN</button>
-          <button class="full btn-blue" onclick="flap()">FLAP / BOOST</button>
-        </div>
-      </div>
-      <div id="miniStage" style="display:none;">
-        <div class="mini-box">
-          <div class="muted" id="miniSub">Tap Play All-In to lock current balance</div>
-          <div class="big-num" id="miniDisplay">READY</div>
-          <div id="minesBoard" class="mines-grid" style="display:none;"></div>
-        </div>
-        <div class="row">
-          <button class="full btn-green" onclick="playMiniGame()">PLAY ALL-IN</button>
-          <button class="full btn-blue" id="cashoutBtn" style="display:none;" onclick="cashoutMini()">CASHOUT</button>
-        </div>
-      </div>
-      <div id="gameErr" class="err"></div>
-      <div id="gameOk" class="ok"></div>
-    </section>
+    <div class="toast" id="statusToast"></div>
 
-    <section class="card" id="depositSection">
-      <h3 class="title">Deposit (Scanner + Telegram SS)</h3>
-      <img id="qrImg" class="qr" alt="Payment QR" />
-      <input id="depAmt" type="number" placeholder="Deposit Amount (e.g. 500)" />
-      <input id="depRef" placeholder="UTR / Transaction Note" />
-      <button class="full btn-green" onclick="logRequest('deposit')">SUBMIT DEPOSIT</button>
-      <a id="tgLink" target="_blank" style="display:block;text-align:center;margin-top:8px;color:#f7d57c;font-size:13px;">Telegram par Screenshot Bhejo</a>
-      <div id="reqErr" class="err"></div>
-      <div id="reqOk" class="ok"></div>
-    </section>
-
-    <section class="card" id="withdrawSection">
-      <h3 class="title">Withdraw Request</h3>
-      <input id="wdAmt" type="number" placeholder="Withdraw Amount" />
-      <input id="wdNote" placeholder="UPI ID / Telegram Handle" />
-      <button class="full btn-blue" onclick="logRequest('withdraw')">REQUEST WITHDRAW</button>
-    </section>
+    <footer class="legal-footer">
+      <div class="legal-top">
+        <span class="badge-18">18+ ONLY</span>
+        <span class="legal-title">Terms, Conditions & Risk Disclosure</span>
+      </div>
+      <p><b>Age Restriction (18+):</b> This platform is strictly intended for individuals aged 18 years and older. By accessing or using SkyMultiplier.io, you confirm that you meet the legal age requirement in your jurisdiction.</p>
+      <p><b>Financial & Money Risk:</b> All games, multipliers, and virtual/credit balances carry high risk. Outcomes can be unpredictable and may result in partial or total loss of funds. Never deposit or stake money you cannot afford to lose.</p>
+      <p><b>No Liability / Disclaimer:</b> SkyMultiplier.io, its owners, operators, and affiliates are not responsible or liable for any financial losses, missed multipliers, technical interruptions, network delays, or third-party payment/Telegram issues. All participation is entirely at your own sole risk and discretion.</p>
+      <p><b>Privacy & Support Policy:</b> Account details and uploaded images are used solely for basic access checks. For support, queries, or account assistance, reach out exclusively via our official Telegram support channel.</p>
+    </footer>
   </main>
 
-  <div class="bottom-ticker" aria-label="Support notice">
-    <div class="bottom-ticker-track">
-      <span>Facing any issue? Message us on <b>Telegram</b> and your problem will be solved quickly.</span>
-      <span>Need help with deposit, withdrawal or login? Contact us on <b>Telegram</b> for fast support.</span>
-      <span>Facing any issue? Message us on <b>Telegram</b> and your problem will be solved quickly.</span>
-      <span>Need help with deposit, withdrawal or login? Contact us on <b>Telegram</b> for fast support.</span>
-    </div>
-  </div>
+  <!-- Permanent Fixed Telegram Support Button -->
+  <button class="tg-fab" onclick="openModal('support')" aria-label="Telegram Customer Support" title="Telegram Support">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21.8 4.4c.3-1.2-.8-2.2-2-1.7L2.9 9.5c-1.2.5-1.1 2.2.1 2.6l4.1 1.3 1.6 5.1c.3 1 1.6 1.3 2.3.5l2.3-2.5 4.5 3.3c.9.7 2.2.2 2.5-.9L21.8 4.4zM8.4 13.1l9.5-6-6.9 7.6-.3 3-2.3-4.6z"/>
+    </svg>
+  </button>
 
+  <!-- Login Modal -->
   <div class="modal-bg" id="loginModal" onclick="if(event.target===this)closeModals()">
     <div class="modal">
       <div class="card-hd"><h3 class="title">Login</h3><button onclick="closeModals()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button></div>
@@ -256,6 +203,7 @@
     </div>
   </div>
 
+  <!-- Register Modal -->
   <div class="modal-bg" id="registerModal" onclick="if(event.target===this)closeModals()">
     <div class="modal">
       <div class="card-hd"><h3 class="title">Register</h3><button onclick="closeModals()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button></div>
@@ -271,11 +219,22 @@
     </div>
   </div>
 
+  <!-- Telegram Support Modal -->
+  <div class="modal-bg" id="supportModal" onclick="if(event.target===this)closeModals()">
+    <div class="modal">
+      <div class="card-hd"><h3 class="title">Telegram Customer Support</h3><button onclick="closeModals()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button></div>
+      <p class="muted" style="line-height:1.55;margin:0;">
+        Connect directly with our Telegram support team for account help, login questions, or general assistance. Our team will respond as soon as possible.
+      </p>
+      <a id="tgSupportLink" class="tg-cta" href="#telegram-link-pending" onclick="return handleSupportClick(event)">Connect on Telegram</a>
+      <div id="supportNote" class="err" style="display:none;">Telegram link abhi set nahi hua hai. Jab link ready ho to <b>TG_SUPPORT_URL</b> mein paste kar dena.</div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://djtlsagnookrciqhruiw.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_eXHfNWwFz-aJLtskkPJ_DA_-DIixi4o";
-    const QR_IMAGE_URL = "PASTE_SCANNER_IMAGE_URL_HERE";
-    const TG_USERNAME = "your_telegram_username";
+    const TG_SUPPORT_URL = ""; // Baad mein apna Telegram link yahan daal dena, e.g. "https://t.me/your_support"
     const REQUIRE_SESSION_FOR_SIGNUP_GATE = true;
     const IMG_FOLDER = "./";
 
@@ -290,27 +249,39 @@
     ];
 
     const GAMES = [
-      { id:"flappy",  name:"SKY MULTIPLIER", file:"01_Sky_Multiplier.png", type:"canvas" },
-      { id:"dragon",  name:"DRAGON RUSH",    file:"02_Dragon_Rush.png",    type:"canvas" },
-      { id:"crash",   name:"CRASH SKY",      file:"03_Crash_Sky.png",      type:"canvas" },
-      { id:"spin",    name:"777 GOLD SPIN",  file:"04_777_Gold_Spin.png",  type:"mini"   },
-      { id:"mines",   name:"MINES GRID",     file:"05_Mines_Grid.png",     type:"mini"   },
-      { id:"tower",   name:"TOWER CLIMB",    file:"06_Tower_Climb.png",    type:"mini"   },
-      { id:"dice",    name:"DICE SURGE",     file:"07_Dice_Surge.png",     type:"mini"   },
-      { id:"flip",    name:"COIN FLIP PRO",  file:"08_Coin_Flip_Pro.png",  type:"mini"   },
-      { id:"plinko",  name:"PLINKO DROP",    file:"09_Plinko_Drop.png",    type:"mini"   },
-      { id:"limbo",   name:"LIMBO ROCKET",   file:"10_Limbo_Rocket.png",   type:"mini"   },
-      { id:"wheel",   name:"WHEEL FORTUNE",  file:"11_Wheel_Fortune.png",  type:"mini"   },
-      { id:"cards",   name:"HI-LO CARDS",    file:"12_Hi_Lo_Cards.png",    type:"mini"   },
-      { id:"keno",    name:"KENO BLAST",     file:"13_Keno_Blast.png",     type:"mini"   },
-      { id:"vault",   name:"VAULT RUSH",     file:"14_Vault_Rush.png",     type:"mini"   },
-      { id:"turbo",   name:"TURBO DICE",     file:"15_Turbo_Dice.png",     type:"mini"   },
-      { id:"aviator", name:"CYBER AVIATOR",  file:"16_Cyber_Aviator.png",  type:"canvas" }
+      { id:"flappy",  name:"SKY MULTIPLIER", file:"01_Sky_Multiplier.png" },
+      { id:"dragon",  name:"DRAGON RUSH",    file:"02_Dragon_Rush.png" },
+      { id:"crash",   name:"CRASH SKY",      file:"03_Crash_Sky.png" },
+      { id:"spin",    name:"777 GOLD SPIN",  file:"04_777_Gold_Spin.png" },
+      { id:"mines",   name:"MINES GRID",     file:"05_Mines_Grid.png" },
+      { id:"tower",   name:"TOWER CLIMB",    file:"06_Tower_Climb.png" },
+      { id:"dice",    name:"DICE SURGE",     file:"07_Dice_Surge.png" },
+      { id:"flip",    name:"COIN FLIP PRO",  file:"08_Coin_Flip_Pro.png" },
+      { id:"plinko",  name:"PLINKO DROP",    file:"09_Plinko_Drop.png" },
+      { id:"limbo",   name:"LIMBO ROCKET",   file:"10_Limbo_Rocket.png" },
+      { id:"wheel",   name:"WHEEL FORTUNE",  file:"11_Wheel_Fortune.png" },
+      { id:"cards",   name:"HI-LO CARDS",    file:"12_Hi_Lo_Cards.png" },
+      { id:"keno",    name:"KENO BLAST",     file:"13_Keno_Blast.png" },
+      { id:"vault",   name:"VAULT RUSH",     file:"14_Vault_Rush.png" },
+      { id:"turbo",   name:"TURBO DICE",     file:"15_Turbo_Dice.png" },
+      { id:"aviator", name:"CYBER AVIATOR",  file:"16_Cyber_Aviator.png" }
     ];
 
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    qrImg.src = QR_IMAGE_URL;
-    tgLink.href = `https://t.me/${TG_USERNAME}`;
+    if (TG_SUPPORT_URL) {
+      tgSupportLink.href = TG_SUPPORT_URL;
+      tgSupportLink.target = "_blank";
+      tgSupportLink.rel = "noopener noreferrer";
+    }
+
+    function handleSupportClick(e) {
+      if (!TG_SUPPORT_URL) {
+        e.preventDefault();
+        supportNote.style.display = "block";
+        return false;
+      }
+      return true;
+    }
 
     function renderTicker() {
       const items = WINNERS.map(w => {
@@ -321,54 +292,42 @@
       tickerTrack.innerHTML = items + items;
     }
 
-    let activeGame = GAMES[0], user = null, balance = 0, lockedStake = 0, score = 0, running = false;
-    let bird = { x:75, y:130, vy:0 }, pipes = [], frame = 0, raf = null;
-    let miniMult = 1, minesSafeHits = 0, minePositions = new Set();
-    const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
-
+    let activeGame = GAMES[0], user = null;
     function renderLobby() {
       lobbyGrid.innerHTML = GAMES.map(g => `
         <div class="game-tile ${g.id === activeGame.id ? "active" : ""}" onclick="selectGame('${g.id}')">
-          <div class="tile-art">
-            <img src="${IMG_FOLDER}${g.file}" alt="${g.name}" loading="lazy" />
-          </div>
-          <div class="tile-foot">
-            <span class="tile-name">${g.name}</span>
-            <span class="tile-play">PLAY</span>
-          </div>
+          <div class="tile-art"><img src="${IMG_FOLDER}${g.file}" alt="${g.name}" loading="lazy" /></div>
+          <div class="tile-foot"><span class="tile-name">${g.name}</span><span class="tile-play">PLAY</span></div>
         </div>
       `).join("");
     }
 
     function selectGame(id) {
-      running = false; cancelAnimationFrame(raf);
       activeGame = GAMES.find(g => g.id === id) || GAMES[0];
       renderLobby();
-      stageTitle.textContent = activeGame.name; modeTxt.textContent = activeGame.id.toUpperCase();
-      cashoutBtn.style.display = "none"; minesBoard.style.display = "none"; miniMult = 1; stageMult.textContent = "1x";
-      canvasStage.style.display = activeGame.type === "canvas" ? "block" : "none";
-      miniStage.style.display = activeGame.type === "mini" ? "block" : "none";
-      miniDisplay.textContent = activeGame.name;
-      document.getElementById("stageCard").scrollIntoView({ behavior:"smooth", block:"nearest" });
+      statusToast.style.display = "block";
+      statusToast.textContent = user
+        ? `${activeGame.name} selected. Need help? Tap the Telegram icon at bottom-right.`
+        : `${activeGame.name} selected. Please Login or Register first.`;
     }
 
     function showBox(el, msg) { el.textContent = msg; el.style.display = "block"; }
     function hideBox(el) { el.style.display = "none"; }
-    function showMsg(e, o, t, isErr = true) { hideBox(e); hideBox(o); showBox(isErr ? e : o, t); }
-
     function setBgScrollLock(locked) {
       document.documentElement.style.overflow = locked ? "hidden" : "";
       document.body.style.overflow = locked ? "hidden" : "";
     }
     function openModal(t) {
       closeModals();
-      hideBox(loginErr); hideBox(regErr); hideBox(regOk);
-      document.getElementById(t === "login" ? "loginModal" : "registerModal").style.display = "flex";
+      hideBox(loginErr); hideBox(regErr); hideBox(regOk); supportNote.style.display = "none";
+      const map = { login: "loginModal", register: "registerModal", support: "supportModal" };
+      document.getElementById(map[t]).style.display = "flex";
       setBgScrollLock(true);
     }
     function closeModals() {
       loginModal.style.display = "none";
       registerModal.style.display = "none";
+      supportModal.style.display = "none";
       setBgScrollLock(false);
     }
 
@@ -408,93 +367,7 @@
       user = u; guestActions.style.display = "none"; userActions.style.display = "flex"; userTag.textContent = u.user_metadata?.mobile || u.email;
       let { data: w } = await sb.from("wallets").select("*").eq("id", u.id).maybeSingle();
       if (!w) { const ins = await sb.from("wallets").insert({ id: u.id, username: u.email, coins: 0 }).select().single(); w = ins.data; }
-      balance = Number(w?.coins ?? 0); balPill.textContent = `Bal: ${balance}`;
-    }
-
-    async function lockAllInBalance() {
-      if (!user) { showMsg(gameErr, gameOk, "Error: Pehle LOGIN karo."); return false; }
-      if (balance <= 0) { showMsg(gameErr, gameOk, "Balance 0 hai. Deposit + Telegram SS bhejo."); return false; }
-      lockedStake = balance; balance = 0; balPill.textContent = "Bal: 0";
-      await sb.from("wallets").update({ coins: 0, updated_at: new Date().toISOString() }).eq("id", user.id);
-      return true;
-    }
-
-    function currentMult(s) { return s >= 4000 ? 8 : s >= 2000 ? 4 : s >= 1000 ? 2 : 1; }
-    async function startAllInRun() {
-      if (running || !(await lockAllInBalance())) return;
-      score = 0; frame = 0; bird = { x:75, y:130, vy:-4 }; pipes = []; running = true;
-      showMsg(gameErr, gameOk, `${activeGame.name}: All-in ${lockedStake} locked!`, false);
-      cancelAnimationFrame(raf); loop();
-    }
-    function flap() { if (running) bird.vy = -6.2; }
-    canvas.addEventListener("pointerdown", flap);
-
-    function loop() {
-      if (!running) return;
-      frame++; const speed = score >= 2000 ? 4.5 : 2.9;
-      bird.vy += 0.36; bird.y += bird.vy; score += Math.round(speed * 1.4);
-      if (frame % 72 === 0) pipes.push({ x:canvas.width, top:26 + Math.random() * 98, gap:92 });
-      pipes.forEach(p => p.x -= speed); pipes = pipes.filter(p => p.x > -40);
-      const hit = bird.y < 0 || bird.y > canvas.height - 16 || pipes.some(p => bird.x + 14 > p.x && bird.x < p.x + 34 && (bird.y < p.top || bird.y + 14 > p.top + p.gap));
-      const mult = currentMult(score);
-      scoreTxt.textContent = score; runValTxt.textContent = lockedStake * mult; stageMult.textContent = mult + "x";
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#f7d57c";
-      pipes.forEach(p => { ctx.fillRect(p.x, 0, 34, p.top); ctx.fillRect(p.x, p.top + p.gap, 34, canvas.height); });
-      ctx.fillStyle = "#f8fafc"; ctx.fillRect(bird.x, bird.y, 16, 16);
-      if (score >= 10000) return finishRun(lockedStake * mult, "10000 score complete! WIN!", false);
-      if (hit) return finishRun(0, `Out at ${score} (${mult}x). All-in lost.`, true);
-      raf = requestAnimationFrame(loop);
-    }
-
-    async function playMiniGame() {
-      if (!(await lockAllInBalance())) return;
-      if (activeGame.id === "mines") {
-        miniMult = 1; minesSafeHits = 0; minePositions = new Set();
-        while (minePositions.size < 4) minePositions.add(Math.floor(Math.random() * 25));
-        minesBoard.style.display = "grid";
-        minesBoard.innerHTML = Array.from({ length:25 }, (_, i) => `<button class="mcell" onclick="pickMine(${i},this)">?</button>`).join("");
-        cashoutBtn.style.display = "block"; miniDisplay.textContent = `Stake: ${lockedStake}`; return;
-      }
-      const mults = activeGame.id === "spin" ? [0,0,2,4,8] : [0,2,4];
-      const mult = mults[Math.floor(Math.random() * mults.length)];
-      stageMult.textContent = mult + "x"; miniDisplay.textContent = mult > 0 ? `${mult}x WIN` : "BUST";
-      await finishRun(lockedStake * mult, mult > 0 ? `${activeGame.name}: ${mult}x payout!` : `${activeGame.name}: All-in lost.`, mult === 0);
-    }
-
-    async function pickMine(idx, el) {
-      if (el.disabled) return; el.disabled = true;
-      if (minePositions.has(idx)) {
-        el.classList.add("boom"); el.textContent = "X";
-        minesBoard.querySelectorAll("button").forEach(b => b.disabled = true); cashoutBtn.style.display = "none";
-        miniDisplay.textContent = "BOOM"; await finishRun(0, "Mines mein blast! All-in lost.", true);
-      } else {
-        el.classList.add("safe"); el.textContent = "OK"; minesSafeHits++;
-        miniMult = Number((1 + minesSafeHits * 0.45).toFixed(2));
-        stageMult.textContent = miniMult + "x"; miniDisplay.textContent = `${Math.round(lockedStake * miniMult)}`;
-      }
-    }
-
-    async function cashoutMini() {
-      cashoutBtn.style.display = "none"; minesBoard.querySelectorAll("button").forEach(b => b.disabled = true);
-      const payout = Math.round(lockedStake * miniMult);
-      await finishRun(payout, `Cashed out at ${miniMult}x (${payout})!`, false);
-    }
-
-    async function finishRun(payout, msg, isErr) {
-      running = false; balance = payout; balPill.textContent = `Bal: ${balance}`; showMsg(gameErr, gameOk, msg, isErr);
-      await sb.from("wallets").update({ coins: balance, updated_at: new Date().toISOString() }).eq("id", user.id);
-      await sb.from("trades").insert({ user_id:user.id, match_name:activeGame.name, side:payout>0?"WIN":"OUT", odds:Number(stageMult.textContent.replace("x",""))||1, stake:lockedStake, status:"closed" });
-    }
-
-    async function logRequest(type) {
-      if (!user) return showMsg(reqErr, reqOk, "Error: Pehle LOGIN karo.");
-      const amt = Number(type === "deposit" ? depAmt.value : wdAmt.value);
-      const note = (type === "deposit" ? depRef.value : wdNote.value) || "";
-      if (!amt || amt <= 0) return showMsg(reqErr, reqOk, "Error: Valid amount daalo.");
-      const { error } = await sb.from("coin_requests").insert({ user_id:user.id, type, amount:amt, note, status:"pending" });
-      if (error) return showBox(reqErr, `Error: ${error.message}`);
-      showMsg(reqErr, reqOk, `${type.toUpperCase()} saved. Telegram par SS bhej kar approve karo.`, false);
+      balPill.textContent = `Bal: ${Number(w?.coins ?? 0)}`;
     }
 
     renderTicker();
