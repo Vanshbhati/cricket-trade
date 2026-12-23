@@ -3,74 +3,178 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sky Multiplier Arcade</title>
+  <title>SkyMultiplier.io</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: system-ui, sans-serif; background: #090d16; color: #f8fafc; margin: 0; padding: 14px; }
-    .card { background: #111827; border: 1px solid #24324d; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    canvas { width: 100%; height: 290px; background: #060a12; border-radius: 12px; border: 1px solid #24324d; display: block; touch-action: manipulation; }
-    input, select, button { width: 100%; padding: 10px; margin: 6px 0; border-radius: 10px; border: 1px solid #2c3d5c; background: #090d16; color: #fff; font-size: 14px; box-sizing: border-box; }
-    button { background: #16a34a; border: none; font-weight: 700; cursor: pointer; }
-    button.blue { background: #2563eb; }
-    button.ghost { background: #1e293b; border: 1px solid #334155; }
+    :root {
+      --bg: #0b0d10;
+      --panel: #14181f;
+      --panel2: #1c222b;
+      --gold: #c79a3b;
+      --gold2: #e5be63;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --line: #2a313d;
+      --danger: #ef4444;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+
+    /* Top Bar like reference */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; background: #090b0e; border-bottom: 1px solid var(--line);
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .hamburger { background: none; border: none; color: #fff; font-size: 20px; padding: 4px 6px; cursor: pointer; }
+    .brand { font-weight: 900; letter-spacing: 0.5px; font-size: 16px; color: #fff; }
+    .brand span { color: var(--gold2); }
+    .auth-actions { display: flex; gap: 8px; align-items: center; }
+    .btn-login {
+      background: linear-gradient(180deg, var(--gold2), var(--gold));
+      color: #141007; border: none; border-radius: 6px; padding: 8px 13px;
+      font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .btn-register {
+      background: #f8fafc; color: #0b0d10; border: none; border-radius: 6px;
+      padding: 8px 13px; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .pill { background: var(--panel2); border: 1px solid var(--line); padding: 6px 10px; border-radius: 999px; font-size: 12px; }
+
+    /* Strip & Section */
+    .wrap { max-width: 640px; margin: 0 auto; padding: 12px; padding-bottom: 84px; }
+    .strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
+    .chip { background: #198754; color: #fff; font-weight: 700; font-size: 12px; padding: 7px 12px; border-radius: 6px; white-space: nowrap; }
+    .chip.alt { background: #1f2937; border: 1px solid var(--line); }
+
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .card-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .title { font-size: 15px; font-weight: 800; margin: 0; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .err { color: #fca5a5; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45); padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-top: 8px; display: none; }
+    .ok { color: #86efac; background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.45); padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-top: 8px; display: none; }
+
+    canvas { width: 100%; height: 280px; background: #06080c; border: 1px solid var(--line); border-radius: 10px; display: block; touch-action: manipulation; }
+    input, button.full { width: 100%; border-radius: 8px; font-size: 14px; }
+    input { background: #0b0e14; border: 1px solid var(--line); color: #fff; padding: 10px 12px; margin-top: 8px; }
+    .btn-green { background: #16a34a; color: #fff; border: none; padding: 11px; font-weight: 800; cursor: pointer; margin-top: 8px; }
+    .btn-blue { background: #2563eb; color: #fff; border: none; padding: 11px; font-weight: 800; cursor: pointer; margin-top: 8px; }
     .row { display: flex; gap: 8px; }
     .row > * { flex: 1; }
-    .muted { color: #94a3b8; font-size: 12px; }
-    .qr { max-width: 210px; width: 100%; border-radius: 10px; display: block; margin: 8px auto; }
+    .qr { max-width: 200px; width: 100%; border-radius: 8px; display: block; margin: 8px auto; border: 1px solid var(--line); }
+    .avatar-prev { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); display: none; margin-top: 8px; }
+
+    /* Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
+    .modal { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+
+    /* Bottom nav */
+    .bnav { position: fixed; bottom: 0; left: 0; right: 0; background: #090b0e; border-top: 1px solid var(--line); display: flex; justify-content: space-around; padding: 8px 4px; z-index: 25; }
+    .bnav button { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; }
+    .bnav button.active { color: var(--gold2); }
   </style>
 </head>
 <body>
-  <div id="authBox" class="card">
-    <h2>Sky Multiplier (Virtual Credits)</h2>
-    <input id="email" type="email" placeholder="Email" />
-    <input id="password" type="password" placeholder="Password (min 6 chars)" />
-    <div class="row">
-      <button onclick="signUp()">Sign Up</button>
-      <button class="blue" onclick="signIn()">Login</button>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <button class="hamburger" onclick="toggleInfo()">☰</button>
+      <div class="brand">SKY<span>MULTIPLIER</span>.io</div>
     </div>
-    <p id="authMsg" class="muted"></p>
-  </div>
+    <div class="auth-actions" id="guestActions">
+      <button class="btn-login" onclick="openModal('login')">LOGIN</button>
+      <button class="btn-register" onclick="openModal('register')">REGISTER</button>
+    </div>
+    <div class="auth-actions" id="userActions" style="display:none;">
+      <span class="pill" id="balPill">Bal: 0</span>
+      <button class="btn-register" style="padding:6px 10px;" onclick="logout()">LOGOUT</button>
+    </div>
+  </header>
 
-  <div id="appBox" style="display:none;">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div class="muted" id="userLabel"></div>
-          <h2 style="margin:4px 0;">Balance: <span id="bal">0</span></h2>
-        </div>
-        <button class="ghost" style="width:auto;padding:8px 12px;" onclick="logout()">Logout</button>
+  <main class="wrap">
+    <div class="strip">
+      <div class="chip">ALL-IN RUN</div>
+      <div class="chip alt">1000 → 2x</div>
+      <div class="chip alt">2000 → 4x</div>
+      <div class="chip alt">4000 → 8x</div>
+      <div class="chip alt">10000 WIN</div>
+    </div>
+
+    <section class="card">
+      <div class="card-hd">
+        <h2 class="title">Sky Multiplier Arcade</h2>
+        <span class="muted" id="userTag">Guest Mode</span>
       </div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
         <span>Score: <b id="scoreTxt">0</b> / 10000</span>
-        <span>Run Value: <b id="runValTxt">0</b></span>
+        <span>Run: <b id="runValTxt">0</b></span>
         <span>Mult: <b id="multTxt">1x</b></span>
       </div>
-      <canvas id="game" width="420" height="290"></canvas>
-      <div class="row" style="margin-top:8px;">
-        <button onclick="startAllInRun()">Play All-In</button>
-        <button class="blue" onclick="flap()">Flap</button>
+      <canvas id="game" width="460" height="280"></canvas>
+      <div class="row">
+        <button class="full btn-green" onclick="startAllInRun()">PLAY ALL-IN</button>
+        <button class="full btn-blue" onclick="flap()">FLAP</button>
       </div>
-      <p id="gameMsg" class="muted"></p>
-    </div>
+      <div id="gameErr" class="err"></div>
+      <div id="gameOk" class="ok"></div>
+    </section>
 
-    <div class="card">
-      <h3>Deposit (Scanner + Telegram SS)</h3>
+    <section class="card" id="depositSection">
+      <h3 class="title">Deposit (Scanner + Telegram SS)</h3>
       <img id="qrImg" class="qr" alt="Payment QR" />
-      <input id="depAmt" type="number" placeholder="Amount (e.g. 500)" />
-      <input id="depRef" placeholder="UTR / Note" />
-      <button onclick="logRequest('deposit')">Submit Deposit Request</button>
-      <a id="tgLink" target="_blank" style="display:block;text-align:center;margin-top:8px;color:#60a5fa;">Telegram par Screenshot Bhejo</a>
-    </div>
+      <input id="depAmt" type="number" placeholder="Deposit Amount (e.g. 500)" />
+      <input id="depRef" placeholder="UTR / Transaction Note" />
+      <button class="full btn-green" onclick="logRequest('deposit')">SUBMIT DEPOSIT</button>
+      <a id="tgLink" target="_blank" style="display:block;text-align:center;margin-top:8px;color:#e5be63;font-size:13px;">Telegram par Screenshot Bhejo</a>
+      <div id="reqErr" class="err"></div>
+      <div id="reqOk" class="ok"></div>
+    </section>
 
-    <div class="card">
-      <h3>Withdraw Request</h3>
-      <input id="wdAmt" type="number" placeholder="Withdraw amount" />
-      <input id="wdNote" placeholder="UPI / Telegram handle" />
-      <button class="blue" onclick="logRequest('withdraw')">Request Withdraw</button>
-      <p id="reqMsg" class="muted"></p>
+    <section class="card" id="withdrawSection">
+      <h3 class="title">Withdraw Request</h3>
+      <input id="wdAmt" type="number" placeholder="Withdraw Amount" />
+      <input id="wdNote" placeholder="UPI ID / Telegram Handle" />
+      <button class="full btn-blue" onclick="logRequest('withdraw')">REQUEST WITHDRAW</button>
+    </section>
+  </main>
+
+  <nav class="bnav">
+    <button class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})">Arcade</button>
+    <button onclick="document.getElementById('depositSection').scrollIntoView({behavior:'smooth'})">Deposit</button>
+    <button onclick="document.getElementById('withdrawSection').scrollIntoView({behavior:'smooth'})">Withdraw</button>
+  </nav>
+
+  <!-- LOGIN MODAL: Mobile + Password only -->
+  <div class="modal-bg" id="loginModal">
+    <div class="modal">
+      <div class="card-hd">
+        <h3 class="title">Login</h3>
+        <button onclick="closeModals()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <input id="loginMobile" type="tel" maxlength="15" placeholder="Mobile Number" />
+      <input id="loginPass" type="password" placeholder="Password" />
+      <button class="full btn-login" style="margin-top:10px;padding:11px;" onclick="loginWithMobile()">LOGIN</button>
+      <div id="loginErr" class="err"></div>
+    </div>
+  </div>
+
+  <!-- REGISTER MODAL: Mobile + Email + Password + Gallery Photo -->
+  <div class="modal-bg" id="registerModal">
+    <div class="modal">
+      <div class="card-hd">
+        <h3 class="title">Register</h3>
+        <button onclick="closeModals()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <input id="regMobile" type="tel" maxlength="15" placeholder="Mobile Number" />
+      <input id="regEmail" type="email" placeholder="Email Address" />
+      <input id="regPass" type="password" placeholder="Create Password (min 6 chars)" />
+      <label class="muted" style="display:block;margin-top:8px;">Photo Select from Gallery (Required)</label>
+      <input id="regPhoto" type="file" accept="image/*" onchange="previewPhoto()" />
+      <img id="photoPrev" class="avatar-prev" alt="Preview" />
+      <button class="full btn-register" style="margin-top:10px;padding:11px;" onclick="registerUser()">CREATE ACCOUNT</button>
+      <div id="regErr" class="err"></div>
+      <div id="regOk" class="ok"></div>
     </div>
   </div>
 
@@ -79,37 +183,124 @@
     const SUPABASE_ANON_KEY = "sb_publishable_eXHfNWwFz-aJLtskkPJ_DA_-DIixi4o";
     const QR_IMAGE_URL = "PASTE_SCANNER_IMAGE_URL_HERE";
     const TG_USERNAME = "your_telegram_username";
+    const REQUIRE_SESSION_FOR_SIGNUP_GATE = true; // Strict guard message when unauthenticated
 
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     qrImg.src = QR_IMAGE_URL;
     tgLink.href = `https://t.me/${TG_USERNAME}`;
 
     let user = null, balance = 0, lockedStake = 0, score = 0, running = false;
-    let bird = { x: 70, y: 140, vy: 0 }, pipes = [], frame = 0, raf = null;
+    let bird = { x: 75, y: 135, vy: 0 }, pipes = [], frame = 0, raf = null;
     const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
 
-    async function signUp() {
-      const { error } = await sb.auth.signUp({ email: email.value, password: password.value });
-      authMsg.textContent = error ? error.message : "Signed up! Ab Login karo.";
-    }
-    async function signIn() {
-      const { data, error } = await sb.auth.signInWithPassword({ email: email.value, password: password.value });
-      if (error) return authMsg.textContent = error.message;
-      boot(data.user);
-    }
-    async function logout() { await sb.auth.signOut(); location.reload(); }
+    function showBox(el, msg) { el.textContent = msg; el.style.display = "block"; }
+    function hideBox(el) { el.style.display = "none"; }
 
-    async function boot(u) {
+    function openModal(type) {
+      closeModals();
+      hideBox(loginErr); hideBox(regErr); hideBox(regOk);
+      document.getElementById(type === "login" ? "loginModal" : "registerModal").style.display = "flex";
+    }
+    function closeModals() {
+      loginModal.style.display = "none";
+      registerModal.style.display = "none";
+    }
+    function toggleInfo() {
+      showMsg(gameErr, gameOk, "Top bar se Login/Register karo. All-in balance se 10000 score par WIN.");
+    }
+    function showMsg(errEl, okEl, text, isErr = true) {
+      hideBox(errEl); hideBox(okEl);
+      showBox(isErr ? errEl : okEl, text);
+    }
+
+    function phoneToSyntheticEmail(phone) {
+      const digits = (phone || "").replace(/\D/g, "");
+      if (digits.length < 10) return null;
+      return `u${digits}@skymultiplier.local`;
+    }
+
+    function previewPhoto() {
+      const file = regPhoto.files?.[0];
+      if (!file) { photoPrev.style.display = "none"; return; }
+      const reader = new FileReader();
+      reader.onload = () => { photoPrev.src = reader.result; photoPrev.style.display = "block"; };
+      reader.readAsDataURL(file);
+    }
+
+    async function registerUser() {
+      hideBox(regErr); hideBox(regOk);
+      const mobile = regMobile.value.trim();
+      const email = regEmail.value.trim();
+      const pass = regPass.value;
+      const photo = regPhoto.files?.[0];
+
+      // Requested guard: reject registration attempts if not logged in / gate active or fields missing
+      if (REQUIRE_SESSION_FOR_SIGNUP_GATE && !user) {
+        return showBox(regErr, "Error: Bina login kiye sign up/register allowed nahi hai. Pehle admin/login access verify karo.");
+      }
+      if (!phoneToSyntheticEmail(mobile)) return showBox(regErr, "Error: Valid mobile number daalo.");
+      if (!email || !email.includes("@")) return showBox(regErr, "Error: Valid email daalo.");
+      if (!pass || pass.length < 6) return showBox(regErr, "Error: Password kam se kam 6 characters ka hona chahiye.");
+      if (!photo) return showBox(regErr, "Error: Gallery se photo select karna zaroori hai.");
+
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password: pass,
+        options: { data: { mobile, photo_name: photo.name } }
+      });
+      if (error) return showBox(regErr, `Error: ${error.message}`);
+
+      if (data.user) {
+        await sb.from("wallets").upsert({
+          id: data.user.id,
+          username: `${mobile} (${email})`,
+          coins: 0,
+          updated_at: new Date().toISOString()
+        });
+      }
+      showBox(regOk, "Account register ho gaya. Ab Mobile Number + Password se Login karo.");
+    }
+
+    async function loginWithMobile() {
+      hideBox(loginErr);
+      const mobile = loginMobile.value.trim();
+      const pass = loginPass.value;
+      const synthEmail = phoneToSyntheticEmail(mobile);
+      if (!synthEmail) return showBox(loginErr, "Error: Valid mobile number daalo.");
+      if (!pass) return showBox(loginErr, "Error: Password daalo.");
+
+      // First try synthetic mobile email, fallback to wallets lookup if user registered real email
+      let res = await sb.auth.signInWithPassword({ email: synthEmail, password: pass });
+      if (res.error) {
+        const { data: w } = await sb.from("wallets").select("username").ilike("username", `%${mobile}%`).maybeSingle();
+        const match = w?.username?.match(/\(([^)]+)\)/);
+        if (match?.[1]) {
+          res = await sb.auth.signInWithPassword({ email: match[1], password: pass });
+        }
+      }
+      if (res.error) return showBox(loginErr, `Error: ${res.error.message}`);
+      closeModals();
+      await bootUser(res.data.user);
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    async function bootUser(u) {
       user = u;
-      authBox.style.display = "none"; appBox.style.display = "block";
-      userLabel.textContent = u.email;
+      guestActions.style.display = "none";
+      userActions.style.display = "flex";
+      userTag.textContent = u.user_metadata?.mobile || u.email;
+
       let { data: w } = await sb.from("wallets").select("*").eq("id", u.id).maybeSingle();
       if (!w) {
-        const ins = await sb.from("wallets").insert({ id: u.id, username: u.email, coins: 500 }).select().single();
+        const ins = await sb.from("wallets").insert({ id: u.id, username: u.email, coins: 0 }).select().single();
         w = ins.data;
       }
-      balance = Number(w?.coins ?? 500);
-      bal.textContent = balance;
+      balance = Number(w?.coins ?? 0);
+      balPill.textContent = `Bal: ${balance}`;
     }
 
     function currentMult(s) {
@@ -120,14 +311,16 @@
     }
 
     async function startAllInRun() {
-      if (running || balance <= 0) return gameMsg.textContent = "Balance 0 hai, pehle deposit request bhejo.";
+      if (!user) return showMsg(gameErr, gameOk, "Error: Pehle LOGIN karo.");
+      if (running || balance <= 0) return showMsg(gameErr, gameOk, "Balance 0 hai. Deposit + Telegram SS bhejo.");
+
       lockedStake = balance;
       balance = 0;
-      bal.textContent = 0;
+      balPill.textContent = "Bal: 0";
       await sb.from("wallets").update({ coins: 0, updated_at: new Date().toISOString() }).eq("id", user.id);
 
-      score = 0; frame = 0; bird = { x: 70, y: 140, vy: -4 }; pipes = []; running = true;
-      gameMsg.textContent = `All-in ${lockedStake} locked. 10000 score = WIN!`;
+      score = 0; frame = 0; bird = { x: 75, y: 135, vy: -4 }; pipes = []; running = true;
+      showMsg(gameErr, gameOk, `All-in ${lockedStake} locked! 10000 score par WIN.`, false);
       cancelAnimationFrame(raf);
       loop();
     }
@@ -143,7 +336,7 @@
       score += Math.round(speed * 1.4);
 
       if (frame % 75 === 0) {
-        const top = 30 + Math.random() * 110;
+        const top = 28 + Math.random() * 105;
         pipes.push({ x: canvas.width, top, gap: 92 });
       }
       pipes.forEach(p => p.x -= speed);
@@ -158,34 +351,43 @@
       scoreTxt.textContent = score; multTxt.textContent = mult + "x"; runValTxt.textContent = runVal;
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#22c55e";
+      ctx.fillStyle = "#c79a3b";
       pipes.forEach(p => { ctx.fillRect(p.x, 0, 34, p.top); ctx.fillRect(p.x, p.top + p.gap, 34, canvas.height); });
-      ctx.fillStyle = "#facc15";
+      ctx.fillStyle = "#f8fafc";
       ctx.fillRect(bird.x, bird.y, 16, 16);
 
-      if (score >= 10000) return finishRun(runVal, "10000 score complete! WIN!");
-      if (hit) return finishRun(0, `Out at ${score} (Mult ${mult}x). All-in lost.`);
+      if (score >= 10000) return finishRun(runVal, "10000 score complete! WIN!", false);
+      if (hit) return finishRun(0, `Out at ${score} (${mult}x). All-in lost.`, true);
       raf = requestAnimationFrame(loop);
     }
 
-    async function finishRun(payout, msg) {
+    async function finishRun(payout, msg, isErr) {
       running = false;
       balance = payout;
-      bal.textContent = balance;
-      gameMsg.textContent = msg;
+      balPill.textContent = `Bal: ${balance}`;
+      showMsg(gameErr, gameOk, msg, isErr);
       await sb.from("wallets").update({ coins: balance, updated_at: new Date().toISOString() }).eq("id", user.id);
-      await sb.from("trades").insert({ user_id: user.id, match_name: "Flappy10k", side: payout > 0 ? "WIN" : "OUT", odds: currentMult(score), stake: lockedStake, status: "closed" });
+      await sb.from("trades").insert({
+        user_id: user.id, match_name: "Flappy10k",
+        side: payout > 0 ? "WIN" : "OUT", odds: currentMult(score),
+        stake: lockedStake, status: "closed"
+      });
     }
 
     async function logRequest(type) {
+      if (!user) return showMsg(reqErr, reqOk, "Error: Pehle LOGIN karo.");
       const amt = Number(type === "deposit" ? depAmt.value : wdAmt.value);
       const note = (type === "deposit" ? depRef.value : wdNote.value) || "";
-      if (!amt || amt <= 0) return reqMsg.textContent = "Valid amount daalo.";
-      const { error } = await sb.from("coin_requests").insert({ user_id: user.id, type, amount: amt, note, status: "pending" });
-      reqMsg.textContent = error ? error.message : `${type.toUpperCase()} saved. Telegram par SS bhej kar approve karo.`;
+      if (!amt || amt <= 0) return showMsg(reqErr, reqOk, "Error: Valid amount daalo.");
+
+      const { error } = await sb.from("coin_requests").insert({
+        user_id: user.id, type, amount: amt, note, status: "pending"
+      });
+      if (error) return showMsg(reqErr, reqOk, `Error: ${error.message}`);
+      showMsg(reqErr, reqOk, `${type.toUpperCase()} saved. Telegram par SS bhej kar approve karo.`, false);
     }
 
-    sb.auth.getSession().then(({ data }) => { if (data.session?.user) boot(data.session.user); });
+    sb.auth.getSession().then(({ data }) => { if (data.session?.user) bootUser(data.session.user); });
   </script>
 </body>
 </html>
