@@ -23,7 +23,7 @@
     .btn-register { background:#f8fafc; color:#0f172a; border:none; border-radius:6px; padding:7px 10px; font-weight:800; font-size:11.5px; cursor:pointer; }
     .pill { background:var(--panel2); border:1px solid var(--line); padding:6px 10px; border-radius:999px; font-size:12px; white-space:nowrap; }
 
-    /* Floating Winners Ticker - never pauses on touch */
+    /* Top Floating Winners Ticker */
     .ticker-wrap {
       width:100%; overflow:hidden; touch-action:pan-y;
       background:linear-gradient(90deg,#1d283d,#283856,#1d283d);
@@ -47,7 +47,7 @@
       100% { transform:translate3d(-50%,0,0); }
     }
 
-    .wrap { width:100%; max-width:740px; margin:0 auto; padding:12px; padding-bottom:84px; }
+    .wrap { width:100%; max-width:740px; margin:0 auto; padding:12px; padding-bottom:58px; }
     .sec-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:4px 0 10px; }
     .sec-title { font-size:14px; font-weight:900; color:var(--gold2); text-transform:uppercase; }
 
@@ -87,22 +87,24 @@
     .tile-foot {
       position:absolute; left:0; right:0; bottom:0; z-index:2;
       line-height:1.2;
-      background:linear-gradient(180deg, rgba(18,23,34,0) 0%, rgba(18,23,34,0.82) 50%, rgba(18,23,34,0.96) 100%);
-      padding:18px 9px 8px;
+      background:linear-gradient(180deg, rgba(18,23,34,0) 0%, rgba(18,23,34,0.86) 52%, rgba(18,23,34,0.98) 100%);
+      padding:20px 8px 8px;
       display:flex; justify-content:space-between; align-items:center; gap:6px;
       min-width:0;
     }
     .tile-name {
       flex:1 1 auto; min-width:0;
-      font-size:12px; font-weight:900; color:#fff;
-      text-shadow:0 2px 6px rgba(0,0,0,0.9);
+      font-size:11px; font-weight:900; letter-spacing:0.6px;
+      text-transform:uppercase;
+      color:#fff7dc;
+      text-shadow:0 2px 6px rgba(0,0,0,0.95), 0 0 8px rgba(247,213,124,0.35);
       white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     }
     .tile-play {
       flex:0 0 auto;
       background:linear-gradient(180deg,var(--gold2),var(--gold));
-      color:#141007; font-size:10px; font-weight:900;
-      padding:4px 8px; border-radius:6px;
+      color:#141007; font-size:9.5px; font-weight:900;
+      padding:4px 8px; border-radius:6px; letter-spacing:0.4px;
     }
 
     .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:12px; }
@@ -126,20 +128,38 @@
     .mcell.safe { background:#15803d; border-color:#4ade80; }
     .mcell.boom { background:#b91c1c; border-color:#f87171; }
 
+    /* Blurred Modal Overlay */
     .modal-bg {
-      position:fixed; inset:0; background:rgba(0,0,0,0.75);
+      position:fixed; inset:0;
+      background:rgba(10,14,22,0.52);
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
       display:none; align-items:center; justify-content:center;
       padding:14px; z-index:50; overscroll-behavior:contain; touch-action:none;
     }
     .modal {
       width:100%; max-width:400px; max-height:90vh; overflow-y:auto;
       background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px;
+      box-shadow:0 18px 40px rgba(0,0,0,0.55);
       touch-action:pan-y;
     }
 
-    .bnav { position:fixed; bottom:0; left:0; right:0; background:#171f2e; border-top:1px solid var(--line); display:flex; justify-content:space-around; padding:8px 4px; z-index:25; }
-    .bnav button { background:none; border:none; color:var(--muted); font-size:11px; font-weight:700; cursor:pointer; }
-    .bnav button.active { color:var(--gold2); }
+    /* Bottom Thin Floating Support Ticker */
+    .bottom-ticker {
+      position:fixed; bottom:0; left:0; right:0; z-index:25;
+      overflow:hidden; touch-action:pan-y;
+      background:#171f2e;
+      border-top:1px solid rgba(247,213,124,0.42);
+      padding:7px 0;
+    }
+    .bottom-ticker-track {
+      display:inline-flex; align-items:center; gap:36px;
+      white-space:nowrap; pointer-events:none; user-select:none;
+      font-size:11.5px; font-weight:700; color:#f8fafc; letter-spacing:0.2px;
+      will-change:transform;
+      animation: tickerScroll 26s linear infinite;
+    }
+    .bottom-ticker-track span b { color:var(--gold2); }
   </style>
 </head>
 <body>
@@ -168,7 +188,7 @@
 
     <section class="card" id="stageCard">
       <div class="card-hd">
-        <h2 class="title" id="stageTitle">Sky Multiplier</h2>
+        <h2 class="title" id="stageTitle">SKY MULTIPLIER</h2>
         <span class="pill" id="stageMult">1x</span>
       </div>
       <div id="canvasStage">
@@ -217,12 +237,14 @@
     </section>
   </main>
 
-  <nav class="bnav">
-    <button class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})">Lobby</button>
-    <button onclick="document.getElementById('stageCard').scrollIntoView({behavior:'smooth'})">Play</button>
-    <button onclick="document.getElementById('depositSection').scrollIntoView({behavior:'smooth'})">Deposit</button>
-    <button onclick="document.getElementById('withdrawSection').scrollIntoView({behavior:'smooth'})">Withdraw</button>
-  </nav>
+  <div class="bottom-ticker" aria-label="Support notice">
+    <div class="bottom-ticker-track">
+      <span>Facing any issue? Message us on <b>Telegram</b> and your problem will be solved quickly.</span>
+      <span>Need help with deposit, withdrawal or login? Contact us on <b>Telegram</b> for fast support.</span>
+      <span>Facing any issue? Message us on <b>Telegram</b> and your problem will be solved quickly.</span>
+      <span>Need help with deposit, withdrawal or login? Contact us on <b>Telegram</b> for fast support.</span>
+    </div>
+  </div>
 
   <div class="modal-bg" id="loginModal" onclick="if(event.target===this)closeModals()">
     <div class="modal">
@@ -268,22 +290,22 @@
     ];
 
     const GAMES = [
-      { id:"flappy",  name:"Sky Multiplier", file:"01_Sky_Multiplier.png", type:"canvas" },
-      { id:"dragon",  name:"Dragon Rush",    file:"02_Dragon_Rush.png",    type:"canvas" },
-      { id:"crash",   name:"Crash Sky",      file:"03_Crash_Sky.png",      type:"canvas" },
-      { id:"spin",    name:"777 Gold Spin",  file:"04_777_Gold_Spin.png",  type:"mini"   },
-      { id:"mines",   name:"Mines Grid",     file:"05_Mines_Grid.png",     type:"mini"   },
-      { id:"tower",   name:"Tower Climb",    file:"06_Tower_Climb.png",    type:"mini"   },
-      { id:"dice",    name:"Dice Surge",     file:"07_Dice_Surge.png",     type:"mini"   },
-      { id:"flip",    name:"Coin Flip Pro",  file:"08_Coin_Flip_Pro.png",  type:"mini"   },
-      { id:"plinko",  name:"Plinko Drop",    file:"09_Plinko_Drop.png",    type:"mini"   },
-      { id:"limbo",   name:"Limbo Rocket",   file:"10_Limbo_Rocket.png",   type:"mini"   },
-      { id:"wheel",   name:"Wheel Fortune",  file:"11_Wheel_Fortune.png",  type:"mini"   },
-      { id:"cards",   name:"Hi-Lo Cards",    file:"12_Hi_Lo_Cards.png",    type:"mini"   },
-      { id:"keno",    name:"Keno Blast",     file:"13_Keno_Blast.png",     type:"mini"   },
-      { id:"vault",   name:"Vault Rush",     file:"14_Vault_Rush.png",     type:"mini"   },
-      { id:"turbo",   name:"Turbo Dice",     file:"15_Turbo_Dice.png",     type:"mini"   },
-      { id:"aviator", name:"Cyber Aviator",  file:"16_Cyber_Aviator.png",  type:"canvas" }
+      { id:"flappy",  name:"SKY MULTIPLIER", file:"01_Sky_Multiplier.png", type:"canvas" },
+      { id:"dragon",  name:"DRAGON RUSH",    file:"02_Dragon_Rush.png",    type:"canvas" },
+      { id:"crash",   name:"CRASH SKY",      file:"03_Crash_Sky.png",      type:"canvas" },
+      { id:"spin",    name:"777 GOLD SPIN",  file:"04_777_Gold_Spin.png",  type:"mini"   },
+      { id:"mines",   name:"MINES GRID",     file:"05_Mines_Grid.png",     type:"mini"   },
+      { id:"tower",   name:"TOWER CLIMB",    file:"06_Tower_Climb.png",    type:"mini"   },
+      { id:"dice",    name:"DICE SURGE",     file:"07_Dice_Surge.png",     type:"mini"   },
+      { id:"flip",    name:"COIN FLIP PRO",  file:"08_Coin_Flip_Pro.png",  type:"mini"   },
+      { id:"plinko",  name:"PLINKO DROP",    file:"09_Plinko_Drop.png",    type:"mini"   },
+      { id:"limbo",   name:"LIMBO ROCKET",   file:"10_Limbo_Rocket.png",   type:"mini"   },
+      { id:"wheel",   name:"WHEEL FORTUNE",  file:"11_Wheel_Fortune.png",  type:"mini"   },
+      { id:"cards",   name:"HI-LO CARDS",    file:"12_Hi_Lo_Cards.png",    type:"mini"   },
+      { id:"keno",    name:"KENO BLAST",     file:"13_Keno_Blast.png",     type:"mini"   },
+      { id:"vault",   name:"VAULT RUSH",     file:"14_Vault_Rush.png",     type:"mini"   },
+      { id:"turbo",   name:"TURBO DICE",     file:"15_Turbo_Dice.png",     type:"mini"   },
+      { id:"aviator", name:"CYBER AVIATOR",  file:"16_Cyber_Aviator.png",  type:"canvas" }
     ];
 
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -326,7 +348,7 @@
       cashoutBtn.style.display = "none"; minesBoard.style.display = "none"; miniMult = 1; stageMult.textContent = "1x";
       canvasStage.style.display = activeGame.type === "canvas" ? "block" : "none";
       miniStage.style.display = activeGame.type === "mini" ? "block" : "none";
-      miniDisplay.textContent = activeGame.name.toUpperCase();
+      miniDisplay.textContent = activeGame.name;
       document.getElementById("stageCard").scrollIntoView({ behavior:"smooth", block:"nearest" });
     }
 
