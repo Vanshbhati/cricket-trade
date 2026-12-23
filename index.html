@@ -15,13 +15,10 @@
       --text: #f3f4f6;
       --muted: #9ca3af;
       --line: #2a313d;
-      --danger: #ef4444;
-      --ok: #22c55e;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
 
-    /* Top Bar like reference */
     .topbar {
       position: sticky; top: 0; z-index: 30;
       display: flex; align-items: center; justify-content: space-between;
@@ -29,34 +26,64 @@
     }
     .brand-wrap { display: flex; align-items: center; gap: 10px; }
     .hamburger { background: none; border: none; color: #fff; font-size: 20px; padding: 4px 6px; cursor: pointer; }
-    .brand { font-weight: 900; letter-spacing: 0.5px; font-size: 16px; color: #fff; }
+    .brand { font-weight: 900; letter-spacing: 0.5px; font-size: 15px; color: #fff; }
     .brand span { color: var(--gold2); }
     .auth-actions { display: flex; gap: 8px; align-items: center; }
     .btn-login {
       background: linear-gradient(180deg, var(--gold2), var(--gold));
-      color: #141007; border: none; border-radius: 6px; padding: 8px 13px;
+      color: #141007; border: none; border-radius: 6px; padding: 8px 12px;
       font-weight: 800; font-size: 12px; cursor: pointer;
     }
     .btn-register {
       background: #f8fafc; color: #0b0d10; border: none; border-radius: 6px;
-      padding: 8px 13px; font-weight: 800; font-size: 12px; cursor: pointer;
+      padding: 8px 12px; font-weight: 800; font-size: 12px; cursor: pointer;
     }
     .pill { background: var(--panel2); border: 1px solid var(--line); padding: 6px 10px; border-radius: 999px; font-size: 12px; }
 
-    /* Strip & Section */
-    .wrap { max-width: 640px; margin: 0 auto; padding: 12px; padding-bottom: 84px; }
-    .strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 12px; padding-bottom: 84px; }
+    .strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
     .chip { background: #198754; color: #fff; font-weight: 700; font-size: 12px; padding: 7px 12px; border-radius: 6px; white-space: nowrap; }
     .chip.alt { background: #1f2937; border: 1px solid var(--line); }
 
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .sec-hd { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 8px; }
+    .sec-title { font-size: 14px; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; color: var(--gold2); }
+
+    /* Lobby Grid like reference screenshots */
+    .lobby-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .game-tile {
+      position: relative; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--line); background: var(--panel);
+      cursor: pointer; min-height: 124px; display: flex; flex-direction: column; justify-content: flex-end;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .game-tile:active { transform: scale(0.98); }
+    .game-tile.active { border-color: var(--gold2); box-shadow: 0 0 0 1px var(--gold2); }
+    .tile-bg {
+      position: absolute; inset: 0; opacity: 0.92;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 34px; font-weight: 900; letter-spacing: 1px;
+    }
+    .tile-tag {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(0,0,0,0.68); border: 1px solid rgba(255,255,255,0.16);
+      color: var(--gold2); font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 999px;
+    }
+    .tile-foot {
+      position: relative; z-index: 2;
+      background: linear-gradient(180deg, rgba(9,11,14,0.15), rgba(9,11,14,0.95));
+      padding: 10px 10px 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .tile-name { font-size: 13px; font-weight: 900; color: #fff; }
+    .tile-play { background: var(--gold2); color: #111; font-size: 10px; font-weight: 900; padding: 4px 8px; border-radius: 6px; }
+
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 12px; }
     .card-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .title { font-size: 15px; font-weight: 800; margin: 0; }
     .muted { color: var(--muted); font-size: 12px; }
     .err { color: #fca5a5; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45); padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-top: 8px; display: none; }
     .ok { color: #86efac; background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.45); padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-top: 8px; display: none; }
 
-    canvas { width: 100%; height: 280px; background: #06080c; border: 1px solid var(--line); border-radius: 10px; display: block; touch-action: manipulation; }
+    canvas { width: 100%; height: 260px; background: #06080c; border: 1px solid var(--line); border-radius: 10px; display: block; touch-action: manipulation; }
     input, button.full { width: 100%; border-radius: 8px; font-size: 14px; }
     input { background: #0b0e14; border: 1px solid var(--line); color: #fff; padding: 10px 12px; margin-top: 8px; }
     .btn-green { background: #16a34a; color: #fff; border: none; padding: 11px; font-weight: 800; cursor: pointer; margin-top: 8px; }
@@ -66,11 +93,16 @@
     .qr { max-width: 200px; width: 100%; border-radius: 8px; display: block; margin: 8px auto; border: 1px solid var(--line); }
     .avatar-prev { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); display: none; margin-top: 8px; }
 
-    /* Modal */
+    .mini-box { background: #0b0e14; border: 1px solid var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+    .big-num { font-size: 30px; font-weight: 900; color: var(--gold2); margin: 8px 0; }
+    .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+    .mcell { background: #1d2532; border: 1px solid #334155; color: #fff; padding: 14px 0; border-radius: 8px; font-weight: 900; cursor: pointer; }
+    .mcell.safe { background: #14532d; border-color: #22c55e; }
+    .mcell.boom { background: #7f1d1d; border-color: #ef4444; }
+
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
     .modal { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
 
-    /* Bottom nav */
     .bnav { position: fixed; bottom: 0; left: 0; right: 0; background: #090b0e; border-top: 1px solid var(--line); display: flex; justify-content: space-around; padding: 8px 4px; z-index: 25; }
     .bnav button { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; }
     .bnav button.active { color: var(--gold2); }
@@ -94,28 +126,53 @@
 
   <main class="wrap">
     <div class="strip">
-      <div class="chip">ALL-IN RUN</div>
+      <div class="chip">ALL-IN LOBBY</div>
       <div class="chip alt">1000 → 2x</div>
       <div class="chip alt">2000 → 4x</div>
       <div class="chip alt">4000 → 8x</div>
       <div class="chip alt">10000 WIN</div>
     </div>
 
-    <section class="card">
+    <div class="sec-hd">
+      <span class="sec-title">Featured Games</span>
+      <span class="muted" id="userTag">Guest Mode</span>
+    </div>
+
+    <div class="lobby-grid" id="lobbyGrid"></div>
+
+    <section class="card" id="stageCard">
       <div class="card-hd">
-        <h2 class="title">Sky Multiplier Arcade</h2>
-        <span class="muted" id="userTag">Guest Mode</span>
+        <h2 class="title" id="stageTitle">Sky Multiplier (Flappy All-In)</h2>
+        <span class="pill" id="stageMult">1x</span>
       </div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
-        <span>Score: <b id="scoreTxt">0</b> / 10000</span>
-        <span>Run: <b id="runValTxt">0</b></span>
-        <span>Mult: <b id="multTxt">1x</b></span>
+
+      <!-- Canvas Game (Sky Multiplier / Dragon Rush / Crash Sky) -->
+      <div id="canvasStage">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+          <span>Score: <b id="scoreTxt">0</b> / 10000</span>
+          <span>Run: <b id="runValTxt">0</b></span>
+          <span>Mode: <b id="modeTxt">FLAPPY</b></span>
+        </div>
+        <canvas id="game" width="460" height="260"></canvas>
+        <div class="row">
+          <button class="full btn-green" onclick="startAllInRun()">PLAY ALL-IN</button>
+          <button class="full btn-blue" onclick="flap()">FLAP / BOOST</button>
+        </div>
       </div>
-      <canvas id="game" width="460" height="280"></canvas>
-      <div class="row">
-        <button class="full btn-green" onclick="startAllInRun()">PLAY ALL-IN</button>
-        <button class="full btn-blue" onclick="flap()">FLAP</button>
+
+      <!-- Mini All-In Games (Spin / Dice / Flip / Tower / Mines) -->
+      <div id="miniStage" style="display:none;">
+        <div class="mini-box">
+          <div class="muted" id="miniSub">Tap Play All-In to lock current balance</div>
+          <div class="big-num" id="miniDisplay">READY</div>
+          <div id="minesBoard" class="mines-grid" style="display:none;"></div>
+        </div>
+        <div class="row">
+          <button class="full btn-green" onclick="playMiniGame()">PLAY ALL-IN</button>
+          <button class="full btn-blue" id="cashoutBtn" style="display:none;" onclick="cashoutMini()">CASHOUT</button>
+        </div>
       </div>
+
       <div id="gameErr" class="err"></div>
       <div id="gameOk" class="ok"></div>
     </section>
@@ -140,12 +197,13 @@
   </main>
 
   <nav class="bnav">
-    <button class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})">Arcade</button>
+    <button class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})">Lobby</button>
+    <button onclick="document.getElementById('stageCard').scrollIntoView({behavior:'smooth'})">Play</button>
     <button onclick="document.getElementById('depositSection').scrollIntoView({behavior:'smooth'})">Deposit</button>
     <button onclick="document.getElementById('withdrawSection').scrollIntoView({behavior:'smooth'})">Withdraw</button>
   </nav>
 
-  <!-- LOGIN MODAL: Mobile + Password only -->
+  <!-- LOGIN MODAL -->
   <div class="modal-bg" id="loginModal">
     <div class="modal">
       <div class="card-hd">
@@ -159,7 +217,7 @@
     </div>
   </div>
 
-  <!-- REGISTER MODAL: Mobile + Email + Password + Gallery Photo -->
+  <!-- REGISTER MODAL -->
   <div class="modal-bg" id="registerModal">
     <div class="modal">
       <div class="card-hd">
@@ -183,117 +241,125 @@
     const SUPABASE_ANON_KEY = "sb_publishable_eXHfNWwFz-aJLtskkPJ_DA_-DIixi4o";
     const QR_IMAGE_URL = "PASTE_SCANNER_IMAGE_URL_HERE";
     const TG_USERNAME = "your_telegram_username";
-    const REQUIRE_SESSION_FOR_SIGNUP_GATE = true; // Strict guard message when unauthenticated
+    const REQUIRE_SESSION_FOR_SIGNUP_GATE = true;
+
+    const GAMES = [
+      { id: "flappy", name: "Sky Multiplier", tag: "ALL-IN 10K", icon: "🦅", grad: "linear-gradient(135deg,#1d4ed8,#0f172a)", type: "canvas" },
+      { id: "dragon", name: "Dragon Rush", tag: "FAST LANE", icon: "🐉", grad: "linear-gradient(135deg,#991b1b,#18181b)", type: "canvas" },
+      { id: "crash", name: "Crash Sky", tag: "LIVE MULT", icon: "🚀", grad: "linear-gradient(135deg,#7c2d12,#111827)", type: "canvas" },
+      { id: "spin", name: "777 Gold Spin", tag: "SLOTS", icon: "🎰", grad: "linear-gradient(135deg,#a16207,#1f1608)", type: "mini" },
+      { id: "mines", name: "Mines Grid", tag: "5x5 SAFE", icon: "💎", grad: "linear-gradient(135deg,#0f766e,#09191a)", type: "mini" },
+      { id: "tower", name: "Tower Climb", tag: "UP TO 8X", icon: "🏰", grad: "linear-gradient(135deg,#6d28d9,#130d24)", type: "mini" },
+      { id: "dice", name: "Dice Surge", tag: "HIGH/LOW", icon: "🎲", grad: "linear-gradient(135deg,#b45309,#18181b)", type: "mini" },
+      { id: "flip", name: "Coin Flip Pro", tag: "2X INSTANT", icon: "🪙", grad: "linear-gradient(135deg,#334155,#090d16)", type: "mini" }
+    ];
 
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     qrImg.src = QR_IMAGE_URL;
     tgLink.href = `https://t.me/${TG_USERNAME}`;
 
+    let activeGame = GAMES[0];
     let user = null, balance = 0, lockedStake = 0, score = 0, running = false;
-    let bird = { x: 75, y: 135, vy: 0 }, pipes = [], frame = 0, raf = null;
+    let bird = { x: 75, y: 130, vy: 0 }, pipes = [], frame = 0, raf = null;
+    let miniMult = 1, minesSafeHits = 0, minePositions = new Set();
     const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+
+    function renderLobby() {
+      lobbyGrid.innerHTML = GAMES.map(g => `
+        <div class="game-tile ${g.id === activeGame.id ? "active" : ""}" onclick="selectGame('${g.id}')">
+          <div class="tile-bg" style="background:${g.grad};">${g.icon}</div>
+          <div class="tile-tag">${g.tag}</div>
+          <div class="tile-foot">
+            <span class="tile-name">${g.name}</span>
+            <span class="tile-play">PLAY</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function selectGame(id) {
+      running = false;
+      cancelAnimationFrame(raf);
+      activeGame = GAMES.find(g => g.id === id) || GAMES[0];
+      renderLobby();
+      stageTitle.textContent = activeGame.name;
+      modeTxt.textContent = activeGame.id.toUpperCase();
+      cashoutBtn.style.display = "none";
+      minesBoard.style.display = "none";
+      miniMult = 1;
+      stageMult.textContent = "1x";
+      if (activeGame.type === "canvas") {
+        canvasStage.style.display = "block";
+        miniStage.style.display = "none";
+      } else {
+        canvasStage.style.display = "none";
+        miniStage.style.display = "block";
+        miniDisplay.textContent = activeGame.icon + " READY";
+        miniSub.textContent = "Tap Play All-In to lock current balance";
+      }
+      document.getElementById("stageCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
 
     function showBox(el, msg) { el.textContent = msg; el.style.display = "block"; }
     function hideBox(el) { el.style.display = "none"; }
-
-    function openModal(type) {
-      closeModals();
-      hideBox(loginErr); hideBox(regErr); hideBox(regOk);
-      document.getElementById(type === "login" ? "loginModal" : "registerModal").style.display = "flex";
-    }
-    function closeModals() {
-      loginModal.style.display = "none";
-      registerModal.style.display = "none";
-    }
-    function toggleInfo() {
-      showMsg(gameErr, gameOk, "Top bar se Login/Register karo. All-in balance se 10000 score par WIN.");
-    }
-    function showMsg(errEl, okEl, text, isErr = true) {
-      hideBox(errEl); hideBox(okEl);
-      showBox(isErr ? errEl : okEl, text);
-    }
+    function showMsg(errEl, okEl, text, isErr = true) { hideBox(errEl); hideBox(okEl); showBox(isErr ? errEl : okEl, text); }
+    function openModal(type) { closeModals(); hideBox(loginErr); hideBox(regErr); hideBox(regOk); document.getElementById(type === "login" ? "loginModal" : "registerModal").style.display = "flex"; }
+    function closeModals() { loginModal.style.display = "none"; registerModal.style.display = "none"; }
+    function toggleInfo() { showMsg(gameErr, gameOk, "Koi bhi game tile tap karo aur All-In balance se khelo.", false); }
 
     function phoneToSyntheticEmail(phone) {
       const digits = (phone || "").replace(/\D/g, "");
-      if (digits.length < 10) return null;
-      return `u${digits}@skymultiplier.local`;
+      return digits.length < 10 ? null : `u${digits}@skymultiplier.local`;
     }
-
     function previewPhoto() {
       const file = regPhoto.files?.[0];
       if (!file) { photoPrev.style.display = "none"; return; }
-      const reader = new FileReader();
-      reader.onload = () => { photoPrev.src = reader.result; photoPrev.style.display = "block"; };
-      reader.readAsDataURL(file);
+      const r = new FileReader();
+      r.onload = () => { photoPrev.src = r.result; photoPrev.style.display = "block"; };
+      r.readAsDataURL(file);
     }
 
     async function registerUser() {
       hideBox(regErr); hideBox(regOk);
-      const mobile = regMobile.value.trim();
-      const email = regEmail.value.trim();
-      const pass = regPass.value;
-      const photo = regPhoto.files?.[0];
-
-      // Requested guard: reject registration attempts if not logged in / gate active or fields missing
-      if (REQUIRE_SESSION_FOR_SIGNUP_GATE && !user) {
-        return showBox(regErr, "Error: Bina login kiye sign up/register allowed nahi hai. Pehle admin/login access verify karo.");
-      }
+      const mobile = regMobile.value.trim(), email = regEmail.value.trim(), pass = regPass.value, photo = regPhoto.files?.[0];
+      if (REQUIRE_SESSION_FOR_SIGNUP_GATE && !user) return showBox(regErr, "Error: Bina login kiye sign up allowed nahi hai.");
       if (!phoneToSyntheticEmail(mobile)) return showBox(regErr, "Error: Valid mobile number daalo.");
       if (!email || !email.includes("@")) return showBox(regErr, "Error: Valid email daalo.");
-      if (!pass || pass.length < 6) return showBox(regErr, "Error: Password kam se kam 6 characters ka hona chahiye.");
+      if (!pass || pass.length < 6) return showBox(regErr, "Error: Password min 6 chars ka hona chahiye.");
       if (!photo) return showBox(regErr, "Error: Gallery se photo select karna zaroori hai.");
 
-      const { data, error } = await sb.auth.signUp({
-        email,
-        password: pass,
-        options: { data: { mobile, photo_name: photo.name } }
-      });
+      const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { mobile, photo_name: photo.name } } });
       if (error) return showBox(regErr, `Error: ${error.message}`);
-
       if (data.user) {
-        await sb.from("wallets").upsert({
-          id: data.user.id,
-          username: `${mobile} (${email})`,
-          coins: 0,
-          updated_at: new Date().toISOString()
-        });
+        await sb.from("wallets").upsert({ id: data.user.id, username: `${mobile} (${email})`, coins: 0, updated_at: new Date().toISOString() });
       }
-      showBox(regOk, "Account register ho gaya. Ab Mobile Number + Password se Login karo.");
+      showBox(regOk, "Account register ho gaya. Ab Mobile + Password se Login karo.");
     }
 
     async function loginWithMobile() {
       hideBox(loginErr);
-      const mobile = loginMobile.value.trim();
-      const pass = loginPass.value;
+      const mobile = loginMobile.value.trim(), pass = loginPass.value;
       const synthEmail = phoneToSyntheticEmail(mobile);
-      if (!synthEmail) return showBox(loginErr, "Error: Valid mobile number daalo.");
-      if (!pass) return showBox(loginErr, "Error: Password daalo.");
+      if (!synthEmail || !pass) return showBox(loginErr, "Error: Mobile number aur password daalo.");
 
-      // First try synthetic mobile email, fallback to wallets lookup if user registered real email
       let res = await sb.auth.signInWithPassword({ email: synthEmail, password: pass });
       if (res.error) {
         const { data: w } = await sb.from("wallets").select("username").ilike("username", `%${mobile}%`).maybeSingle();
         const match = w?.username?.match(/\(([^)]+)\)/);
-        if (match?.[1]) {
-          res = await sb.auth.signInWithPassword({ email: match[1], password: pass });
-        }
+        if (match?.[1]) res = await sb.auth.signInWithPassword({ email: match[1], password: pass });
       }
       if (res.error) return showBox(loginErr, `Error: ${res.error.message}`);
       closeModals();
       await bootUser(res.data.user);
     }
 
-    async function logout() {
-      await sb.auth.signOut();
-      location.reload();
-    }
+    async function logout() { await sb.auth.signOut(); location.reload(); }
 
     async function bootUser(u) {
       user = u;
       guestActions.style.display = "none";
       userActions.style.display = "flex";
       userTag.textContent = u.user_metadata?.mobile || u.email;
-
       let { data: w } = await sb.from("wallets").select("*").eq("id", u.id).maybeSingle();
       if (!w) {
         const ins = await sb.from("wallets").insert({ id: u.id, username: u.email, coins: 0 }).select().single();
@@ -301,6 +367,16 @@
       }
       balance = Number(w?.coins ?? 0);
       balPill.textContent = `Bal: ${balance}`;
+    }
+
+    async function lockAllInBalance() {
+      if (!user) { showMsg(gameErr, gameOk, "Error: Pehle LOGIN karo."); return false; }
+      if (balance <= 0) { showMsg(gameErr, gameOk, "Balance 0 hai. Deposit + Telegram SS bhejo."); return false; }
+      lockedStake = balance;
+      balance = 0;
+      balPill.textContent = "Bal: 0";
+      await sb.from("wallets").update({ coins: 0, updated_at: new Date().toISOString() }).eq("id", user.id);
+      return true;
     }
 
     function currentMult(s) {
@@ -311,16 +387,10 @@
     }
 
     async function startAllInRun() {
-      if (!user) return showMsg(gameErr, gameOk, "Error: Pehle LOGIN karo.");
-      if (running || balance <= 0) return showMsg(gameErr, gameOk, "Balance 0 hai. Deposit + Telegram SS bhejo.");
-
-      lockedStake = balance;
-      balance = 0;
-      balPill.textContent = "Bal: 0";
-      await sb.from("wallets").update({ coins: 0, updated_at: new Date().toISOString() }).eq("id", user.id);
-
-      score = 0; frame = 0; bird = { x: 75, y: 135, vy: -4 }; pipes = []; running = true;
-      showMsg(gameErr, gameOk, `All-in ${lockedStake} locked! 10000 score par WIN.`, false);
+      if (running) return;
+      if (!(await lockAllInBalance())) return;
+      score = 0; frame = 0; bird = { x: 75, y: 130, vy: -4 }; pipes = []; running = true;
+      showMsg(gameErr, gameOk, `${activeGame.name}: All-in ${lockedStake} locked!`, false);
       cancelAnimationFrame(raf);
       loop();
     }
@@ -331,12 +401,12 @@
     function loop() {
       if (!running) return;
       frame++;
-      const speed = score >= 2000 ? 4.4 : 2.8;
+      const speed = score >= 2000 ? 4.5 : 2.9;
       bird.vy += 0.36; bird.y += bird.vy;
       score += Math.round(speed * 1.4);
 
-      if (frame % 75 === 0) {
-        const top = 28 + Math.random() * 105;
+      if (frame % 72 === 0) {
+        const top = 26 + Math.random() * 98;
         pipes.push({ x: canvas.width, top, gap: 92 });
       }
       pipes.forEach(p => p.x -= speed);
@@ -347,18 +417,66 @@
       );
 
       const mult = currentMult(score);
-      const runVal = lockedStake * mult;
-      scoreTxt.textContent = score; multTxt.textContent = mult + "x"; runValTxt.textContent = runVal;
+      scoreTxt.textContent = score;
+      runValTxt.textContent = lockedStake * mult;
+      stageMult.textContent = mult + "x";
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#c79a3b";
+      ctx.fillStyle = activeGame.id === "dragon" ? "#ef4444" : "#c79a3b";
       pipes.forEach(p => { ctx.fillRect(p.x, 0, 34, p.top); ctx.fillRect(p.x, p.top + p.gap, 34, canvas.height); });
       ctx.fillStyle = "#f8fafc";
       ctx.fillRect(bird.x, bird.y, 16, 16);
 
-      if (score >= 10000) return finishRun(runVal, "10000 score complete! WIN!", false);
+      if (score >= 10000) return finishRun(lockedStake * mult, "10000 score complete! WIN!", false);
       if (hit) return finishRun(0, `Out at ${score} (${mult}x). All-in lost.`, true);
       raf = requestAnimationFrame(loop);
+    }
+
+    async function playMiniGame() {
+      if (!(await lockAllInBalance())) return;
+      if (activeGame.id === "mines") {
+        miniMult = 1; minesSafeHits = 0; minePositions = new Set();
+        while (minePositions.size < 4) minePositions.add(Math.floor(Math.random() * 25));
+        minesBoard.style.display = "grid";
+        minesBoard.innerHTML = Array.from({ length: 25 }, (_, i) =>
+          `<button class="mcell" onclick="pickMine(${i}, this)">?</button>`
+        ).join("");
+        cashoutBtn.style.display = "block";
+        miniDisplay.textContent = `Stake: ${lockedStake}`;
+        miniSub.textContent = "Safe tiles tap karo ya Cashout dabao";
+        return;
+      }
+
+      const mults = activeGame.id === "spin" ? [0, 0, 2, 4, 8] : [0, 2, 4];
+      const mult = mults[Math.floor(Math.random() * mults.length)];
+      stageMult.textContent = mult + "x";
+      miniDisplay.textContent = mult > 0 ? `${mult}x WIN` : "BUST";
+      await finishRun(lockedStake * mult, mult > 0 ? `${activeGame.name}: ${mult}x payout!` : `${activeGame.name}: All-in lost.`, mult === 0);
+    }
+
+    async function pickMine(idx, el) {
+      if (el.disabled) return;
+      el.disabled = true;
+      if (minePositions.has(idx)) {
+        el.classList.add("boom"); el.textContent = "💣";
+        minesBoard.querySelectorAll("button").forEach(b => b.disabled = true);
+        cashoutBtn.style.display = "none";
+        miniDisplay.textContent = "BOOM";
+        await finishRun(0, "Mines mein blast! All-in lost.", true);
+      } else {
+        el.classList.add("safe"); el.textContent = "💎";
+        minesSafeHits++;
+        miniMult = Number((1 + minesSafeHits * 0.45).toFixed(2));
+        stageMult.textContent = miniMult + "x";
+        miniDisplay.textContent = `${Math.round(lockedStake * miniMult)}`;
+      }
+    }
+
+    async function cashoutMini() {
+      cashoutBtn.style.display = "none";
+      minesBoard.querySelectorAll("button").forEach(b => b.disabled = true);
+      const payout = Math.round(lockedStake * miniMult);
+      await finishRun(payout, `Cashed out at ${miniMult}x (${payout})!`, false);
     }
 
     async function finishRun(payout, msg, isErr) {
@@ -368,8 +486,8 @@
       showMsg(gameErr, gameOk, msg, isErr);
       await sb.from("wallets").update({ coins: balance, updated_at: new Date().toISOString() }).eq("id", user.id);
       await sb.from("trades").insert({
-        user_id: user.id, match_name: "Flappy10k",
-        side: payout > 0 ? "WIN" : "OUT", odds: currentMult(score),
+        user_id: user.id, match_name: activeGame.name,
+        side: payout > 0 ? "WIN" : "OUT", odds: Number(stageMult.textContent.replace("x", "")) || 1,
         stake: lockedStake, status: "closed"
       });
     }
@@ -379,15 +497,14 @@
       const amt = Number(type === "deposit" ? depAmt.value : wdAmt.value);
       const note = (type === "deposit" ? depRef.value : wdNote.value) || "";
       if (!amt || amt <= 0) return showMsg(reqErr, reqOk, "Error: Valid amount daalo.");
-
-      const { error } = await sb.from("coin_requests").insert({
-        user_id: user.id, type, amount: amt, note, status: "pending"
-      });
+      const { error } = await sb.from("coin_requests").insert({ user_id: user.id, type, amount: amt, note, status: "pending" });
       if (error) return showMsg(reqErr, reqOk, `Error: ${error.message}`);
       showMsg(reqErr, reqOk, `${type.toUpperCase()} saved. Telegram par SS bhej kar approve karo.`, false);
     }
 
+    renderLobby();
     sb.auth.getSession().then(({ data }) => { if (data.session?.user) bootUser(data.session.user); });
   </script>
 </body>
 </html>
+
