@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sky Multiplier Arcade</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #090d16; color: #f8fafc; margin: 0; padding: 14px; }
+    .card { background: #111827; border: 1px solid #24324d; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    canvas { width: 100%; height: 290px; background: #060a12; border-radius: 12px; border: 1px solid #24324d; display: block; touch-action: manipulation; }
+    input, select, button { width: 100%; padding: 10px; margin: 6px 0; border-radius: 10px; border: 1px solid #2c3d5c; background: #090d16; color: #fff; font-size: 14px; box-sizing: border-box; }
+    button { background: #16a34a; border: none; font-weight: 700; cursor: pointer; }
+    button.blue { background: #2563eb; }
+    button.ghost { background: #1e293b; border: 1px solid #334155; }
+    .row { display: flex; gap: 8px; }
+    .row > * { flex: 1; }
+    .muted { color: #94a3b8; font-size: 12px; }
+    .qr { max-width: 210px; width: 100%; border-radius: 10px; display: block; margin: 8px auto; }
+  </style>
+</head>
+<body>
+  <div id="authBox" class="card">
+    <h2>Sky Multiplier (Virtual Credits)</h2>
+    <input id="email" type="email" placeholder="Email" />
+    <input id="password" type="password" placeholder="Password (min 6 chars)" />
+    <div class="row">
+      <button onclick="signUp()">Sign Up</button>
+      <button class="blue" onclick="signIn()">Login</button>
+    </div>
+    <p id="authMsg" class="muted"></p>
+  </div>
+
+  <div id="appBox" style="display:none;">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="muted" id="userLabel"></div>
+          <h2 style="margin:4px 0;">Balance: <span id="bal">0</span></h2>
+        </div>
+        <button class="ghost" style="width:auto;padding:8px 12px;" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+        <span>Score: <b id="scoreTxt">0</b> / 10000</span>
+        <span>Run Value: <b id="runValTxt">0</b></span>
+        <span>Mult: <b id="multTxt">1x</b></span>
+      </div>
+      <canvas id="game" width="420" height="290"></canvas>
+      <div class="row" style="margin-top:8px;">
+        <button onclick="startAllInRun()">Play All-In</button>
+        <button class="blue" onclick="flap()">Flap</button>
+      </div>
+      <p id="gameMsg" class="muted"></p>
+    </div>
+
+    <div class="card">
+      <h3>Deposit (Scanner + Telegram SS)</h3>
+      <img id="qrImg" class="qr" alt="Payment QR" />
+      <input id="depAmt" type="number" placeholder="Amount (e.g. 500)" />
+      <input id="depRef" placeholder="UTR / Note" />
+      <button onclick="logRequest('deposit')">Submit Deposit Request</button>
+      <a id="tgLink" target="_blank" style="display:block;text-align:center;margin-top:8px;color:#60a5fa;">Telegram par Screenshot Bhejo</a>
+    </div>
+
+    <div class="card">
+      <h3>Withdraw Request</h3>
+      <input id="wdAmt" type="number" placeholder="Withdraw amount" />
+      <input id="wdNote" placeholder="UPI / Telegram handle" />
+      <button class="blue" onclick="logRequest('withdraw')">Request Withdraw</button>
+      <p id="reqMsg" class="muted"></p>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://djtlsagnookrciqhruiw.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_eXHfNWwFz-aJLtskkPJ_DA_-DIixi4o";
+    const QR_IMAGE_URL = "PASTE_SCANNER_IMAGE_URL_HERE";
+    const TG_USERNAME = "your_telegram_username";
+
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    qrImg.src = QR_IMAGE_URL;
+    tgLink.href = `https://t.me/${TG_USERNAME}`;
+
+    let user = null, balance = 0, lockedStake = 0, score = 0, running = false;
+    let bird = { x: 70, y: 140, vy: 0 }, pipes = [], frame = 0, raf = null;
+    const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+
+    async function signUp() {
+      const { error } = await sb.auth.signUp({ email: email.value, password: password.value });
+      authMsg.textContent = error ? error.message : "Signed up! Ab Login karo.";
+    }
+    async function signIn() {
+      const { data, error } = await sb.auth.signInWithPassword({ email: email.value, password: password.value });
+      if (error) return authMsg.textContent = error.message;
+      boot(data.user);
+    }
+    async function logout() { await sb.auth.signOut(); location.reload(); }
+
+    async function boot(u) {
+      user = u;
+      authBox.style.display = "none"; appBox.style.display = "block";
+      userLabel.textContent = u.email;
+      let { data: w } = await sb.from("wallets").select("*").eq("id", u.id).maybeSingle();
+      if (!w) {
+        const ins = await sb.from("wallets").insert({ id: u.id, username: u.email, coins: 500 }).select().single();
+        w = ins.data;
+      }
+      balance = Number(w?.coins ?? 500);
+      bal.textContent = balance;
+    }
+
+    function currentMult(s) {
+      if (s >= 4000) return 8;
+      if (s >= 2000) return 4;
+      if (s >= 1000) return 2;
+      return 1;
+    }
+
+    async function startAllInRun() {
+      if (running || balance <= 0) return gameMsg.textContent = "Balance 0 hai, pehle deposit request bhejo.";
+      lockedStake = balance;
+      balance = 0;
+      bal.textContent = 0;
+      await sb.from("wallets").update({ coins: 0, updated_at: new Date().toISOString() }).eq("id", user.id);
+
+      score = 0; frame = 0; bird = { x: 70, y: 140, vy: -4 }; pipes = []; running = true;
+      gameMsg.textContent = `All-in ${lockedStake} locked. 10000 score = WIN!`;
+      cancelAnimationFrame(raf);
+      loop();
+    }
+
+    function flap() { if (running) bird.vy = -6.2; }
+    canvas.addEventListener("pointerdown", flap);
+
+    function loop() {
+      if (!running) return;
+      frame++;
+      const speed = score >= 2000 ? 4.4 : 2.8;
+      bird.vy += 0.36; bird.y += bird.vy;
+      score += Math.round(speed * 1.4);
+
+      if (frame % 75 === 0) {
+        const top = 30 + Math.random() * 110;
+        pipes.push({ x: canvas.width, top, gap: 92 });
+      }
+      pipes.forEach(p => p.x -= speed);
+      pipes = pipes.filter(p => p.x > -40);
+
+      const hit = bird.y < 0 || bird.y > canvas.height - 16 || pipes.some(p =>
+        bird.x + 14 > p.x && bird.x < p.x + 34 && (bird.y < p.top || bird.y + 14 > p.top + p.gap)
+      );
+
+      const mult = currentMult(score);
+      const runVal = lockedStake * mult;
+      scoreTxt.textContent = score; multTxt.textContent = mult + "x"; runValTxt.textContent = runVal;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#22c55e";
+      pipes.forEach(p => { ctx.fillRect(p.x, 0, 34, p.top); ctx.fillRect(p.x, p.top + p.gap, 34, canvas.height); });
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(bird.x, bird.y, 16, 16);
+
+      if (score >= 10000) return finishRun(runVal, "10000 score complete! WIN!");
+      if (hit) return finishRun(0, `Out at ${score} (Mult ${mult}x). All-in lost.`);
+      raf = requestAnimationFrame(loop);
+    }
+
+    async function finishRun(payout, msg) {
+      running = false;
+      balance = payout;
+      bal.textContent = balance;
+      gameMsg.textContent = msg;
+      await sb.from("wallets").update({ coins: balance, updated_at: new Date().toISOString() }).eq("id", user.id);
+      await sb.from("trades").insert({ user_id: user.id, match_name: "Flappy10k", side: payout > 0 ? "WIN" : "OUT", odds: currentMult(score), stake: lockedStake, status: "closed" });
+    }
+
+    async function logRequest(type) {
+      const amt = Number(type === "deposit" ? depAmt.value : wdAmt.value);
+      const note = (type === "deposit" ? depRef.value : wdNote.value) || "";
+      if (!amt || amt <= 0) return reqMsg.textContent = "Valid amount daalo.";
+      const { error } = await sb.from("coin_requests").insert({ user_id: user.id, type, amount: amt, note, status: "pending" });
+      reqMsg.textContent = error ? error.message : `${type.toUpperCase()} saved. Telegram par SS bhej kar approve karo.`;
+    }
+
+    sb.auth.getSession().then(({ data }) => { if (data.session?.user) boot(data.session.user); });
+  </script>
+</body>
+</html>
