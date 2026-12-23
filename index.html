@@ -6,124 +6,93 @@
   <title>SkyMultiplier.io</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #080a0e;
-      --panel: #12161e;
-      --panel2: #1a202c;
-      --gold: #c79a3b;
-      --gold2: #f0c96b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --line: #273041;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    :root { --bg:#080a0e; --panel:#12161e; --panel2:#1a202c; --gold:#c79a3b; --gold2:#f0c96b; --text:#f8fafc; --muted:#94a3b8; --line:#273041; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
 
     .topbar {
-      position: sticky; top: 0; z-index: 30;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px; background: rgba(7, 9, 13, 0.96); backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--line);
+      position:sticky; top:0; z-index:30;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:10px 12px; background:rgba(7,9,13,0.96); backdrop-filter:blur(8px);
+      border-bottom:1px solid var(--line);
     }
-    .brand-wrap { display: flex; align-items: center; gap: 10px; }
-    .hamburger { background: none; border: none; color: #fff; font-size: 20px; padding: 4px 6px; cursor: pointer; }
-    .brand { font-weight: 900; letter-spacing: 0.5px; font-size: 15px; color: #fff; }
-    .brand span { color: var(--gold2); }
-    .auth-actions { display: flex; gap: 8px; align-items: center; }
-    .btn-login {
-      background: linear-gradient(180deg, var(--gold2), var(--gold));
-      color: #141007; border: none; border-radius: 6px; padding: 8px 12px;
-      font-weight: 800; font-size: 12px; cursor: pointer;
-    }
-    .btn-register {
-      background: #f8fafc; color: #0b0d10; border: none; border-radius: 6px;
-      padding: 8px 12px; font-weight: 800; font-size: 12px; cursor: pointer;
-    }
-    .pill { background: var(--panel2); border: 1px solid var(--line); padding: 6px 10px; border-radius: 999px; font-size: 12px; }
+    .brand { font-weight:900; letter-spacing:0.4px; font-size:15px; }
+    .brand span { color:var(--gold2); }
+    .auth-actions { display:flex; gap:8px; align-items:center; }
+    .btn-login { background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#141007; border:none; border-radius:6px; padding:8px 12px; font-weight:800; font-size:12px; cursor:pointer; }
+    .btn-register { background:#f8fafc; color:#0b0d10; border:none; border-radius:6px; padding:8px 12px; font-weight:800; font-size:12px; cursor:pointer; }
+    .pill { background:var(--panel2); border:1px solid var(--line); padding:6px 10px; border-radius:999px; font-size:12px; }
 
-    .wrap { max-width: 740px; margin: 0 auto; padding: 12px; padding-bottom: 84px; }
-    .strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
-    .chip { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; font-weight: 800; font-size: 12px; padding: 7px 12px; border-radius: 6px; white-space: nowrap; }
-    .chip.alt { background: var(--panel2); border: 1px solid var(--line); }
+    .wrap { max-width:740px; margin:0 auto; padding:12px; padding-bottom:84px; }
+    .strip { display:flex; gap:8px; overflow-x:auto; padding-bottom:10px; }
+    .chip { background:linear-gradient(135deg,#16a34a,#15803d); color:#fff; font-weight:800; font-size:12px; padding:7px 12px; border-radius:6px; white-space:nowrap; }
+    .chip.alt { background:var(--panel2); border:1px solid var(--line); }
 
-    .sec-hd { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 8px; }
-    .sec-title { font-size: 14px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; color: var(--gold2); }
+    .sec-hd { display:flex; justify-content:space-between; align-items:center; margin:8px 0 10px; }
+    .sec-title { font-size:14px; font-weight:900; color:var(--gold2); text-transform:uppercase; }
 
-    .lobby-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+    .lobby-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:11px; }
     .game-tile {
-      position: relative; border-radius: 14px; overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.12); background: var(--panel);
-      cursor: pointer; min-height: 142px; display: flex; flex-direction: column; justify-content: flex-end;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      position:relative; border-radius:14px; overflow:hidden;
+      border:1px solid rgba(255,255,255,0.12); background:var(--panel);
+      cursor:pointer; aspect-ratio:4 / 3; min-height:132px;
+      display:flex; flex-direction:column; justify-content:flex-end;
+      box-shadow:0 8px 20px rgba(0,0,0,0.45);
+      transition:transform 0.14s ease, border-color 0.14s ease;
     }
-    .game-tile::after {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(125deg, rgba(255,255,255,0.16) 0%, transparent 42%, rgba(0,0,0,0.25) 100%);
+    .game-tile:active { transform:scale(0.97); }
+    .game-tile.active { border-color:var(--gold2); box-shadow:0 0 0 1.5px var(--gold2); }
+
+    .tile-art { position:absolute; inset:0; overflow:hidden; background:#0b0e14; }
+    .tile-art img {
+      width:100%; height:100%;
+      object-fit:cover; object-position:center;
+      display:block;
     }
-    .game-tile:active { transform: scale(0.97); }
-    .game-tile.active { border-color: var(--gold2); box-shadow: 0 0 0 1.5px var(--gold2), 0 12px 28px rgba(240,201,107,0.22); }
-    .tile-art {
-      position: absolute; inset: 0;
-      display: flex; align-items: center; justify-content: center;
-      padding-bottom: 24px;
-    }
-    .tile-art svg { width: 78px; height: 78px; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.55)); }
     .tile-tag {
-      position: absolute; top: 8px; left: 8px; z-index: 2;
-      background: rgba(6,8,12,0.78); border: 1px solid rgba(240,201,107,0.45);
-      color: var(--gold2); font-size: 10px; font-weight: 900; padding: 3px 7px; border-radius: 999px;
-      letter-spacing: 0.3px;
+      position:absolute; top:7px; left:7px; z-index:2;
+      background:rgba(6,8,12,0.78); border:1px solid rgba(240,201,107,0.45);
+      color:var(--gold2); font-size:9.5px; font-weight:900; padding:3px 7px; border-radius:999px;
     }
     .tile-foot {
-      position: relative; z-index: 2;
-      background: linear-gradient(180deg, rgba(8,10,14,0.08), rgba(8,10,14,0.96));
-      padding: 10px 10px 9px; display: flex; justify-content: space-between; align-items: center;
+      position:relative; z-index:2;
+      background:linear-gradient(180deg, rgba(8,10,14,0) 0%, rgba(8,10,14,0.88) 55%, rgba(8,10,14,0.98) 100%);
+      padding:18px 9px 8px; display:flex; justify-content:space-between; align-items:center; gap:6px;
     }
-    .tile-name { font-size: 12.5px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }
-    .tile-play {
-      background: linear-gradient(180deg, var(--gold2), var(--gold));
-      color: #111; font-size: 10px; font-weight: 900; padding: 4px 8px; border-radius: 6px;
-    }
+    .tile-name { font-size:12px; font-weight:900; color:#fff; text-shadow:0 2px 6px rgba(0,0,0,0.9); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .tile-play { background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#111; font-size:10px; font-weight:900; padding:4px 8px; border-radius:6px; flex-shrink:0; }
 
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 12px; }
-    .card-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .title { font-size: 15px; font-weight: 800; margin: 0; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .err { color: #fca5a5; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45); padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-top: 8px; display: none; }
-    .ok { color: #86efac; background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.45); padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-top: 8px; display: none; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:12px; }
+    .card-hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .title { font-size:15px; font-weight:800; margin:0; }
+    .muted { color:var(--muted); font-size:12px; }
+    .err { color:#fca5a5; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.45); padding:8px 10px; border-radius:8px; font-size:12px; margin-top:8px; display:none; }
+    .ok { color:#86efac; background:rgba(34,197,94,0.14); border:1px solid rgba(34,197,94,0.45); padding:8px 10px; border-radius:8px; font-size:12px; margin-top:8px; display:none; }
+    canvas { width:100%; height:260px; background:#06080c; border:1px solid var(--line); border-radius:10px; display:block; touch-action:manipulation; }
+    input, button.full { width:100%; border-radius:8px; font-size:14px; }
+    input { background:#0b0e14; border:1px solid var(--line); color:#fff; padding:10px 12px; margin-top:8px; }
+    .btn-green { background:#16a34a; color:#fff; border:none; padding:11px; font-weight:800; cursor:pointer; margin-top:8px; }
+    .btn-blue { background:#2563eb; color:#fff; border:none; padding:11px; font-weight:800; cursor:pointer; margin-top:8px; }
+    .row { display:flex; gap:8px; } .row > * { flex:1; }
+    .qr { max-width:200px; width:100%; border-radius:8px; display:block; margin:8px auto; }
+    .avatar-prev { width:64px; height:64px; border-radius:10px; object-fit:cover; display:none; margin-top:8px; }
+    .mini-box { background:#0b0e14; border:1px solid var(--line); border-radius:10px; padding:16px; text-align:center; }
+    .big-num { font-size:30px; font-weight:900; color:var(--gold2); margin:8px 0; }
+    .mines-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:10px; }
+    .mcell { background:#1d2532; border:1px solid #334155; color:#fff; padding:14px 0; border-radius:8px; font-weight:900; cursor:pointer; }
+    .mcell.safe { background:#14532d; border-color:#22c55e; }
+    .mcell.boom { background:#7f1d1d; border-color:#ef4444; }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.75); display:none; align-items:center; justify-content:center; padding:14px; z-index:50; }
+    .modal { width:100%; max-width:400px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
 
-    canvas { width: 100%; height: 260px; background: #06080c; border: 1px solid var(--line); border-radius: 10px; display: block; touch-action: manipulation; }
-    input, button.full { width: 100%; border-radius: 8px; font-size: 14px; }
-    input { background: #0b0e14; border: 1px solid var(--line); color: #fff; padding: 10px 12px; margin-top: 8px; }
-    .btn-green { background: #16a34a; color: #fff; border: none; padding: 11px; font-weight: 800; cursor: pointer; margin-top: 8px; }
-    .btn-blue { background: #2563eb; color: #fff; border: none; padding: 11px; font-weight: 800; cursor: pointer; margin-top: 8px; }
-    .row { display: flex; gap: 8px; }
-    .row > * { flex: 1; }
-    .qr { max-width: 200px; width: 100%; border-radius: 8px; display: block; margin: 8px auto; border: 1px solid var(--line); }
-    .avatar-prev { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); display: none; margin-top: 8px; }
-
-    .mini-box { background: #0b0e14; border: 1px solid var(--line); border-radius: 10px; padding: 16px; text-align: center; }
-    .big-num { font-size: 30px; font-weight: 900; color: var(--gold2); margin: 8px 0; }
-    .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
-    .mcell { background: #1d2532; border: 1px solid #334155; color: #fff; padding: 14px 0; border-radius: 8px; font-weight: 900; cursor: pointer; }
-    .mcell.safe { background: #14532d; border-color: #22c55e; }
-    .mcell.boom { background: #7f1d1d; border-color: #ef4444; }
-
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
-    .modal { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-
-    .bnav { position: fixed; bottom: 0; left: 0; right: 0; background: #090b0e; border-top: 1px solid var(--line); display: flex; justify-content: space-around; padding: 8px 4px; z-index: 25; }
-    .bnav button { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; }
-    .bnav button.active { color: var(--gold2); }
+    .bnav { position:fixed; bottom:0; left:0; right:0; background:#090b0e; border-top:1px solid var(--line); display:flex; justify-content:space-around; padding:8px 4px; z-index:25; }
+    .bnav button { background:none; border:none; color:var(--muted); font-size:11px; font-weight:700; cursor:pointer; }
+    .bnav button.active { color:var(--gold2); }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-wrap">
-      <button class="hamburger" onclick="toggleInfo()">☰</button>
-      <div class="brand">SKY<span>MULTIPLIER</span>.io</div>
-    </div>
+    <div class="brand">SKY<span>MULTIPLIER</span>.io</div>
     <div class="auth-actions" id="guestActions">
       <button class="btn-login" onclick="openModal('login')">LOGIN</button>
       <button class="btn-register" onclick="openModal('register')">REGISTER</button>
@@ -147,7 +116,6 @@
       <span class="sec-title">Featured Games (16)</span>
       <span class="muted" id="userTag">Guest Mode</span>
     </div>
-
     <div class="lobby-grid" id="lobbyGrid"></div>
 
     <section class="card" id="stageCard">
@@ -155,7 +123,6 @@
         <h2 class="title" id="stageTitle">Sky Multiplier</h2>
         <span class="pill" id="stageMult">1x</span>
       </div>
-
       <div id="canvasStage">
         <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
           <span>Score: <b id="scoreTxt">0</b> / 10000</span>
@@ -168,7 +135,6 @@
           <button class="full btn-blue" onclick="flap()">FLAP / BOOST</button>
         </div>
       </div>
-
       <div id="miniStage" style="display:none;">
         <div class="mini-box">
           <div class="muted" id="miniSub">Tap Play All-In to lock current balance</div>
@@ -180,7 +146,6 @@
           <button class="full btn-blue" id="cashoutBtn" style="display:none;" onclick="cashoutMini()">CASHOUT</button>
         </div>
       </div>
-
       <div id="gameErr" class="err"></div>
       <div id="gameOk" class="ok"></div>
     </section>
@@ -213,10 +178,7 @@
 
   <div class="modal-bg" id="loginModal">
     <div class="modal">
-      <div class="card-hd">
-        <h3 class="title">Login</h3>
-        <button onclick="closeModals()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
-      </div>
+      <div class="card-hd"><h3 class="title">Login</h3><button onclick="closeModals()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button></div>
       <input id="loginMobile" type="tel" maxlength="15" placeholder="Mobile Number" />
       <input id="loginPass" type="password" placeholder="Password" />
       <button class="full btn-login" style="margin-top:10px;padding:11px;" onclick="loginWithMobile()">LOGIN</button>
@@ -226,10 +188,7 @@
 
   <div class="modal-bg" id="registerModal">
     <div class="modal">
-      <div class="card-hd">
-        <h3 class="title">Register</h3>
-        <button onclick="closeModals()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
-      </div>
+      <div class="card-hd"><h3 class="title">Register</h3><button onclick="closeModals()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button></div>
       <input id="regMobile" type="tel" maxlength="15" placeholder="Mobile Number" />
       <input id="regEmail" type="email" placeholder="Email Address" />
       <input id="regPass" type="password" placeholder="Create Password (min 6 chars)" />
@@ -248,62 +207,42 @@
     const QR_IMAGE_URL = "PASTE_SCANNER_IMAGE_URL_HERE";
     const TG_USERNAME = "your_telegram_username";
     const REQUIRE_SESSION_FOR_SIGNUP_GATE = true;
-
-    function artSvg(kind, c1, c2) {
-      const shapes = {
-        wings: `<path d="M12 46L34 20l14 10 18-12-8 24 14 8-28 8-12 12-6-16z" fill="url(#g)"/>`,
-        dragon: `<path d="M18 54c6-18 16-34 32-36-4 10 4 14 14 10-4 12-16 20-26 24l12 8H24z" fill="url(#g)"/>`,
-        rocket: `<path d="M44 12c12 4 18 14 16 26L42 56l-6-14-14-6 18-18c4-4 8-6 4-6z" fill="url(#g)"/><circle cx="46" cy="26" r="5" fill="#0b0d10"/>`,
-        slots: `<rect x="14" y="18" width="52" height="40" rx="8" fill="#0b0d10" stroke="url(#g)" stroke-width="3"/><text x="40" y="45" text-anchor="middle" fill="url(#g)" font-size="18" font-weight="900">777</text>`,
-        gem: `<polygon points="40,12 66,30 40,68 14,30" fill="url(#g)"/><polygon points="40,12 52,30 40,68 28,30" fill="#fff" opacity="0.28"/>`,
-        tower: `<path d="M20 66V30l10-8 10 8 10-8 10 8v36H20zm12-16h16v16H32z" fill="url(#g)"/>`,
-        dice: `<rect x="16" y="16" width="48" height="48" rx="11" fill="url(#g)"/><circle cx="30" cy="30" r="4" fill="#0b0d10"/><circle cx="50" cy="50" r="4" fill="#0b0d10"/><circle cx="40" cy="40" r="4" fill="#0b0d10"/>`,
-        coin: `<circle cx="40" cy="40" r="24" fill="url(#g)"/><circle cx="40" cy="40" r="17" fill="none" stroke="#0b0d10" stroke-width="2.5"/><text x="40" y="47" text-anchor="middle" fill="#0b0d10" font-size="20" font-weight="900">$</text>`,
-        plinko: `<circle cx="40" cy="18" r="7" fill="url(#g)"/><circle cx="24" cy="38" r="5" fill="#fff" opacity="0.8"/><circle cx="56" cy="38" r="5" fill="#fff" opacity="0.8"/><path d="M16 62h48" stroke="url(#g)" stroke-width="5" stroke-linecap="round"/>`,
-        limbo: `<path d="M18 58L58 18" stroke="url(#g)" stroke-width="6" stroke-linecap="round"/><circle cx="58" cy="18" r="9" fill="#fff"/>`,
-        wheel: `<circle cx="40" cy="40" r="24" fill="none" stroke="url(#g)" stroke-width="8" stroke-dasharray="18 8"/><circle cx="40" cy="40" r="8" fill="#fff"/>`,
-        cards: `<rect x="20" y="16" width="26" height="40" rx="5" transform="rotate(-10 20 16)" fill="url(#g)"/><rect x="34" y="20" width="26" height="40" rx="5" transform="rotate(10 34 20)" fill="#f8fafc"/>`,
-        keno: `<rect x="16" y="16" width="48" height="48" rx="8" fill="none" stroke="url(#g)" stroke-width="3"/><circle cx="30" cy="30" r="5" fill="url(#g)"/><circle cx="50" cy="30" r="5" fill="#fff"/><circle cx="30" cy="50" r="5" fill="#fff"/><circle cx="50" cy="50" r="5" fill="url(#g)"/>`,
-        vault: `<rect x="16" y="18" width="48" height="44" rx="8" fill="none" stroke="url(#g)" stroke-width="4"/><circle cx="40" cy="40" r="11" fill="url(#g)"/>`,
-        bolt: `<polygon points="46,10 20,44 38,44 34,70 60,36 42,36" fill="url(#g)"/>`,
-        jet: `<path d="M14 48l24-8 22-24 6 6-24 22-8 24-8-14-12-6z" fill="url(#g)"/>`
-      };
-      return `<svg viewBox="0 0 80 80"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>${shapes[kind] || shapes.coin}</svg>`;
-    }
+    const IMG_FOLDER = "./";
 
     const GAMES = [
-      { id: "flappy", name: "Sky Multiplier", tag: "ALL-IN 10K", art: "wings", c1: "#fde047", c2: "#f97316", grad: "radial-gradient(circle at 50% 35%, #2563eb, #090d16)", type: "canvas" },
-      { id: "dragon", name: "Dragon Rush", tag: "FAST LANE", art: "dragon", c1: "#fb7185", c2: "#dc2626", grad: "radial-gradient(circle at 50% 35%, #991b1b, #0c090a)", type: "canvas" },
-      { id: "crash", name: "Crash Sky", tag: "LIVE MULT", art: "rocket", c1: "#fdba74", c2: "#ea580c", grad: "radial-gradient(circle at 50% 35%, #9a3412, #0b0d12)", type: "canvas" },
-      { id: "spin", name: "777 Gold Spin", tag: "HOT SLOTS", art: "slots", c1: "#fef08a", c2: "#ca8a04", grad: "radial-gradient(circle at 50% 35%, #a16207, #120d06)", type: "mini" },
-      { id: "mines", name: "Mines Grid", tag: "5x5 SAFE", art: "gem", c1: "#5eead4", c2: "#0d9488", grad: "radial-gradient(circle at 50% 35%, #115e59, #061214)", type: "mini" },
-      { id: "tower", name: "Tower Climb", tag: "UP TO 8X", art: "tower", c1: "#e9d5ff", c2: "#9333ea", grad: "radial-gradient(circle at 50% 35%, #6b21a8, #0c0817)", type: "mini" },
-      { id: "dice", name: "Dice Surge", tag: "HIGH/LOW", art: "dice", c1: "#fde68a", c2: "#d97706", grad: "radial-gradient(circle at 50% 35%, #b45309, #100c08)", type: "mini" },
-      { id: "flip", name: "Coin Flip Pro", tag: "2X INSTANT", art: "coin", c1: "#fef08a", c2: "#eab308", grad: "radial-gradient(circle at 50% 35%, #334155, #07090d)", type: "mini" },
-      { id: "plinko", name: "Plinko Drop", tag: "NEW DROP", art: "plinko", c1: "#f472b6", c2: "#db2777", grad: "radial-gradient(circle at 50% 35%, #9d174d, #110810)", type: "mini" },
-      { id: "limbo", name: "Limbo Rocket", tag: "100X MAX", art: "limbo", c1: "#38bdf8", c2: "#0284c7", grad: "radial-gradient(circle at 50% 35%, #075985, #070c14)", type: "mini" },
-      { id: "wheel", name: "Wheel Fortune", tag: "VIP SPIN", art: "wheel", c1: "#facc15", c2: "#a855f7", grad: "radial-gradient(circle at 50% 35%, #581c87, #0b0812)", type: "mini" },
-      { id: "cards", name: "Hi-Lo Cards", tag: "ROYAL", art: "cards", c1: "#fca5a5", c2: "#e11d48", grad: "radial-gradient(circle at 50% 35%, #881337, #10070b)", type: "mini" },
-      { id: "keno", name: "Keno Blast", tag: "GRID 5X5", art: "keno", c1: "#86efac", c2: "#16a34a", grad: "radial-gradient(circle at 50% 35%, #166534, #06110b)", type: "mini" },
-      { id: "vault", name: "Vault Rush", tag: "LOCKED", art: "vault", c1: "#fde047", c2: "#ca8a04", grad: "radial-gradient(circle at 50% 35%, #713f12, #0d0b06)", type: "mini" },
-      { id: "turbo", name: "Turbo Dice", tag: "SPEED", art: "bolt", c1: "#fef08a", c2: "#f59e0b", grad: "radial-gradient(circle at 50% 35%, #92400e, #0c0a06)", type: "mini" },
-      { id: "aviator", name: "Cyber Aviator", tag: "SKY RUN", art: "jet", c1: "#67e8f9", c2: "#2563eb", grad: "radial-gradient(circle at 50% 35%, #1e40af, #060b14)", type: "canvas" }
+      { id:"flappy",  name:"Sky Multiplier", tag:"ALL-IN 10K", file:"01_Sky_Multiplier.png", type:"canvas" },
+      { id:"dragon",  name:"Dragon Rush",    tag:"FAST LANE",  file:"02_Dragon_Rush.png",    type:"canvas" },
+      { id:"crash",   name:"Crash Sky",      tag:"LIVE MULT",  file:"03_Crash_Sky.png",      type:"canvas" },
+      { id:"spin",    name:"777 Gold Spin",  tag:"HOT SLOTS",  file:"04_777_Gold_Spin.png",  type:"mini"   },
+      { id:"mines",   name:"Mines Grid",     tag:"5x5 SAFE",   file:"05_Mines_Grid.png",     type:"mini"   },
+      { id:"tower",   name:"Tower Climb",    tag:"UP TO 8X",   file:"06_Tower_Climb.png",    type:"mini"   },
+      { id:"dice",    name:"Dice Surge",     tag:"HIGH/LOW",   file:"07_Dice_Surge.png",     type:"mini"   },
+      { id:"flip",    name:"Coin Flip Pro",  tag:"2X INSTANT", file:"08_Coin_Flip_Pro.png",  type:"mini"   },
+      { id:"plinko",  name:"Plinko Drop",    tag:"NEW DROP",   file:"09_Plinko_Drop.png",    type:"mini"   },
+      { id:"limbo",   name:"Limbo Rocket",   tag:"100X MAX",   file:"10_Limbo_Rocket.png",   type:"mini"   },
+      { id:"wheel",   name:"Wheel Fortune",  tag:"VIP SPIN",   file:"11_Wheel_Fortune.png",  type:"mini"   },
+      { id:"cards",   name:"Hi-Lo Cards",    tag:"ROYAL",      file:"12_Hi_Lo_Cards.png",    type:"mini"   },
+      { id:"keno",    name:"Keno Blast",     tag:"GRID 5X5",   file:"13_Keno_Blast.png",     type:"mini"   },
+      { id:"vault",   name:"Vault Rush",     tag:"LOCKED",     file:"14_Vault_Rush.png",     type:"mini"   },
+      { id:"turbo",   name:"Turbo Dice",     tag:"SPEED",      file:"15_Turbo_Dice.png",     type:"mini"   },
+      { id:"aviator", name:"Cyber Aviator",  tag:"SKY RUN",    file:"16_Cyber_Aviator.png",  type:"canvas" }
     ];
 
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     qrImg.src = QR_IMAGE_URL;
     tgLink.href = `https://t.me/${TG_USERNAME}`;
 
-    let activeGame = GAMES[0];
-    let user = null, balance = 0, lockedStake = 0, score = 0, running = false;
-    let bird = { x: 75, y: 130, vy: 0 }, pipes = [], frame = 0, raf = null;
+    let activeGame = GAMES[0], user = null, balance = 0, lockedStake = 0, score = 0, running = false;
+    let bird = { x:75, y:130, vy:0 }, pipes = [], frame = 0, raf = null;
     let miniMult = 1, minesSafeHits = 0, minePositions = new Set();
     const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
 
     function renderLobby() {
       lobbyGrid.innerHTML = GAMES.map(g => `
         <div class="game-tile ${g.id === activeGame.id ? "active" : ""}" onclick="selectGame('${g.id}')">
-          <div class="tile-art" style="background:${g.grad};">${artSvg(g.art, g.c1, g.c2)}</div>
+          <div class="tile-art">
+            <img src="${IMG_FOLDER}${g.file}" alt="${g.name}" loading="lazy" />
+          </div>
           <div class="tile-tag">${g.tag}</div>
           <div class="tile-foot">
             <span class="tile-name">${g.name}</span>
@@ -314,46 +253,24 @@
     }
 
     function selectGame(id) {
-      running = false;
-      cancelAnimationFrame(raf);
+      running = false; cancelAnimationFrame(raf);
       activeGame = GAMES.find(g => g.id === id) || GAMES[0];
       renderLobby();
-      stageTitle.textContent = activeGame.name;
-      modeTxt.textContent = activeGame.id.toUpperCase();
-      cashoutBtn.style.display = "none";
-      minesBoard.style.display = "none";
-      miniMult = 1;
-      stageMult.textContent = "1x";
-      if (activeGame.type === "canvas") {
-        canvasStage.style.display = "block";
-        miniStage.style.display = "none";
-      } else {
-        canvasStage.style.display = "none";
-        miniStage.style.display = "block";
-        miniDisplay.textContent = activeGame.name.toUpperCase();
-        miniSub.textContent = "Tap Play All-In to lock current balance";
-      }
-      document.getElementById("stageCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      stageTitle.textContent = activeGame.name; modeTxt.textContent = activeGame.id.toUpperCase();
+      cashoutBtn.style.display = "none"; minesBoard.style.display = "none"; miniMult = 1; stageMult.textContent = "1x";
+      canvasStage.style.display = activeGame.type === "canvas" ? "block" : "none";
+      miniStage.style.display = activeGame.type === "mini" ? "block" : "none";
+      miniDisplay.textContent = activeGame.name.toUpperCase();
+      document.getElementById("stageCard").scrollIntoView({ behavior:"smooth", block:"nearest" });
     }
 
     function showBox(el, msg) { el.textContent = msg; el.style.display = "block"; }
     function hideBox(el) { el.style.display = "none"; }
-    function showMsg(errEl, okEl, text, isErr = true) { hideBox(errEl); hideBox(okEl); showBox(isErr ? errEl : okEl, text); }
-    function openModal(type) { closeModals(); hideBox(loginErr); hideBox(regErr); hideBox(regOk); document.getElementById(type === "login" ? "loginModal" : "registerModal").style.display = "flex"; }
+    function showMsg(e, o, t, isErr = true) { hideBox(e); hideBox(o); showBox(isErr ? e : o, t); }
+    function openModal(t) { closeModals(); hideBox(loginErr); hideBox(regErr); hideBox(regOk); document.getElementById(t === "login" ? "loginModal" : "registerModal").style.display = "flex"; }
     function closeModals() { loginModal.style.display = "none"; registerModal.style.display = "none"; }
-    function toggleInfo() { showMsg(gameErr, gameOk, "16 games mein se koi bhi tile tap karo aur All-In balance se khelo.", false); }
-
-    function phoneToSyntheticEmail(phone) {
-      const digits = (phone || "").replace(/\D/g, "");
-      return digits.length < 10 ? null : `u${digits}@skymultiplier.local`;
-    }
-    function previewPhoto() {
-      const file = regPhoto.files?.[0];
-      if (!file) { photoPrev.style.display = "none"; return; }
-      const r = new FileReader();
-      r.onload = () => { photoPrev.src = r.result; photoPrev.style.display = "block"; };
-      r.readAsDataURL(file);
-    }
+    function phoneToSyntheticEmail(p) { const d = (p || "").replace(/\D/g, ""); return d.length < 10 ? null : `u${d}@skymultiplier.local`; }
+    function previewPhoto() { const f = regPhoto.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { photoPrev.src = r.result; photoPrev.style.display = "block"; }; r.readAsDataURL(f); }
 
     async function registerUser() {
       hideBox(regErr); hideBox(regOk);
@@ -363,106 +280,65 @@
       if (!email || !email.includes("@")) return showBox(regErr, "Error: Valid email daalo.");
       if (!pass || pass.length < 6) return showBox(regErr, "Error: Password min 6 chars ka hona chahiye.");
       if (!photo) return showBox(regErr, "Error: Gallery se photo select karna zaroori hai.");
-
       const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { mobile, photo_name: photo.name } } });
       if (error) return showBox(regErr, `Error: ${error.message}`);
-      if (data.user) {
-        await sb.from("wallets").upsert({ id: data.user.id, username: `${mobile} (${email})`, coins: 0, updated_at: new Date().toISOString() });
-      }
+      if (data.user) await sb.from("wallets").upsert({ id: data.user.id, username: `${mobile} (${email})`, coins: 0, updated_at: new Date().toISOString() });
       showBox(regOk, "Account register ho gaya. Ab Mobile + Password se Login karo.");
     }
 
     async function loginWithMobile() {
       hideBox(loginErr);
-      const mobile = loginMobile.value.trim(), pass = loginPass.value;
-      const synthEmail = phoneToSyntheticEmail(mobile);
+      const mobile = loginMobile.value.trim(), pass = loginPass.value, synthEmail = phoneToSyntheticEmail(mobile);
       if (!synthEmail || !pass) return showBox(loginErr, "Error: Mobile number aur password daalo.");
-
       let res = await sb.auth.signInWithPassword({ email: synthEmail, password: pass });
       if (res.error) {
         const { data: w } = await sb.from("wallets").select("username").ilike("username", `%${mobile}%`).maybeSingle();
-        const match = w?.username?.match(/\(([^)]+)\)/);
-        if (match?.[1]) res = await sb.auth.signInWithPassword({ email: match[1], password: pass });
+        const m = w?.username?.match(/\(([^)]+)\)/);
+        if (m?.[1]) res = await sb.auth.signInWithPassword({ email: m[1], password: pass });
       }
       if (res.error) return showBox(loginErr, `Error: ${res.error.message}`);
-      closeModals();
-      await bootUser(res.data.user);
+      closeModals(); await bootUser(res.data.user);
     }
 
     async function logout() { await sb.auth.signOut(); location.reload(); }
-
     async function bootUser(u) {
-      user = u;
-      guestActions.style.display = "none";
-      userActions.style.display = "flex";
-      userTag.textContent = u.user_metadata?.mobile || u.email;
+      user = u; guestActions.style.display = "none"; userActions.style.display = "flex"; userTag.textContent = u.user_metadata?.mobile || u.email;
       let { data: w } = await sb.from("wallets").select("*").eq("id", u.id).maybeSingle();
-      if (!w) {
-        const ins = await sb.from("wallets").insert({ id: u.id, username: u.email, coins: 0 }).select().single();
-        w = ins.data;
-      }
-      balance = Number(w?.coins ?? 0);
-      balPill.textContent = `Bal: ${balance}`;
+      if (!w) { const ins = await sb.from("wallets").insert({ id: u.id, username: u.email, coins: 0 }).select().single(); w = ins.data; }
+      balance = Number(w?.coins ?? 0); balPill.textContent = `Bal: ${balance}`;
     }
 
     async function lockAllInBalance() {
       if (!user) { showMsg(gameErr, gameOk, "Error: Pehle LOGIN karo."); return false; }
       if (balance <= 0) { showMsg(gameErr, gameOk, "Balance 0 hai. Deposit + Telegram SS bhejo."); return false; }
-      lockedStake = balance;
-      balance = 0;
-      balPill.textContent = "Bal: 0";
+      lockedStake = balance; balance = 0; balPill.textContent = "Bal: 0";
       await sb.from("wallets").update({ coins: 0, updated_at: new Date().toISOString() }).eq("id", user.id);
       return true;
     }
 
-    function currentMult(s) {
-      if (s >= 4000) return 8;
-      if (s >= 2000) return 4;
-      if (s >= 1000) return 2;
-      return 1;
-    }
-
+    function currentMult(s) { return s >= 4000 ? 8 : s >= 2000 ? 4 : s >= 1000 ? 2 : 1; }
     async function startAllInRun() {
-      if (running) return;
-      if (!(await lockAllInBalance())) return;
-      score = 0; frame = 0; bird = { x: 75, y: 130, vy: -4 }; pipes = []; running = true;
+      if (running || !(await lockAllInBalance())) return;
+      score = 0; frame = 0; bird = { x:75, y:130, vy:-4 }; pipes = []; running = true;
       showMsg(gameErr, gameOk, `${activeGame.name}: All-in ${lockedStake} locked!`, false);
-      cancelAnimationFrame(raf);
-      loop();
+      cancelAnimationFrame(raf); loop();
     }
-
     function flap() { if (running) bird.vy = -6.2; }
     canvas.addEventListener("pointerdown", flap);
 
     function loop() {
       if (!running) return;
-      frame++;
-      const speed = score >= 2000 ? 4.5 : 2.9;
-      bird.vy += 0.36; bird.y += bird.vy;
-      score += Math.round(speed * 1.4);
-
-      if (frame % 72 === 0) {
-        const top = 26 + Math.random() * 98;
-        pipes.push({ x: canvas.width, top, gap: 92 });
-      }
-      pipes.forEach(p => p.x -= speed);
-      pipes = pipes.filter(p => p.x > -40);
-
-      const hit = bird.y < 0 || bird.y > canvas.height - 16 || pipes.some(p =>
-        bird.x + 14 > p.x && bird.x < p.x + 34 && (bird.y < p.top || bird.y + 14 > p.top + p.gap)
-      );
-
+      frame++; const speed = score >= 2000 ? 4.5 : 2.9;
+      bird.vy += 0.36; bird.y += bird.vy; score += Math.round(speed * 1.4);
+      if (frame % 72 === 0) pipes.push({ x:canvas.width, top:26 + Math.random() * 98, gap:92 });
+      pipes.forEach(p => p.x -= speed); pipes = pipes.filter(p => p.x > -40);
+      const hit = bird.y < 0 || bird.y > canvas.height - 16 || pipes.some(p => bird.x + 14 > p.x && bird.x < p.x + 34 && (bird.y < p.top || bird.y + 14 > p.top + p.gap));
       const mult = currentMult(score);
-      scoreTxt.textContent = score;
-      runValTxt.textContent = lockedStake * mult;
-      stageMult.textContent = mult + "x";
-
+      scoreTxt.textContent = score; runValTxt.textContent = lockedStake * mult; stageMult.textContent = mult + "x";
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = activeGame.id === "dragon" ? "#ef4444" : activeGame.c1;
+      ctx.fillStyle = "#f0c96b";
       pipes.forEach(p => { ctx.fillRect(p.x, 0, 34, p.top); ctx.fillRect(p.x, p.top + p.gap, 34, canvas.height); });
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillRect(bird.x, bird.y, 16, 16);
-
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(bird.x, bird.y, 16, 16);
       if (score >= 10000) return finishRun(lockedStake * mult, "10000 score complete! WIN!", false);
       if (hit) return finishRun(0, `Out at ${score} (${mult}x). All-in lost.`, true);
       raf = requestAnimationFrame(loop);
@@ -474,58 +350,38 @@
         miniMult = 1; minesSafeHits = 0; minePositions = new Set();
         while (minePositions.size < 4) minePositions.add(Math.floor(Math.random() * 25));
         minesBoard.style.display = "grid";
-        minesBoard.innerHTML = Array.from({ length: 25 }, (_, i) =>
-          `<button class="mcell" onclick="pickMine(${i}, this)">?</button>`
-        ).join("");
-        cashoutBtn.style.display = "block";
-        miniDisplay.textContent = `Stake: ${lockedStake}`;
-        miniSub.textContent = "Safe tiles tap karo ya Cashout dabao";
-        return;
+        minesBoard.innerHTML = Array.from({ length:25 }, (_, i) => `<button class="mcell" onclick="pickMine(${i},this)">?</button>`).join("");
+        cashoutBtn.style.display = "block"; miniDisplay.textContent = `Stake: ${lockedStake}`; return;
       }
-
-      const mults = activeGame.id === "spin" ? [0, 0, 2, 4, 8] : [0, 2, 4];
+      const mults = activeGame.id === "spin" ? [0,0,2,4,8] : [0,2,4];
       const mult = mults[Math.floor(Math.random() * mults.length)];
-      stageMult.textContent = mult + "x";
-      miniDisplay.textContent = mult > 0 ? `${mult}x WIN` : "BUST";
+      stageMult.textContent = mult + "x"; miniDisplay.textContent = mult > 0 ? `${mult}x WIN` : "BUST";
       await finishRun(lockedStake * mult, mult > 0 ? `${activeGame.name}: ${mult}x payout!` : `${activeGame.name}: All-in lost.`, mult === 0);
     }
 
     async function pickMine(idx, el) {
-      if (el.disabled) return;
-      el.disabled = true;
+      if (el.disabled) return; el.disabled = true;
       if (minePositions.has(idx)) {
         el.classList.add("boom"); el.textContent = "X";
-        minesBoard.querySelectorAll("button").forEach(b => b.disabled = true);
-        cashoutBtn.style.display = "none";
-        miniDisplay.textContent = "BOOM";
-        await finishRun(0, "Mines mein blast! All-in lost.", true);
+        minesBoard.querySelectorAll("button").forEach(b => b.disabled = true); cashoutBtn.style.display = "none";
+        miniDisplay.textContent = "BOOM"; await finishRun(0, "Mines mein blast! All-in lost.", true);
       } else {
-        el.classList.add("safe"); el.textContent = "OK";
-        minesSafeHits++;
+        el.classList.add("safe"); el.textContent = "OK"; minesSafeHits++;
         miniMult = Number((1 + minesSafeHits * 0.45).toFixed(2));
-        stageMult.textContent = miniMult + "x";
-        miniDisplay.textContent = `${Math.round(lockedStake * miniMult)}`;
+        stageMult.textContent = miniMult + "x"; miniDisplay.textContent = `${Math.round(lockedStake * miniMult)}`;
       }
     }
 
     async function cashoutMini() {
-      cashoutBtn.style.display = "none";
-      minesBoard.querySelectorAll("button").forEach(b => b.disabled = true);
+      cashoutBtn.style.display = "none"; minesBoard.querySelectorAll("button").forEach(b => b.disabled = true);
       const payout = Math.round(lockedStake * miniMult);
       await finishRun(payout, `Cashed out at ${miniMult}x (${payout})!`, false);
     }
 
     async function finishRun(payout, msg, isErr) {
-      running = false;
-      balance = payout;
-      balPill.textContent = `Bal: ${balance}`;
-      showMsg(gameErr, gameOk, msg, isErr);
+      running = false; balance = payout; balPill.textContent = `Bal: ${balance}`; showMsg(gameErr, gameOk, msg, isErr);
       await sb.from("wallets").update({ coins: balance, updated_at: new Date().toISOString() }).eq("id", user.id);
-      await sb.from("trades").insert({
-        user_id: user.id, match_name: activeGame.name,
-        side: payout > 0 ? "WIN" : "OUT", odds: Number(stageMult.textContent.replace("x", "")) || 1,
-        stake: lockedStake, status: "closed"
-      });
+      await sb.from("trades").insert({ user_id:user.id, match_name:activeGame.name, side:payout>0?"WIN":"OUT", odds:Number(stageMult.textContent.replace("x",""))||1, stake:lockedStake, status:"closed" });
     }
 
     async function logRequest(type) {
@@ -533,7 +389,7 @@
       const amt = Number(type === "deposit" ? depAmt.value : wdAmt.value);
       const note = (type === "deposit" ? depRef.value : wdNote.value) || "";
       if (!amt || amt <= 0) return showMsg(reqErr, reqOk, "Error: Valid amount daalo.");
-      const { error } = await sb.from("coin_requests").insert({ user_id: user.id, type, amount: amt, note, status: "pending" });
+      const { error } = await sb.from("coin_requests").insert({ user_id:user.id, type, amount:amt, note, status:"pending" });
       if (error) return showMsg(reqErr, reqOk, `Error: ${error.message}`);
       showMsg(reqErr, reqOk, `${type.toUpperCase()} saved. Telegram par SS bhej kar approve karo.`, false);
     }
