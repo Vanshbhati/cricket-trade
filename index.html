@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SkyMultiplier.io</title>
+  <title>Win2Earn</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -26,21 +26,21 @@
 
     .topbar {
       position:sticky; top:0; z-index:30;
-      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:nowrap;
       padding:10px 12px; background:#0f131b;
       border-bottom:1px solid var(--line);
     }
-    .brand { font-weight:900; letter-spacing:0.3px; font-size:13px; white-space:nowrap; color:#ffffff; }
+    .brand { font-weight:900; letter-spacing:0.6px; font-size:13.5px; white-space:nowrap; color:#ffffff; flex-shrink:0; }
     .brand span { color:var(--gold2); }
-    .auth-actions { display:flex; gap:6px; align-items:center; flex-shrink:0; }
+    .auth-actions { display:flex; gap:6px; align-items:center; flex-wrap:nowrap; flex-shrink:0; }
     .btn-login {
       background:linear-gradient(180deg,var(--gold2),var(--gold));
       color:#11141a; border:none; border-radius:6px;
-      padding:7px 12px; font-weight:800; font-size:11.5px; cursor:pointer;
+      padding:7px 11px; font-weight:800; font-size:11.5px; cursor:pointer; white-space:nowrap;
     }
     .btn-register {
       background:#ffffff; color:#0c0f15; border:none; border-radius:6px;
-      padding:7px 12px; font-weight:800; font-size:11.5px; cursor:pointer;
+      padding:7px 11px; font-weight:800; font-size:11.5px; cursor:pointer; white-space:nowrap;
     }
     .pill {
       background:var(--panel2); border:1px solid var(--line); color:#ffffff;
@@ -71,6 +71,11 @@
     .wrap { width:100%; max-width:740px; margin:0 auto; padding:12px 12px 92px; }
     .sec-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:4px 0 10px; }
     .sec-title { font-size:12.5px; font-weight:800; color:var(--gold2); letter-spacing:0.8px; text-transform:uppercase; }
+    .new-release {
+      font-size:10.5px; font-weight:800; letter-spacing:0.7px; text-transform:uppercase;
+      color:var(--gold2); background:#182030; border:1px solid #445675;
+      padding:4px 9px; border-radius:999px; white-space:nowrap;
+    }
 
     .lobby-grid {
       display:grid; grid-template-columns:repeat(2, minmax(0, 1fr));
@@ -146,25 +151,32 @@
     .tg-fab:active { transform:scale(0.95); }
     .tg-fab svg { width:26px; height:26px; fill:#ffffff; transform:translateX(-1px); }
 
-    /* Bottom Dock */
+    /* Bottom Dock (Swapped: Live Players Left, 18+ Right) */
     .bottom-dock {
       position:fixed; left:0; right:0; bottom:0; z-index:30;
-      height:50px; padding:0 14px;
+      height:52px; padding:0 14px;
       background:#0f131b; border-top:1px solid var(--line);
       display:flex; align-items:center; justify-content:space-between; gap:10px;
       font-size:11.5px; color:var(--muted);
     }
-    .dock-18 {
-      font-weight:800; letter-spacing:0.8px; color:#ffffff;
-      background:var(--panel2); border:1px solid #3c4b66;
-      padding:4px 9px; border-radius:6px;
-    }
     .dock-live {
       display:inline-flex; align-items:center; gap:7px;
-      font-weight:800; letter-spacing:0.5px; color:#ffffff;
+      background:linear-gradient(180deg,#1a2436,#131b28);
+      border:1px solid #3c5173;
+      padding:6px 11px; border-radius:999px;
+      font-weight:800; letter-spacing:0.6px; color:#ffffff;
       font-variant-numeric:tabular-nums;
     }
-    .dock-dot { width:7px; height:7px; border-radius:999px; background:#22c55e; }
+    .dock-dot {
+      width:8px; height:8px; border-radius:999px;
+      background:#22c55e; box-shadow:0 0 6px rgba(34,197,94,0.65);
+    }
+    .dock-18 {
+      font-weight:900; letter-spacing:0.9px; color:#ffffff;
+      background:linear-gradient(180deg,#b91c1c,#7f1d1d);
+      border:1px solid #ef4444;
+      padding:6px 12px; border-radius:8px;
+    }
 
     /* Sharp Blurred Modal Overlay */
     .modal-bg {
@@ -194,8 +206,8 @@
     }
     .title { font-size:16px; font-weight:800; margin:0; color:#ffffff; }
     .muted { color:#cbd5e1; font-size:12px; }
-    .err { color:#fecaca; background:rgba(153,27,27,0.45); border:1px solid #dc2626; padding:9px 11px; border-radius:8px; font-size:12px; margin-top:10px; display:none; }
-    .ok { color:#bbf7d0; background:rgba(22,101,52,0.45); border:1px solid #16a34a; padding:9px 11px; border-radius:8px; font-size:12px; margin-top:10px; display:none; }
+    .err { color:#fecaca; background:rgba(153,27,27,0.45); border:1px solid #dc2626; padding:7px 10px; border-radius:7px; font-size:11.5px; font-weight:700; margin-top:9px; display:none; }
+    .ok { color:#bbf7d0; background:rgba(22,101,52,0.45); border:1px solid #16a34a; padding:7px 10px; border-radius:7px; font-size:11.5px; font-weight:700; margin-top:9px; display:none; }
 
     .field-wrap { position:relative; margin-top:9px; }
     input, button.full { width:100%; border-radius:8px; font-size:14px; }
@@ -230,7 +242,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">SKY<span>MULTIPLIER</span>.io</div>
+    <div class="brand">WIN<span>2EARN</span></div>
     <div class="auth-actions" id="guestActions">
       <button class="btn-login" onclick="openModal('login')">LOGIN</button>
       <button class="btn-register" onclick="openModal('register')">REGISTER</button>
@@ -248,7 +260,7 @@
   <main class="wrap">
     <div class="sec-hd">
       <span class="sec-title">Featured Games (16)</span>
-      <span class="muted" id="userTag">Guest Mode</span>
+      <span class="new-release" id="userTag">NEW RELEASE</span>
     </div>
     <div class="lobby-grid" id="lobbyGrid"></div>
 
@@ -256,12 +268,12 @@
 
     <footer class="legal-footer" id="legalFooter">
       <div class="legal-top">
-        <span class="badge-18">18+ ONLY</span>
-        <span class="legal-title">Terms, Conditions & Risk Disclosure</span>
+        <span class="badge-18">18+</span>
+        <span class="legal-title">Win2Earn Terms, Conditions & Risk Disclosure</span>
       </div>
-      <p><b>Age Restriction (18+):</b> This platform is strictly intended for individuals aged 18 years and older. By accessing or using SkyMultiplier.io, you confirm that you meet the legal age requirement in your jurisdiction.</p>
+      <p><b>Age Restriction (18+):</b> Win2Earn is strictly intended for individuals aged 18 years and older. By accessing or using Win2Earn, you confirm that you meet the legal age requirement in your jurisdiction.</p>
       <p><b>Financial & Money Risk:</b> All games, multipliers, and virtual/credit balances carry high risk. Outcomes can be unpredictable and may result in partial or total loss of funds. Never deposit or stake money you cannot afford to lose.</p>
-      <p><b>No Liability / Disclaimer:</b> SkyMultiplier.io, its owners, operators, and affiliates are not responsible or liable for any financial losses, missed multipliers, technical interruptions, network delays, or third-party payment/Telegram issues. All participation is entirely at your own sole risk and discretion.</p>
+      <p><b>No Liability / Disclaimer:</b> Win2Earn, its owners, operators, and affiliates are not responsible or liable for any financial losses, missed multipliers, technical interruptions, network delays, or third-party payment/Telegram issues. All participation is entirely at your own sole risk and discretion.</p>
       <p><b>Privacy & Support Policy:</b> Account details and uploaded images are used solely for basic access checks. For support, queries, or account assistance, reach out exclusively via our official Telegram support channel.</p>
     </footer>
   </main>
@@ -275,8 +287,8 @@
 
   <!-- Bottom Dock -->
   <div class="bottom-dock">
-    <span class="dock-18">18+ ONLY</span>
-    <span class="dock-live"><span class="dock-dot"></span><span id="livePlayersTxt">1,428 LIVE</span></span>
+    <span class="dock-live"><span class="dock-dot"></span><span id="livePlayersTxt">4,180 LIVE PLAYERS</span></span>
+    <span class="dock-18">18+</span>
   </div>
 
   <!-- Login Modal -->
@@ -284,7 +296,7 @@
     <div class="modal">
       <div class="card-hd">
         <div>
-          <span class="modal-sub">Account</span>
+          <span class="modal-sub">Win2Earn Account</span>
           <h3 class="title">Sign In</h3>
         </div>
         <button class="close-btn" onclick="closeModals()">✕</button>
@@ -307,7 +319,7 @@
     <div class="modal">
       <div class="card-hd">
         <div>
-          <span class="modal-sub">Account</span>
+          <span class="modal-sub">Win2Earn Account</span>
           <h3 class="title">Create Account</h3>
         </div>
         <button class="close-btn" onclick="closeModals()">✕</button>
@@ -334,7 +346,7 @@
     <div class="modal">
       <div class="card-hd">
         <div>
-          <span class="modal-sub">Support</span>
+          <span class="modal-sub">Win2Earn Support</span>
           <h3 class="title">Telegram Desk</h3>
         </div>
         <button class="close-btn" onclick="closeModals()">✕</button>
@@ -348,7 +360,7 @@
         <button type="button" class="topic-chip" onclick="pickTopic(this)">General Query</button>
       </div>
       <a id="tgSupportLink" class="tg-cta" href="#telegram-link-pending" onclick="return handleSupportClick(event)">Open Telegram</a>
-      <div id="supportNote" class="err" style="display:none;">Telegram link abhi set nahi hua hai. Jab link ready ho to <b>TG_SUPPORT_URL</b> mein paste kar dena.</div>
+      <div id="supportNote" class="err" style="display:none;">Telegram link not set.</div>
     </div>
   </div>
 
@@ -395,11 +407,11 @@
       tgSupportLink.rel = "noopener noreferrer";
     }
 
-    let liveCount = 1428;
+    let liveCount = 4180;
     function tickLivePlayers() {
-      const delta = Math.floor(Math.random() * 19) - 9;
-      liveCount = Math.min(1890, Math.max(1120, liveCount + delta));
-      livePlayersTxt.textContent = `${liveCount.toLocaleString("en-US")} LIVE`;
+      const delta = Math.floor(Math.random() * 41) - 20;
+      liveCount = Math.min(4690, Math.max(3480, liveCount + delta));
+      livePlayersTxt.textContent = `${liveCount.toLocaleString("en-US")} LIVE PLAYERS`;
       const nextMs = 3000 + Math.floor(Math.random() * 1200);
       setTimeout(tickLivePlayers, nextMs);
     }
@@ -448,9 +460,7 @@
       activeGame = GAMES.find(g => g.id === id) || GAMES[0];
       renderLobby();
       statusToast.style.display = "block";
-      statusToast.textContent = user
-        ? "SESSION ACTIVE • TAP TELEGRAM FOR ACCESS"
-        : "PLEASE LOGIN OR REGISTER FIRST.";
+      statusToast.textContent = user ? "SESSION ACTIVE" : "PLEASE LOGIN OR REGISTER FIRST.";
     }
 
     function showBox(el, msg) { el.textContent = msg; el.style.display = "block"; }
@@ -473,40 +483,40 @@
       setBgScrollLock(false);
     }
 
-    function phoneToSyntheticEmail(p) { const d = (p || "").replace(/\D/g, ""); return d.length < 10 ? null : `u${d}@skymultiplier.local`; }
+    function phoneToSyntheticEmail(p) { const d = (p || "").replace(/\D/g, ""); return d.length < 10 ? null : `u${d}@win2earn.local`; }
     function previewPhoto() { const f = regPhoto.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { photoPrev.src = r.result; photoPrev.style.display = "block"; }; r.readAsDataURL(f); }
 
     async function registerUser() {
       hideBox(regErr); hideBox(regOk);
       const mobile = regMobile.value.trim(), email = regEmail.value.trim(), pass = regPass.value, photo = regPhoto.files?.[0];
-      if (REQUIRE_SESSION_FOR_SIGNUP_GATE && !user) return showBox(regErr, "Error: Bina login kiye sign up allowed nahi hai.");
-      if (!phoneToSyntheticEmail(mobile)) return showBox(regErr, "Error: Valid mobile number daalo.");
-      if (!email || !email.includes("@")) return showBox(regErr, "Error: Valid email daalo.");
-      if (!pass || pass.length < 6) return showBox(regErr, "Error: Password min 6 chars ka hona chahiye.");
-      if (!photo) return showBox(regErr, "Error: Gallery se photo select karna zaroori hai.");
+      if (REQUIRE_SESSION_FOR_SIGNUP_GATE && !user) return showBox(regErr, "Login required first.");
+      if (!phoneToSyntheticEmail(mobile)) return showBox(regErr, "Invalid mobile number.");
+      if (!email || !email.includes("@")) return showBox(regErr, "Invalid email.");
+      if (!pass || pass.length < 6) return showBox(regErr, "Password min 6 chars.");
+      if (!photo) return showBox(regErr, "Photo required.");
       const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { mobile, photo_name: photo.name } } });
-      if (error) return showBox(regErr, `Error: ${error.message}`);
+      if (error) return showBox(regErr, "Invalid details.");
       if (data.user) await sb.from("wallets").upsert({ id: data.user.id, username: `${mobile} (${email})`, coins: 0, updated_at: new Date().toISOString() });
-      showBox(regOk, "Account register ho gaya. Ab Mobile + Password se Login karo.");
+      showBox(regOk, "Registered. Please login.");
     }
 
     async function loginWithMobile() {
       hideBox(loginErr);
       const mobile = loginMobile.value.trim(), pass = loginPass.value, synthEmail = phoneToSyntheticEmail(mobile);
-      if (!synthEmail || !pass) return showBox(loginErr, "Error: Mobile number aur password daalo.");
+      if (!synthEmail || !pass) return showBox(loginErr, "Enter valid mobile & password.");
       let res = await sb.auth.signInWithPassword({ email: synthEmail, password: pass });
       if (res.error) {
         const { data: w } = await sb.from("wallets").select("username").ilike("username", `%${mobile}%`).maybeSingle();
         const m = w?.username?.match(/\(([^)]+)\)/);
         if (m?.[1]) res = await sb.auth.signInWithPassword({ email: m[1], password: pass });
       }
-      if (res.error) return showBox(loginErr, `Error: ${res.error.message}`);
+      if (res.error) return showBox(loginErr, "Wrong mobile or password.");
       closeModals(); await bootUser(res.data.user);
     }
 
     async function logout() { await sb.auth.signOut(); location.reload(); }
     async function bootUser(u) {
-      user = u; guestActions.style.display = "none"; userActions.style.display = "flex"; userTag.textContent = u.user_metadata?.mobile || u.email;
+      user = u; guestActions.style.display = "none"; userActions.style.display = "flex"; userTag.textContent = "NEW RELEASE";
       let { data: w } = await sb.from("wallets").select("*").eq("id", u.id).maybeSingle();
       if (!w) { const ins = await sb.from("wallets").insert({ id: u.id, username: u.email, coins: 0 }).select().single(); w = ins.data; }
       balPill.textContent = `Bal: ${Number(w?.coins ?? 0)}`;
