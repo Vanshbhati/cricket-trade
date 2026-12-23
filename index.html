@@ -7,14 +7,14 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b0d10;
-      --panel: #14181f;
-      --panel2: #1c222b;
+      --bg: #080a0e;
+      --panel: #12161e;
+      --panel2: #1a202c;
       --gold: #c79a3b;
-      --gold2: #e5be63;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --line: #2a313d;
+      --gold2: #f0c96b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --line: #273041;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
@@ -22,7 +22,8 @@
     .topbar {
       position: sticky; top: 0; z-index: 30;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px; background: #090b0e; border-bottom: 1px solid var(--line);
+      padding: 10px 12px; background: rgba(7, 9, 13, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
     }
     .brand-wrap { display: flex; align-items: center; gap: 10px; }
     .hamburger { background: none; border: none; color: #fff; font-size: 20px; padding: 4px 6px; cursor: pointer; }
@@ -40,43 +41,52 @@
     }
     .pill { background: var(--panel2); border: 1px solid var(--line); padding: 6px 10px; border-radius: 999px; font-size: 12px; }
 
-    .wrap { max-width: 720px; margin: 0 auto; padding: 12px; padding-bottom: 84px; }
+    .wrap { max-width: 740px; margin: 0 auto; padding: 12px; padding-bottom: 84px; }
     .strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
-    .chip { background: #198754; color: #fff; font-weight: 700; font-size: 12px; padding: 7px 12px; border-radius: 6px; white-space: nowrap; }
-    .chip.alt { background: #1f2937; border: 1px solid var(--line); }
+    .chip { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; font-weight: 800; font-size: 12px; padding: 7px 12px; border-radius: 6px; white-space: nowrap; }
+    .chip.alt { background: var(--panel2); border: 1px solid var(--line); }
 
     .sec-hd { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 8px; }
-    .sec-title { font-size: 14px; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; color: var(--gold2); }
+    .sec-title { font-size: 14px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; color: var(--gold2); }
 
-    /* Lobby Grid like reference screenshots */
-    .lobby-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .lobby-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
     .game-tile {
-      position: relative; border-radius: 12px; overflow: hidden;
-      border: 1px solid var(--line); background: var(--panel);
-      cursor: pointer; min-height: 124px; display: flex; flex-direction: column; justify-content: flex-end;
-      transition: transform 0.14s ease, border-color 0.14s ease;
+      position: relative; border-radius: 14px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.12); background: var(--panel);
+      cursor: pointer; min-height: 142px; display: flex; flex-direction: column; justify-content: flex-end;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
-    .game-tile:active { transform: scale(0.98); }
-    .game-tile.active { border-color: var(--gold2); box-shadow: 0 0 0 1px var(--gold2); }
-    .tile-bg {
-      position: absolute; inset: 0; opacity: 0.92;
+    .game-tile::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(125deg, rgba(255,255,255,0.16) 0%, transparent 42%, rgba(0,0,0,0.25) 100%);
+    }
+    .game-tile:active { transform: scale(0.97); }
+    .game-tile.active { border-color: var(--gold2); box-shadow: 0 0 0 1.5px var(--gold2), 0 12px 28px rgba(240,201,107,0.22); }
+    .tile-art {
+      position: absolute; inset: 0;
       display: flex; align-items: center; justify-content: center;
-      font-size: 34px; font-weight: 900; letter-spacing: 1px;
+      padding-bottom: 24px;
     }
+    .tile-art svg { width: 78px; height: 78px; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.55)); }
     .tile-tag {
-      position: absolute; top: 8px; left: 8px;
-      background: rgba(0,0,0,0.68); border: 1px solid rgba(255,255,255,0.16);
-      color: var(--gold2); font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 999px;
+      position: absolute; top: 8px; left: 8px; z-index: 2;
+      background: rgba(6,8,12,0.78); border: 1px solid rgba(240,201,107,0.45);
+      color: var(--gold2); font-size: 10px; font-weight: 900; padding: 3px 7px; border-radius: 999px;
+      letter-spacing: 0.3px;
     }
     .tile-foot {
       position: relative; z-index: 2;
-      background: linear-gradient(180deg, rgba(9,11,14,0.15), rgba(9,11,14,0.95));
-      padding: 10px 10px 8px; display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(180deg, rgba(8,10,14,0.08), rgba(8,10,14,0.96));
+      padding: 10px 10px 9px; display: flex; justify-content: space-between; align-items: center;
     }
-    .tile-name { font-size: 13px; font-weight: 900; color: #fff; }
-    .tile-play { background: var(--gold2); color: #111; font-size: 10px; font-weight: 900; padding: 4px 8px; border-radius: 6px; }
+    .tile-name { font-size: 12.5px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }
+    .tile-play {
+      background: linear-gradient(180deg, var(--gold2), var(--gold));
+      color: #111; font-size: 10px; font-weight: 900; padding: 4px 8px; border-radius: 6px;
+    }
 
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 12px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 12px; }
     .card-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .title { font-size: 15px; font-weight: 800; margin: 0; }
     .muted { color: var(--muted); font-size: 12px; }
@@ -93,7 +103,7 @@
     .qr { max-width: 200px; width: 100%; border-radius: 8px; display: block; margin: 8px auto; border: 1px solid var(--line); }
     .avatar-prev { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); display: none; margin-top: 8px; }
 
-    .mini-box { background: #0b0e14; border: 1px solid var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+    .mini-box { background: #0b0e14; border: 1px solid var(--line); border-radius: 10px; padding: 16px; text-align: center; }
     .big-num { font-size: 30px; font-weight: 900; color: var(--gold2); margin: 8px 0; }
     .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
     .mcell { background: #1d2532; border: 1px solid #334155; color: #fff; padding: 14px 0; border-radius: 8px; font-weight: 900; cursor: pointer; }
@@ -126,7 +136,7 @@
 
   <main class="wrap">
     <div class="strip">
-      <div class="chip">ALL-IN LOBBY</div>
+      <div class="chip">16 ARCADE GAMES</div>
       <div class="chip alt">1000 → 2x</div>
       <div class="chip alt">2000 → 4x</div>
       <div class="chip alt">4000 → 8x</div>
@@ -134,7 +144,7 @@
     </div>
 
     <div class="sec-hd">
-      <span class="sec-title">Featured Games</span>
+      <span class="sec-title">Featured Games (16)</span>
       <span class="muted" id="userTag">Guest Mode</span>
     </div>
 
@@ -142,11 +152,10 @@
 
     <section class="card" id="stageCard">
       <div class="card-hd">
-        <h2 class="title" id="stageTitle">Sky Multiplier (Flappy All-In)</h2>
+        <h2 class="title" id="stageTitle">Sky Multiplier</h2>
         <span class="pill" id="stageMult">1x</span>
       </div>
 
-      <!-- Canvas Game (Sky Multiplier / Dragon Rush / Crash Sky) -->
       <div id="canvasStage">
         <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
           <span>Score: <b id="scoreTxt">0</b> / 10000</span>
@@ -160,7 +169,6 @@
         </div>
       </div>
 
-      <!-- Mini All-In Games (Spin / Dice / Flip / Tower / Mines) -->
       <div id="miniStage" style="display:none;">
         <div class="mini-box">
           <div class="muted" id="miniSub">Tap Play All-In to lock current balance</div>
@@ -183,7 +191,7 @@
       <input id="depAmt" type="number" placeholder="Deposit Amount (e.g. 500)" />
       <input id="depRef" placeholder="UTR / Transaction Note" />
       <button class="full btn-green" onclick="logRequest('deposit')">SUBMIT DEPOSIT</button>
-      <a id="tgLink" target="_blank" style="display:block;text-align:center;margin-top:8px;color:#e5be63;font-size:13px;">Telegram par Screenshot Bhejo</a>
+      <a id="tgLink" target="_blank" style="display:block;text-align:center;margin-top:8px;color:#f0c96b;font-size:13px;">Telegram par Screenshot Bhejo</a>
       <div id="reqErr" class="err"></div>
       <div id="reqOk" class="ok"></div>
     </section>
@@ -203,7 +211,6 @@
     <button onclick="document.getElementById('withdrawSection').scrollIntoView({behavior:'smooth'})">Withdraw</button>
   </nav>
 
-  <!-- LOGIN MODAL -->
   <div class="modal-bg" id="loginModal">
     <div class="modal">
       <div class="card-hd">
@@ -217,7 +224,6 @@
     </div>
   </div>
 
-  <!-- REGISTER MODAL -->
   <div class="modal-bg" id="registerModal">
     <div class="modal">
       <div class="card-hd">
@@ -243,15 +249,45 @@
     const TG_USERNAME = "your_telegram_username";
     const REQUIRE_SESSION_FOR_SIGNUP_GATE = true;
 
+    function artSvg(kind, c1, c2) {
+      const shapes = {
+        wings: `<path d="M12 46L34 20l14 10 18-12-8 24 14 8-28 8-12 12-6-16z" fill="url(#g)"/>`,
+        dragon: `<path d="M18 54c6-18 16-34 32-36-4 10 4 14 14 10-4 12-16 20-26 24l12 8H24z" fill="url(#g)"/>`,
+        rocket: `<path d="M44 12c12 4 18 14 16 26L42 56l-6-14-14-6 18-18c4-4 8-6 4-6z" fill="url(#g)"/><circle cx="46" cy="26" r="5" fill="#0b0d10"/>`,
+        slots: `<rect x="14" y="18" width="52" height="40" rx="8" fill="#0b0d10" stroke="url(#g)" stroke-width="3"/><text x="40" y="45" text-anchor="middle" fill="url(#g)" font-size="18" font-weight="900">777</text>`,
+        gem: `<polygon points="40,12 66,30 40,68 14,30" fill="url(#g)"/><polygon points="40,12 52,30 40,68 28,30" fill="#fff" opacity="0.28"/>`,
+        tower: `<path d="M20 66V30l10-8 10 8 10-8 10 8v36H20zm12-16h16v16H32z" fill="url(#g)"/>`,
+        dice: `<rect x="16" y="16" width="48" height="48" rx="11" fill="url(#g)"/><circle cx="30" cy="30" r="4" fill="#0b0d10"/><circle cx="50" cy="50" r="4" fill="#0b0d10"/><circle cx="40" cy="40" r="4" fill="#0b0d10"/>`,
+        coin: `<circle cx="40" cy="40" r="24" fill="url(#g)"/><circle cx="40" cy="40" r="17" fill="none" stroke="#0b0d10" stroke-width="2.5"/><text x="40" y="47" text-anchor="middle" fill="#0b0d10" font-size="20" font-weight="900">$</text>`,
+        plinko: `<circle cx="40" cy="18" r="7" fill="url(#g)"/><circle cx="24" cy="38" r="5" fill="#fff" opacity="0.8"/><circle cx="56" cy="38" r="5" fill="#fff" opacity="0.8"/><path d="M16 62h48" stroke="url(#g)" stroke-width="5" stroke-linecap="round"/>`,
+        limbo: `<path d="M18 58L58 18" stroke="url(#g)" stroke-width="6" stroke-linecap="round"/><circle cx="58" cy="18" r="9" fill="#fff"/>`,
+        wheel: `<circle cx="40" cy="40" r="24" fill="none" stroke="url(#g)" stroke-width="8" stroke-dasharray="18 8"/><circle cx="40" cy="40" r="8" fill="#fff"/>`,
+        cards: `<rect x="20" y="16" width="26" height="40" rx="5" transform="rotate(-10 20 16)" fill="url(#g)"/><rect x="34" y="20" width="26" height="40" rx="5" transform="rotate(10 34 20)" fill="#f8fafc"/>`,
+        keno: `<rect x="16" y="16" width="48" height="48" rx="8" fill="none" stroke="url(#g)" stroke-width="3"/><circle cx="30" cy="30" r="5" fill="url(#g)"/><circle cx="50" cy="30" r="5" fill="#fff"/><circle cx="30" cy="50" r="5" fill="#fff"/><circle cx="50" cy="50" r="5" fill="url(#g)"/>`,
+        vault: `<rect x="16" y="18" width="48" height="44" rx="8" fill="none" stroke="url(#g)" stroke-width="4"/><circle cx="40" cy="40" r="11" fill="url(#g)"/>`,
+        bolt: `<polygon points="46,10 20,44 38,44 34,70 60,36 42,36" fill="url(#g)"/>`,
+        jet: `<path d="M14 48l24-8 22-24 6 6-24 22-8 24-8-14-12-6z" fill="url(#g)"/>`
+      };
+      return `<svg viewBox="0 0 80 80"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>${shapes[kind] || shapes.coin}</svg>`;
+    }
+
     const GAMES = [
-      { id: "flappy", name: "Sky Multiplier", tag: "ALL-IN 10K", icon: "🦅", grad: "linear-gradient(135deg,#1d4ed8,#0f172a)", type: "canvas" },
-      { id: "dragon", name: "Dragon Rush", tag: "FAST LANE", icon: "🐉", grad: "linear-gradient(135deg,#991b1b,#18181b)", type: "canvas" },
-      { id: "crash", name: "Crash Sky", tag: "LIVE MULT", icon: "🚀", grad: "linear-gradient(135deg,#7c2d12,#111827)", type: "canvas" },
-      { id: "spin", name: "777 Gold Spin", tag: "SLOTS", icon: "🎰", grad: "linear-gradient(135deg,#a16207,#1f1608)", type: "mini" },
-      { id: "mines", name: "Mines Grid", tag: "5x5 SAFE", icon: "💎", grad: "linear-gradient(135deg,#0f766e,#09191a)", type: "mini" },
-      { id: "tower", name: "Tower Climb", tag: "UP TO 8X", icon: "🏰", grad: "linear-gradient(135deg,#6d28d9,#130d24)", type: "mini" },
-      { id: "dice", name: "Dice Surge", tag: "HIGH/LOW", icon: "🎲", grad: "linear-gradient(135deg,#b45309,#18181b)", type: "mini" },
-      { id: "flip", name: "Coin Flip Pro", tag: "2X INSTANT", icon: "🪙", grad: "linear-gradient(135deg,#334155,#090d16)", type: "mini" }
+      { id: "flappy", name: "Sky Multiplier", tag: "ALL-IN 10K", art: "wings", c1: "#fde047", c2: "#f97316", grad: "radial-gradient(circle at 50% 35%, #2563eb, #090d16)", type: "canvas" },
+      { id: "dragon", name: "Dragon Rush", tag: "FAST LANE", art: "dragon", c1: "#fb7185", c2: "#dc2626", grad: "radial-gradient(circle at 50% 35%, #991b1b, #0c090a)", type: "canvas" },
+      { id: "crash", name: "Crash Sky", tag: "LIVE MULT", art: "rocket", c1: "#fdba74", c2: "#ea580c", grad: "radial-gradient(circle at 50% 35%, #9a3412, #0b0d12)", type: "canvas" },
+      { id: "spin", name: "777 Gold Spin", tag: "HOT SLOTS", art: "slots", c1: "#fef08a", c2: "#ca8a04", grad: "radial-gradient(circle at 50% 35%, #a16207, #120d06)", type: "mini" },
+      { id: "mines", name: "Mines Grid", tag: "5x5 SAFE", art: "gem", c1: "#5eead4", c2: "#0d9488", grad: "radial-gradient(circle at 50% 35%, #115e59, #061214)", type: "mini" },
+      { id: "tower", name: "Tower Climb", tag: "UP TO 8X", art: "tower", c1: "#e9d5ff", c2: "#9333ea", grad: "radial-gradient(circle at 50% 35%, #6b21a8, #0c0817)", type: "mini" },
+      { id: "dice", name: "Dice Surge", tag: "HIGH/LOW", art: "dice", c1: "#fde68a", c2: "#d97706", grad: "radial-gradient(circle at 50% 35%, #b45309, #100c08)", type: "mini" },
+      { id: "flip", name: "Coin Flip Pro", tag: "2X INSTANT", art: "coin", c1: "#fef08a", c2: "#eab308", grad: "radial-gradient(circle at 50% 35%, #334155, #07090d)", type: "mini" },
+      { id: "plinko", name: "Plinko Drop", tag: "NEW DROP", art: "plinko", c1: "#f472b6", c2: "#db2777", grad: "radial-gradient(circle at 50% 35%, #9d174d, #110810)", type: "mini" },
+      { id: "limbo", name: "Limbo Rocket", tag: "100X MAX", art: "limbo", c1: "#38bdf8", c2: "#0284c7", grad: "radial-gradient(circle at 50% 35%, #075985, #070c14)", type: "mini" },
+      { id: "wheel", name: "Wheel Fortune", tag: "VIP SPIN", art: "wheel", c1: "#facc15", c2: "#a855f7", grad: "radial-gradient(circle at 50% 35%, #581c87, #0b0812)", type: "mini" },
+      { id: "cards", name: "Hi-Lo Cards", tag: "ROYAL", art: "cards", c1: "#fca5a5", c2: "#e11d48", grad: "radial-gradient(circle at 50% 35%, #881337, #10070b)", type: "mini" },
+      { id: "keno", name: "Keno Blast", tag: "GRID 5X5", art: "keno", c1: "#86efac", c2: "#16a34a", grad: "radial-gradient(circle at 50% 35%, #166534, #06110b)", type: "mini" },
+      { id: "vault", name: "Vault Rush", tag: "LOCKED", art: "vault", c1: "#fde047", c2: "#ca8a04", grad: "radial-gradient(circle at 50% 35%, #713f12, #0d0b06)", type: "mini" },
+      { id: "turbo", name: "Turbo Dice", tag: "SPEED", art: "bolt", c1: "#fef08a", c2: "#f59e0b", grad: "radial-gradient(circle at 50% 35%, #92400e, #0c0a06)", type: "mini" },
+      { id: "aviator", name: "Cyber Aviator", tag: "SKY RUN", art: "jet", c1: "#67e8f9", c2: "#2563eb", grad: "radial-gradient(circle at 50% 35%, #1e40af, #060b14)", type: "canvas" }
     ];
 
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -267,7 +303,7 @@
     function renderLobby() {
       lobbyGrid.innerHTML = GAMES.map(g => `
         <div class="game-tile ${g.id === activeGame.id ? "active" : ""}" onclick="selectGame('${g.id}')">
-          <div class="tile-bg" style="background:${g.grad};">${g.icon}</div>
+          <div class="tile-art" style="background:${g.grad};">${artSvg(g.art, g.c1, g.c2)}</div>
           <div class="tile-tag">${g.tag}</div>
           <div class="tile-foot">
             <span class="tile-name">${g.name}</span>
@@ -294,7 +330,7 @@
       } else {
         canvasStage.style.display = "none";
         miniStage.style.display = "block";
-        miniDisplay.textContent = activeGame.icon + " READY";
+        miniDisplay.textContent = activeGame.name.toUpperCase();
         miniSub.textContent = "Tap Play All-In to lock current balance";
       }
       document.getElementById("stageCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -305,7 +341,7 @@
     function showMsg(errEl, okEl, text, isErr = true) { hideBox(errEl); hideBox(okEl); showBox(isErr ? errEl : okEl, text); }
     function openModal(type) { closeModals(); hideBox(loginErr); hideBox(regErr); hideBox(regOk); document.getElementById(type === "login" ? "loginModal" : "registerModal").style.display = "flex"; }
     function closeModals() { loginModal.style.display = "none"; registerModal.style.display = "none"; }
-    function toggleInfo() { showMsg(gameErr, gameOk, "Koi bhi game tile tap karo aur All-In balance se khelo.", false); }
+    function toggleInfo() { showMsg(gameErr, gameOk, "16 games mein se koi bhi tile tap karo aur All-In balance se khelo.", false); }
 
     function phoneToSyntheticEmail(phone) {
       const digits = (phone || "").replace(/\D/g, "");
@@ -422,7 +458,7 @@
       stageMult.textContent = mult + "x";
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = activeGame.id === "dragon" ? "#ef4444" : "#c79a3b";
+      ctx.fillStyle = activeGame.id === "dragon" ? "#ef4444" : activeGame.c1;
       pipes.forEach(p => { ctx.fillRect(p.x, 0, 34, p.top); ctx.fillRect(p.x, p.top + p.gap, 34, canvas.height); });
       ctx.fillStyle = "#f8fafc";
       ctx.fillRect(bird.x, bird.y, 16, 16);
@@ -458,13 +494,13 @@
       if (el.disabled) return;
       el.disabled = true;
       if (minePositions.has(idx)) {
-        el.classList.add("boom"); el.textContent = "💣";
+        el.classList.add("boom"); el.textContent = "X";
         minesBoard.querySelectorAll("button").forEach(b => b.disabled = true);
         cashoutBtn.style.display = "none";
         miniDisplay.textContent = "BOOM";
         await finishRun(0, "Mines mein blast! All-in lost.", true);
       } else {
-        el.classList.add("safe"); el.textContent = "💎";
+        el.classList.add("safe"); el.textContent = "OK";
         minesSafeHits++;
         miniMult = Number((1 + minesSafeHits * 0.45).toFixed(2));
         stageMult.textContent = miniMult + "x";
@@ -507,4 +543,3 @@
   </script>
 </body>
 </html>
-
