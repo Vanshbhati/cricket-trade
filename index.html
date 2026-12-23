@@ -6,52 +6,60 @@
   <title>SkyMultiplier.io</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --bg:#080a0e; --panel:#12161e; --panel2:#1a202c; --gold:#c79a3b; --gold2:#f0c96b; --text:#f8fafc; --muted:#94a3b8; --line:#273041; }
+    :root {
+      --bg:#121722;
+      --panel:#1b2333;
+      --panel2:#243046;
+      --gold:#d4a338;
+      --gold2:#f7d57c;
+      --text:#f8fafc;
+      --muted:#cbd5e1;
+      --line:#364561;
+    }
     * { box-sizing:border-box; }
     html, body { margin:0; padding:0; max-width:100%; overflow-x:hidden; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
 
     .topbar {
       position:sticky; top:0; z-index:30;
       display:flex; align-items:center; justify-content:space-between; gap:8px;
-      padding:10px 12px; background:rgba(7,9,13,0.96); backdrop-filter:blur(8px);
+      padding:10px 12px; background:#171f2e;
       border-bottom:1px solid var(--line);
     }
     .brand { font-weight:900; letter-spacing:0.4px; font-size:15px; white-space:nowrap; }
     .brand span { color:var(--gold2); }
     .auth-actions { display:flex; gap:8px; align-items:center; flex-shrink:0; }
-    .btn-login { background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#141007; border:none; border-radius:6px; padding:8px 12px; font-weight:800; font-size:12px; cursor:pointer; }
-    .btn-register { background:#f8fafc; color:#0b0d10; border:none; border-radius:6px; padding:8px 12px; font-weight:800; font-size:12px; cursor:pointer; }
+    .btn-login { background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#161208; border:none; border-radius:6px; padding:8px 12px; font-weight:800; font-size:12px; cursor:pointer; }
+    .btn-register { background:#f8fafc; color:#0f172a; border:none; border-radius:6px; padding:8px 12px; font-weight:800; font-size:12px; cursor:pointer; }
     .pill { background:var(--panel2); border:1px solid var(--line); padding:6px 10px; border-radius:999px; font-size:12px; white-space:nowrap; }
 
-    /* Floating Winners Ticker */
+    /* Floating Winners Ticker - never pauses on touch */
     .ticker-wrap {
-      width:100%; overflow:hidden;
-      background:linear-gradient(90deg,#111622,#1a2234,#111622);
-      border-bottom:1px solid rgba(240,201,107,0.35);
+      width:100%; overflow:hidden; touch-action:pan-y;
+      background:linear-gradient(90deg,#1d283d,#283856,#1d283d);
+      border-bottom:1px solid rgba(247,213,124,0.45);
       padding:8px 0;
     }
     .ticker-track {
-      display:inline-flex; align-items:center; gap:18px;
-      white-space:nowrap; will-change:transform;
+      display:inline-flex; align-items:center; gap:16px;
+      white-space:nowrap; pointer-events:none; user-select:none;
+      will-change:transform;
       animation: tickerScroll 34s linear infinite;
     }
-    .ticker-wrap:hover .ticker-track { animation-play-state:paused; }
     .ticker-item {
       font-size:12px; font-weight:700; color:#f8fafc;
-      background:rgba(0,0,0,0.35); border:1px solid rgba(240,201,107,0.28);
+      background:rgba(15,23,42,0.55); border:1px solid rgba(247,213,124,0.38);
       padding:4px 10px; border-radius:999px;
     }
     .ticker-item b { color:var(--gold2); }
     @keyframes tickerScroll {
-      0% { transform:translateX(0); }
-      100% { transform:translateX(-50%); }
+      0% { transform:translate3d(0,0,0); }
+      100% { transform:translate3d(-50%,0,0); }
     }
 
     .wrap { width:100%; max-width:740px; margin:0 auto; padding:12px; padding-bottom:84px; }
     .sec-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:4px 0 10px; }
     .sec-title { font-size:14px; font-weight:900; color:var(--gold2); text-transform:uppercase; }
 
-    /* Fixed 2-column Lobby Grid (no overlap) */
     .lobby-grid {
       display:grid;
       grid-template-columns:repeat(2, minmax(0, 1fr));
@@ -65,75 +73,68 @@
       aspect-ratio:4 / 3;
       border-radius:14px;
       overflow:hidden;
-      border:1px solid rgba(255,255,255,0.14);
+      border:1px solid rgba(255,255,255,0.18);
       background:var(--panel);
       cursor:pointer;
-      box-shadow:0 8px 20px rgba(0,0,0,0.45);
+      box-shadow:0 8px 18px rgba(0,0,0,0.3);
       transition:transform 0.14s ease, border-color 0.14s ease;
     }
     .game-tile:active { transform:scale(0.98); }
-    .game-tile.active { border-color:var(--gold2); box-shadow:0 0 0 1.5px var(--gold2); }
+    .game-tile.active { border-color:var(--gold2); box-shadow:0 0 0 2px var(--gold2); }
 
     .tile-art {
       position:absolute; inset:0; width:100%; height:100%;
-      overflow:hidden; background:#0b0e14;
+      overflow:hidden; background:#1c2536;
     }
     .tile-art img {
       width:100%; height:100%;
       object-fit:cover; object-position:center;
       display:block;
     }
-    .tile-tag {
-      position:absolute; top:7px; left:7px; z-index:2;
-      max-width:calc(100% - 14px);
-      overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-      background:rgba(6,8,12,0.82); border:1px solid rgba(240,201,107,0.45);
-      color:var(--gold2); font-size:9.5px; font-weight:900; padding:3px 7px; border-radius:999px;
-    }
     .tile-foot {
       position:absolute; left:0; right:0; bottom:0; z-index:2;
-      background:linear-gradient(180deg, rgba(8,10,14,0) 0%, rgba(8,10,14,0.88) 48%, rgba(8,10,14,0.98) 100%);
-      padding:18px 8px 8px;
+      background:linear-gradient(180deg, rgba(18,23,34,0) 0%, rgba(18,23,34,0.82) 50%, rgba(18,23,34,0.96) 100%);
+      padding:18px 9px 8px;
       display:flex; justify-content:space-between; align-items:center; gap:6px;
       min-width:0;
     }
     .tile-name {
       flex:1 1 auto; min-width:0;
-      font-size:11.5px; font-weight:900; color:#fff;
-      text-shadow:0 2px 6px rgba(0,0,0,0.95);
+      font-size:12px; font-weight:900; color:#fff;
+      text-shadow:0 2px 6px rgba(0,0,0,0.9);
       white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     }
     .tile-play {
       flex:0 0 auto;
       background:linear-gradient(180deg,var(--gold2),var(--gold));
-      color:#111; font-size:10px; font-weight:900;
-      padding:4px 7px; border-radius:6px;
+      color:#141007; font-size:10px; font-weight:900;
+      padding:4px 8px; border-radius:6px;
     }
 
     .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:12px; }
     .card-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
     .title { font-size:15px; font-weight:800; margin:0; }
     .muted { color:var(--muted); font-size:12px; }
-    .err { color:#fca5a5; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.45); padding:8px 10px; border-radius:8px; font-size:12px; margin-top:8px; display:none; }
-    .ok { color:#86efac; background:rgba(34,197,94,0.14); border:1px solid rgba(34,197,94,0.45); padding:8px 10px; border-radius:8px; font-size:12px; margin-top:8px; display:none; }
-    canvas { width:100%; height:260px; background:#06080c; border:1px solid var(--line); border-radius:10px; display:block; touch-action:manipulation; }
+    .err { color:#fecaca; background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.5); padding:8px 10px; border-radius:8px; font-size:12px; margin-top:8px; display:none; }
+    .ok { color:#bbf7d0; background:rgba(34,197,94,0.18); border:1px solid rgba(34,197,94,0.5); padding:8px 10px; border-radius:8px; font-size:12px; margin-top:8px; display:none; }
+    canvas { width:100%; height:260px; background:#0d1320; border:1px solid var(--line); border-radius:10px; display:block; touch-action:manipulation; }
     input, button.full { width:100%; border-radius:8px; font-size:14px; }
-    input { background:#0b0e14; border:1px solid var(--line); color:#fff; padding:10px 12px; margin-top:8px; }
+    input { background:#101622; border:1px solid var(--line); color:#fff; padding:10px 12px; margin-top:8px; }
     .btn-green { background:#16a34a; color:#fff; border:none; padding:11px; font-weight:800; cursor:pointer; margin-top:8px; }
     .btn-blue { background:#2563eb; color:#fff; border:none; padding:11px; font-weight:800; cursor:pointer; margin-top:8px; }
     .row { display:flex; gap:8px; } .row > * { flex:1; min-width:0; }
     .qr { max-width:200px; width:100%; border-radius:8px; display:block; margin:8px auto; }
     .avatar-prev { width:64px; height:64px; border-radius:10px; object-fit:cover; display:none; margin-top:8px; }
-    .mini-box { background:#0b0e14; border:1px solid var(--line); border-radius:10px; padding:16px; text-align:center; }
+    .mini-box { background:#101622; border:1px solid var(--line); border-radius:10px; padding:16px; text-align:center; }
     .big-num { font-size:30px; font-weight:900; color:var(--gold2); margin:8px 0; }
     .mines-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:10px; }
-    .mcell { background:#1d2532; border:1px solid #334155; color:#fff; padding:14px 0; border-radius:8px; font-weight:900; cursor:pointer; }
-    .mcell.safe { background:#14532d; border-color:#22c55e; }
-    .mcell.boom { background:#7f1d1d; border-color:#ef4444; }
-    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.75); display:none; align-items:center; justify-content:center; padding:14px; z-index:50; }
+    .mcell { background:#243046; border:1px solid #475569; color:#fff; padding:14px 0; border-radius:8px; font-weight:900; cursor:pointer; }
+    .mcell.safe { background:#15803d; border-color:#4ade80; }
+    .mcell.boom { background:#b91c1c; border-color:#f87171; }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.72); display:none; align-items:center; justify-content:center; padding:14px; z-index:50; }
     .modal { width:100%; max-width:400px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
 
-    .bnav { position:fixed; bottom:0; left:0; right:0; background:#090b0e; border-top:1px solid var(--line); display:flex; justify-content:space-around; padding:8px 4px; z-index:25; }
+    .bnav { position:fixed; bottom:0; left:0; right:0; background:#171f2e; border-top:1px solid var(--line); display:flex; justify-content:space-around; padding:8px 4px; z-index:25; }
     .bnav button { background:none; border:none; color:var(--muted); font-size:11px; font-weight:700; cursor:pointer; }
     .bnav button.active { color:var(--gold2); }
   </style>
@@ -200,7 +201,7 @@
       <input id="depAmt" type="number" placeholder="Deposit Amount (e.g. 500)" />
       <input id="depRef" placeholder="UTR / Transaction Note" />
       <button class="full btn-green" onclick="logRequest('deposit')">SUBMIT DEPOSIT</button>
-      <a id="tgLink" target="_blank" style="display:block;text-align:center;margin-top:8px;color:#f0c96b;font-size:13px;">Telegram par Screenshot Bhejo</a>
+      <a id="tgLink" target="_blank" style="display:block;text-align:center;margin-top:8px;color:#f7d57c;font-size:13px;">Telegram par Screenshot Bhejo</a>
       <div id="reqErr" class="err"></div>
       <div id="reqOk" class="ok"></div>
     </section>
@@ -262,22 +263,22 @@
     ];
 
     const GAMES = [
-      { id:"flappy",  name:"Sky Multiplier", tag:"ALL-IN 10K", file:"01_Sky_Multiplier.png", type:"canvas" },
-      { id:"dragon",  name:"Dragon Rush",    tag:"FAST LANE",  file:"02_Dragon_Rush.png",    type:"canvas" },
-      { id:"crash",   name:"Crash Sky",      tag:"LIVE MULT",  file:"03_Crash_Sky.png",      type:"canvas" },
-      { id:"spin",    name:"777 Gold Spin",  tag:"HOT SLOTS",  file:"04_777_Gold_Spin.png",  type:"mini"   },
-      { id:"mines",   name:"Mines Grid",     tag:"5x5 SAFE",   file:"05_Mines_Grid.png",     type:"mini"   },
-      { id:"tower",   name:"Tower Climb",    tag:"UP TO 8X",   file:"06_Tower_Climb.png",    type:"mini"   },
-      { id:"dice",    name:"Dice Surge",     tag:"HIGH/LOW",   file:"07_Dice_Surge.png",     type:"mini"   },
-      { id:"flip",    name:"Coin Flip Pro",  tag:"2X INSTANT", file:"08_Coin_Flip_Pro.png",  type:"mini"   },
-      { id:"plinko",  name:"Plinko Drop",    tag:"NEW DROP",   file:"09_Plinko_Drop.png",    type:"mini"   },
-      { id:"limbo",   name:"Limbo Rocket",   tag:"100X MAX",   file:"10_Limbo_Rocket.png",   type:"mini"   },
-      { id:"wheel",   name:"Wheel Fortune",  tag:"VIP SPIN",   file:"11_Wheel_Fortune.png",  type:"mini"   },
-      { id:"cards",   name:"Hi-Lo Cards",    tag:"ROYAL",      file:"12_Hi_Lo_Cards.png",    type:"mini"   },
-      { id:"keno",    name:"Keno Blast",     tag:"GRID 5X5",   file:"13_Keno_Blast.png",     type:"mini"   },
-      { id:"vault",   name:"Vault Rush",     tag:"LOCKED",     file:"14_Vault_Rush.png",     type:"mini"   },
-      { id:"turbo",   name:"Turbo Dice",     tag:"SPEED",      file:"15_Turbo_Dice.png",     type:"mini"   },
-      { id:"aviator", name:"Cyber Aviator",  tag:"SKY RUN",    file:"16_Cyber_Aviator.png",  type:"canvas" }
+      { id:"flappy",  name:"Sky Multiplier", file:"01_Sky_Multiplier.png", type:"canvas" },
+      { id:"dragon",  name:"Dragon Rush",    file:"02_Dragon_Rush.png",    type:"canvas" },
+      { id:"crash",   name:"Crash Sky",      file:"03_Crash_Sky.png",      type:"canvas" },
+      { id:"spin",    name:"777 Gold Spin",  file:"04_777_Gold_Spin.png",  type:"mini"   },
+      { id:"mines",   name:"Mines Grid",     file:"05_Mines_Grid.png",     type:"mini"   },
+      { id:"tower",   name:"Tower Climb",    file:"06_Tower_Climb.png",    type:"mini"   },
+      { id:"dice",    name:"Dice Surge",     file:"07_Dice_Surge.png",     type:"mini"   },
+      { id:"flip",    name:"Coin Flip Pro",  file:"08_Coin_Flip_Pro.png",  type:"mini"   },
+      { id:"plinko",  name:"Plinko Drop",    file:"09_Plinko_Drop.png",    type:"mini"   },
+      { id:"limbo",   name:"Limbo Rocket",   file:"10_Limbo_Rocket.png",   type:"mini"   },
+      { id:"wheel",   name:"Wheel Fortune",  file:"11_Wheel_Fortune.png",  type:"mini"   },
+      { id:"cards",   name:"Hi-Lo Cards",    file:"12_Hi_Lo_Cards.png",    type:"mini"   },
+      { id:"keno",    name:"Keno Blast",     file:"13_Keno_Blast.png",     type:"mini"   },
+      { id:"vault",   name:"Vault Rush",     file:"14_Vault_Rush.png",     type:"mini"   },
+      { id:"turbo",   name:"Turbo Dice",     file:"15_Turbo_Dice.png",     type:"mini"   },
+      { id:"aviator", name:"Cyber Aviator",  file:"16_Cyber_Aviator.png",  type:"canvas" }
     ];
 
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -303,7 +304,6 @@
           <div class="tile-art">
             <img src="${IMG_FOLDER}${g.file}" alt="${g.name}" loading="lazy" />
           </div>
-          <div class="tile-tag">${g.tag}</div>
           <div class="tile-foot">
             <span class="tile-name">${g.name}</span>
             <span class="tile-play">PLAY</span>
@@ -396,7 +396,7 @@
       const mult = currentMult(score);
       scoreTxt.textContent = score; runValTxt.textContent = lockedStake * mult; stageMult.textContent = mult + "x";
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#f0c96b";
+      ctx.fillStyle = "#f7d57c";
       pipes.forEach(p => { ctx.fillRect(p.x, 0, 34, p.top); ctx.fillRect(p.x, p.top + p.gap, 34, canvas.height); });
       ctx.fillStyle = "#f8fafc"; ctx.fillRect(bird.x, bird.y, 16, 16);
       if (score >= 10000) return finishRun(lockedStake * mult, "10000 score complete! WIN!", false);
