@@ -8,42 +8,76 @@
   <style>
     :root { --bg:#080a0e; --panel:#12161e; --panel2:#1a202c; --gold:#c79a3b; --gold2:#f0c96b; --text:#f8fafc; --muted:#94a3b8; --line:#273041; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+    html, body { margin:0; padding:0; max-width:100%; overflow-x:hidden; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
 
     .topbar {
       position:sticky; top:0; z-index:30;
-      display:flex; align-items:center; justify-content:space-between;
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
       padding:10px 12px; background:rgba(7,9,13,0.96); backdrop-filter:blur(8px);
       border-bottom:1px solid var(--line);
     }
-    .brand { font-weight:900; letter-spacing:0.4px; font-size:15px; }
+    .brand { font-weight:900; letter-spacing:0.4px; font-size:15px; white-space:nowrap; }
     .brand span { color:var(--gold2); }
-    .auth-actions { display:flex; gap:8px; align-items:center; }
+    .auth-actions { display:flex; gap:8px; align-items:center; flex-shrink:0; }
     .btn-login { background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#141007; border:none; border-radius:6px; padding:8px 12px; font-weight:800; font-size:12px; cursor:pointer; }
     .btn-register { background:#f8fafc; color:#0b0d10; border:none; border-radius:6px; padding:8px 12px; font-weight:800; font-size:12px; cursor:pointer; }
-    .pill { background:var(--panel2); border:1px solid var(--line); padding:6px 10px; border-radius:999px; font-size:12px; }
+    .pill { background:var(--panel2); border:1px solid var(--line); padding:6px 10px; border-radius:999px; font-size:12px; white-space:nowrap; }
 
-    .wrap { max-width:740px; margin:0 auto; padding:12px; padding-bottom:84px; }
-    .strip { display:flex; gap:8px; overflow-x:auto; padding-bottom:10px; }
-    .chip { background:linear-gradient(135deg,#16a34a,#15803d); color:#fff; font-weight:800; font-size:12px; padding:7px 12px; border-radius:6px; white-space:nowrap; }
-    .chip.alt { background:var(--panel2); border:1px solid var(--line); }
+    /* Floating Winners Ticker */
+    .ticker-wrap {
+      width:100%; overflow:hidden;
+      background:linear-gradient(90deg,#111622,#1a2234,#111622);
+      border-bottom:1px solid rgba(240,201,107,0.35);
+      padding:8px 0;
+    }
+    .ticker-track {
+      display:inline-flex; align-items:center; gap:18px;
+      white-space:nowrap; will-change:transform;
+      animation: tickerScroll 34s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-track { animation-play-state:paused; }
+    .ticker-item {
+      font-size:12px; font-weight:700; color:#f8fafc;
+      background:rgba(0,0,0,0.35); border:1px solid rgba(240,201,107,0.28);
+      padding:4px 10px; border-radius:999px;
+    }
+    .ticker-item b { color:var(--gold2); }
+    @keyframes tickerScroll {
+      0% { transform:translateX(0); }
+      100% { transform:translateX(-50%); }
+    }
 
-    .sec-hd { display:flex; justify-content:space-between; align-items:center; margin:8px 0 10px; }
+    .wrap { width:100%; max-width:740px; margin:0 auto; padding:12px; padding-bottom:84px; }
+    .sec-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:4px 0 10px; }
     .sec-title { font-size:14px; font-weight:900; color:var(--gold2); text-transform:uppercase; }
 
-    .lobby-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:11px; }
+    /* Fixed 2-column Lobby Grid (no overlap) */
+    .lobby-grid {
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0, 1fr));
+      gap:11px;
+      width:100%;
+    }
     .game-tile {
-      position:relative; border-radius:14px; overflow:hidden;
-      border:1px solid rgba(255,255,255,0.12); background:var(--panel);
-      cursor:pointer; aspect-ratio:4 / 3; min-height:132px;
-      display:flex; flex-direction:column; justify-content:flex-end;
+      position:relative;
+      display:block;
+      width:100%; min-width:0;
+      aspect-ratio:4 / 3;
+      border-radius:14px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,0.14);
+      background:var(--panel);
+      cursor:pointer;
       box-shadow:0 8px 20px rgba(0,0,0,0.45);
       transition:transform 0.14s ease, border-color 0.14s ease;
     }
-    .game-tile:active { transform:scale(0.97); }
+    .game-tile:active { transform:scale(0.98); }
     .game-tile.active { border-color:var(--gold2); box-shadow:0 0 0 1.5px var(--gold2); }
 
-    .tile-art { position:absolute; inset:0; overflow:hidden; background:#0b0e14; }
+    .tile-art {
+      position:absolute; inset:0; width:100%; height:100%;
+      overflow:hidden; background:#0b0e14;
+    }
     .tile-art img {
       width:100%; height:100%;
       object-fit:cover; object-position:center;
@@ -51,19 +85,33 @@
     }
     .tile-tag {
       position:absolute; top:7px; left:7px; z-index:2;
-      background:rgba(6,8,12,0.78); border:1px solid rgba(240,201,107,0.45);
+      max-width:calc(100% - 14px);
+      overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+      background:rgba(6,8,12,0.82); border:1px solid rgba(240,201,107,0.45);
       color:var(--gold2); font-size:9.5px; font-weight:900; padding:3px 7px; border-radius:999px;
     }
     .tile-foot {
-      position:relative; z-index:2;
-      background:linear-gradient(180deg, rgba(8,10,14,0) 0%, rgba(8,10,14,0.88) 55%, rgba(8,10,14,0.98) 100%);
-      padding:18px 9px 8px; display:flex; justify-content:space-between; align-items:center; gap:6px;
+      position:absolute; left:0; right:0; bottom:0; z-index:2;
+      background:linear-gradient(180deg, rgba(8,10,14,0) 0%, rgba(8,10,14,0.88) 48%, rgba(8,10,14,0.98) 100%);
+      padding:18px 8px 8px;
+      display:flex; justify-content:space-between; align-items:center; gap:6px;
+      min-width:0;
     }
-    .tile-name { font-size:12px; font-weight:900; color:#fff; text-shadow:0 2px 6px rgba(0,0,0,0.9); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .tile-play { background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#111; font-size:10px; font-weight:900; padding:4px 8px; border-radius:6px; flex-shrink:0; }
+    .tile-name {
+      flex:1 1 auto; min-width:0;
+      font-size:11.5px; font-weight:900; color:#fff;
+      text-shadow:0 2px 6px rgba(0,0,0,0.95);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .tile-play {
+      flex:0 0 auto;
+      background:linear-gradient(180deg,var(--gold2),var(--gold));
+      color:#111; font-size:10px; font-weight:900;
+      padding:4px 7px; border-radius:6px;
+    }
 
     .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:12px; }
-    .card-hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .card-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
     .title { font-size:15px; font-weight:800; margin:0; }
     .muted { color:var(--muted); font-size:12px; }
     .err { color:#fca5a5; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.45); padding:8px 10px; border-radius:8px; font-size:12px; margin-top:8px; display:none; }
@@ -73,12 +121,12 @@
     input { background:#0b0e14; border:1px solid var(--line); color:#fff; padding:10px 12px; margin-top:8px; }
     .btn-green { background:#16a34a; color:#fff; border:none; padding:11px; font-weight:800; cursor:pointer; margin-top:8px; }
     .btn-blue { background:#2563eb; color:#fff; border:none; padding:11px; font-weight:800; cursor:pointer; margin-top:8px; }
-    .row { display:flex; gap:8px; } .row > * { flex:1; }
+    .row { display:flex; gap:8px; } .row > * { flex:1; min-width:0; }
     .qr { max-width:200px; width:100%; border-radius:8px; display:block; margin:8px auto; }
     .avatar-prev { width:64px; height:64px; border-radius:10px; object-fit:cover; display:none; margin-top:8px; }
     .mini-box { background:#0b0e14; border:1px solid var(--line); border-radius:10px; padding:16px; text-align:center; }
     .big-num { font-size:30px; font-weight:900; color:var(--gold2); margin:8px 0; }
-    .mines-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:10px; }
+    .mines-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:10px; }
     .mcell { background:#1d2532; border:1px solid #334155; color:#fff; padding:14px 0; border-radius:8px; font-weight:900; cursor:pointer; }
     .mcell.safe { background:#14532d; border-color:#22c55e; }
     .mcell.boom { background:#7f1d1d; border-color:#ef4444; }
@@ -103,15 +151,11 @@
     </div>
   </header>
 
-  <main class="wrap">
-    <div class="strip">
-      <div class="chip">16 ARCADE GAMES</div>
-      <div class="chip alt">1000 → 2x</div>
-      <div class="chip alt">2000 → 4x</div>
-      <div class="chip alt">4000 → 8x</div>
-      <div class="chip alt">10000 WIN</div>
-    </div>
+  <div class="ticker-wrap" aria-label="Recent Winners">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
 
+  <main class="wrap">
     <div class="sec-hd">
       <span class="sec-title">Featured Games (16)</span>
       <span class="muted" id="userTag">Guest Mode</span>
@@ -209,6 +253,14 @@
     const REQUIRE_SESSION_FOR_SIGNUP_GATE = true;
     const IMG_FOLDER = "./";
 
+    const WINNERS = [
+      "Nidhi earned 5000", "Vivek earned 9880", "Rohan earned 4200", "Pooja earned 7650",
+      "Aman earned 3100", "Sneha earned 12400", "Karan earned 6400", "Anjali earned 8900",
+      "Siddharth earned 15200", "Priya earned 4750", "Harsh earned 5900", "Divya earned 11300",
+      "Nikhil earned 2850", "Ritu earned 9400", "Arjun earned 6800", "Megha earned 7300",
+      "Tushar earned 10500", "Kavita earned 3950", "Yash earned 8120", "Simran earned 13600"
+    ];
+
     const GAMES = [
       { id:"flappy",  name:"Sky Multiplier", tag:"ALL-IN 10K", file:"01_Sky_Multiplier.png", type:"canvas" },
       { id:"dragon",  name:"Dragon Rush",    tag:"FAST LANE",  file:"02_Dragon_Rush.png",    type:"canvas" },
@@ -231,6 +283,14 @@
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     qrImg.src = QR_IMAGE_URL;
     tgLink.href = `https://t.me/${TG_USERNAME}`;
+
+    function renderTicker() {
+      const items = WINNERS.map(w => {
+        const parts = w.split(" earned ");
+        return `<span class="ticker-item">${parts[0]} earned <b>₹${parts[1]}</b></span>`;
+      }).join("");
+      tickerTrack.innerHTML = items + items;
+    }
 
     let activeGame = GAMES[0], user = null, balance = 0, lockedStake = 0, score = 0, running = false;
     let bird = { x:75, y:130, vy:0 }, pipes = [], frame = 0, raf = null;
@@ -390,10 +450,11 @@
       const note = (type === "deposit" ? depRef.value : wdNote.value) || "";
       if (!amt || amt <= 0) return showMsg(reqErr, reqOk, "Error: Valid amount daalo.");
       const { error } = await sb.from("coin_requests").insert({ user_id:user.id, type, amount:amt, note, status:"pending" });
-      if (error) return showMsg(reqErr, reqOk, `Error: ${error.message}`);
+      if (error) return showBox(reqErr, `Error: ${error.message}`);
       showMsg(reqErr, reqOk, `${type.toUpperCase()} saved. Telegram par SS bhej kar approve karo.`, false);
     }
 
+    renderTicker();
     renderLobby();
     sb.auth.getSession().then(({ data }) => { if (data.session?.user) bootUser(data.session.user); });
   </script>
