@@ -7,243 +7,220 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg:#121722; --panel:#1b2333; --panel2:#243046;
-      --gold:#d4a338; --gold2:#f7d57c; --text:#f8fafc;
-      --muted:#cbd5e1; --line:#364561;
+      --bg:#141820;
+      --panel:#1b202b;
+      --panel2:#222836;
+      --brass:#c5a059;
+      --brass-soft:#dfc38a;
+      --text:#eef2f6;
+      --muted:#9aa5b4;
+      --line:#2c3444;
     }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; }
     html, body {
       margin:0; padding:0; max-width:100%; overflow-x:hidden;
-      font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text);
+      font-family:system-ui,-apple-system,sans-serif;
+      background:var(--bg); color:var(--text);
     }
 
     .topbar {
       position:sticky; top:0; z-index:30;
-      display:flex; align-items:center; justify-content:space-between; gap:6px;
-      padding:10px 12px; background:rgba(23,31,46,0.96); backdrop-filter:blur(10px);
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      padding:10px 12px; background:#141820;
       border-bottom:1px solid var(--line);
     }
-    .brand { font-weight:900; letter-spacing:0.2px; font-size:13px; white-space:nowrap; }
-    .brand span { color:var(--gold2); }
+    .brand { font-weight:800; letter-spacing:0.4px; font-size:13px; white-space:nowrap; }
+    .brand span { color:var(--brass-soft); }
     .auth-actions { display:flex; gap:6px; align-items:center; flex-shrink:0; }
     .btn-login {
-      background:linear-gradient(180deg,var(--gold2),var(--gold));
-      color:#161208; border:none; border-radius:6px; padding:7px 10px;
-      font-weight:800; font-size:11.5px; cursor:pointer;
+      background:var(--brass); color:#141820; border:none; border-radius:6px;
+      padding:7px 11px; font-weight:700; font-size:11.5px; cursor:pointer;
     }
     .btn-register {
-      background:#f8fafc; color:#0f172a; border:none; border-radius:6px;
-      padding:7px 10px; font-weight:800; font-size:11.5px; cursor:pointer;
+      background:#e5e9f0; color:#141820; border:none; border-radius:6px;
+      padding:7px 11px; font-weight:700; font-size:11.5px; cursor:pointer;
     }
     .pill {
       background:var(--panel2); border:1px solid var(--line);
       padding:6px 10px; border-radius:999px; font-size:12px; white-space:nowrap;
     }
 
-    /* Top Floating Winners Ticker */
+    /* Top Winners Ticker */
     .ticker-wrap {
       width:100%; overflow:hidden; touch-action:pan-y;
-      background:linear-gradient(90deg,#1d283d,#283856,#1d283d);
-      border-bottom:1px solid rgba(247,213,124,0.45);
-      padding:8px 0;
+      background:#181d27; border-bottom:1px solid var(--line); padding:8px 0;
     }
     .ticker-track {
-      display:inline-flex; align-items:center; gap:14px;
+      display:inline-flex; align-items:center; gap:12px;
       white-space:nowrap; pointer-events:none; user-select:none;
-      will-change:transform;
-      animation: tickerScroll 42s linear infinite;
+      will-change:transform; animation:tickerScroll 44s linear infinite;
     }
     .ticker-item {
-      font-size:12px; font-weight:700; color:#f8fafc;
-      background:rgba(15,23,42,0.55); border:1px solid rgba(247,213,124,0.38);
+      font-size:11.5px; font-weight:600; color:#d8dee9;
+      background:#141820; border:1px solid var(--line);
       padding:4px 10px; border-radius:999px;
     }
-    .ticker-item b { color:var(--gold2); }
+    .ticker-item b { color:var(--brass-soft); font-weight:700; }
     @keyframes tickerScroll {
       0% { transform:translate3d(0,0,0); }
       100% { transform:translate3d(-50%,0,0); }
     }
 
-    .wrap { width:100%; max-width:740px; margin:0 auto; padding:12px 12px 96px; }
+    .wrap { width:100%; max-width:740px; margin:0 auto; padding:12px 12px 92px; }
     .sec-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:4px 0 10px; }
-    .sec-title { font-size:14px; font-weight:900; color:var(--gold2); text-transform:uppercase; }
+    .sec-title { font-size:12.5px; font-weight:700; color:var(--brass-soft); letter-spacing:0.8px; text-transform:uppercase; }
 
     .lobby-grid {
       display:grid; grid-template-columns:repeat(2, minmax(0, 1fr));
-      gap:11px; width:100%;
+      gap:10px; width:100%;
     }
     .game-tile {
       position:relative; display:block; line-height:0;
       width:100%; min-width:0; aspect-ratio:4 / 3;
-      border-radius:14px; overflow:hidden;
-      border:1px solid rgba(255,255,255,0.18); background:var(--panel);
-      cursor:pointer; box-shadow:0 8px 18px rgba(0,0,0,0.3);
-      transition:transform 0.14s ease, border-color 0.14s ease;
+      border-radius:12px; overflow:hidden;
+      border:1px solid var(--line); background:var(--panel);
+      cursor:pointer; transition:border-color 0.14s ease;
     }
-    .game-tile:active { transform:scale(0.98); }
-    .game-tile.active { border-color:var(--gold2); box-shadow:0 0 0 2px var(--gold2); }
+    .game-tile.active { border-color:var(--brass); }
 
     .tile-art {
       position:absolute; inset:-1px; width:calc(100% + 2px); height:calc(100% + 2px);
-      overflow:hidden; background:#1c2536;
+      overflow:hidden; background:#1b202b;
     }
     .tile-art img {
       width:100%; height:100%; object-fit:cover; object-position:center;
-      transform:scale(1.04); display:block;
+      transform:scale(1.03); display:block;
     }
     .tile-foot {
       position:absolute; left:0; right:0; bottom:0; z-index:2; line-height:1.2;
-      background:linear-gradient(180deg, rgba(18,23,34,0) 0%, rgba(18,23,34,0.86) 52%, rgba(18,23,34,0.98) 100%);
+      background:linear-gradient(180deg, rgba(20,24,32,0) 0%, rgba(20,24,32,0.88) 55%, rgba(20,24,32,0.98) 100%);
       padding:20px 8px 8px; display:flex; justify-content:space-between; align-items:center; gap:6px; min-width:0;
     }
     .tile-name {
-      flex:1 1 auto; min-width:0; font-size:11px; font-weight:900; letter-spacing:0.6px;
-      text-transform:uppercase; color:#fff7dc;
-      text-shadow:0 2px 6px rgba(0,0,0,0.95), 0 0 8px rgba(247,213,124,0.35);
+      flex:1 1 auto; min-width:0; font-size:10.5px; font-weight:700; letter-spacing:0.6px;
+      text-transform:uppercase; color:#f1f5f9;
       white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     }
     .tile-play {
-      flex:0 0 auto; background:linear-gradient(180deg,var(--gold2),var(--gold));
-      color:#141007; font-size:9.5px; font-weight:900; padding:4px 8px; border-radius:6px; letter-spacing:0.4px;
+      flex:0 0 auto; background:var(--brass); color:#141820;
+      font-size:9.5px; font-weight:800; padding:4px 8px; border-radius:5px; letter-spacing:0.4px;
     }
 
     .toast {
-      margin-top:12px; padding:11px 13px; border-radius:12px;
-      background:linear-gradient(135deg,#1d283d,#243046);
-      border:1px solid rgba(247,213,124,0.38);
-      font-size:12.5px; color:#f8fafc; display:none;
+      margin-top:12px; padding:10px 12px; border-radius:10px;
+      background:var(--panel); border:1px solid var(--line);
+      font-size:11.5px; font-weight:700; letter-spacing:0.6px; text-transform:uppercase;
+      color:var(--brass-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      display:none;
     }
 
     /* Legal & Risk Footer */
     .legal-footer {
-      margin-top:18px; padding:16px; border-radius:14px;
-      background:linear-gradient(180deg,#182030,#141b28);
-      border:1px solid var(--line);
-      font-size:11.5px; line-height:1.58; color:#cbd5e1;
+      margin-top:16px; padding:15px; border-radius:12px;
+      background:var(--panel); border:1px solid var(--line);
+      font-size:11.5px; line-height:1.58; color:var(--muted);
     }
     .legal-top { display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
     .badge-18 {
-      background:#dc2626; color:#fff; font-weight:900; font-size:11px;
-      padding:3px 8px; border-radius:6px; letter-spacing:0.5px;
+      background:#7f1d1d; color:#fecaca; border:1px solid #991b1b;
+      font-weight:700; font-size:10.5px; padding:3px 8px; border-radius:5px; letter-spacing:0.6px;
     }
-    .legal-title { font-weight:900; color:var(--gold2); font-size:13px; text-transform:uppercase; }
+    .legal-title { font-weight:700; color:#e2e8f0; font-size:12px; letter-spacing:0.6px; text-transform:uppercase; }
     .legal-footer p { margin:0 0 8px; }
     .legal-footer p:last-child { margin-bottom:0; }
 
-    /* Permanent Bottom-Right Floating Telegram Button (shifted up above dock) */
+    /* Permanent Bottom-Right Floating Telegram Button */
     .tg-fab {
-      position:fixed; right:16px; bottom:76px; z-index:40;
-      width:62px; height:62px; border-radius:999px;
-      border:2px solid var(--gold2);
-      background:linear-gradient(145deg, #38bdf8, #0369a1);
-      box-shadow:0 14px 30px rgba(2,132,199,0.55), 0 0 0 5px rgba(247,213,124,0.16);
+      position:fixed; right:16px; bottom:70px; z-index:40;
+      width:56px; height:56px; border-radius:999px;
+      border:1px solid #3a5a78; background:#1e3a52;
+      box-shadow:0 8px 22px rgba(0,0,0,0.45);
       display:flex; align-items:center; justify-content:center;
-      cursor:pointer;
-      animation: fabPulse 2.4s ease-in-out infinite;
-      transition:transform 0.16s ease;
+      cursor:pointer; transition:background-color 0.15s ease, transform 0.15s ease;
     }
-    .tg-fab:active { transform:scale(0.92); }
-    .tg-fab svg { width:31px; height:31px; fill:#fff; transform:translateX(-1px); }
-    .tg-fab-badge {
-      position:absolute; top:-5px; right:-4px;
-      background:linear-gradient(180deg,var(--gold2),var(--gold));
-      color:#141007; font-size:9px; font-weight:900;
-      padding:2px 6px; border-radius:999px; border:1px solid #121722;
-    }
-    @keyframes fabPulse {
-      0%, 100% { box-shadow:0 14px 30px rgba(2,132,199,0.55), 0 0 0 4px rgba(247,213,124,0.15); }
-      50% { box-shadow:0 14px 34px rgba(56,189,248,0.75), 0 0 0 9px rgba(247,213,124,0.04); }
-    }
+    .tg-fab:hover { background:#254967; }
+    .tg-fab:active { transform:scale(0.95); }
+    .tg-fab svg { width:26px; height:26px; fill:#e6f2ff; transform:translateX(-1px); }
 
-    /* Bottom Dock Bar (fills bottom gap) */
+    /* Bottom Dock */
     .bottom-dock {
       position:fixed; left:0; right:0; bottom:0; z-index:30;
-      height:54px; padding:0 14px;
-      background:rgba(16,22,34,0.96); backdrop-filter:blur(10px);
-      border-top:1px solid var(--line);
+      height:50px; padding:0 14px;
+      background:#141820; border-top:1px solid var(--line);
       display:flex; align-items:center; justify-content:space-between; gap:10px;
       font-size:11.5px; color:var(--muted);
     }
-    .dock-left { display:flex; align-items:center; gap:8px; font-weight:700; color:#f8fafc; }
-    .dock-dot { width:8px; height:8px; border-radius:999px; background:#22c55e; box-shadow:0 0 8px #22c55e; }
-    .dock-links { display:flex; align-items:center; gap:10px; }
-    .dock-links a, .dock-links button {
-      background:none; border:none; color:var(--gold2); font-size:11.5px;
-      font-weight:800; text-decoration:none; cursor:pointer; padding:0;
+    .dock-18 {
+      font-weight:800; letter-spacing:0.8px; color:#e2e8f0;
+      background:var(--panel2); border:1px solid var(--line);
+      padding:4px 9px; border-radius:6px;
     }
+    .dock-live {
+      display:inline-flex; align-items:center; gap:7px;
+      font-weight:700; letter-spacing:0.5px; color:#e2e8f0;
+      font-variant-numeric:tabular-nums;
+    }
+    .dock-dot { width:7px; height:7px; border-radius:999px; background:#4ade80; }
 
-    /* Attractive Blurred Modal Overlay */
+    /* Minimal Blurred Modal Overlay */
     .modal-bg {
       position:fixed; inset:0;
-      background:rgba(8,12,20,0.62);
-      backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+      background:rgba(10,13,18,0.68);
+      backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
       display:none; align-items:center; justify-content:center;
       padding:14px; z-index:50; overscroll-behavior:contain; touch-action:none;
     }
     .modal {
       position:relative; overflow-y:auto;
-      width:100%; max-width:410px; max-height:90vh;
-      background:linear-gradient(180deg,#202a3d,#182030);
-      border:1px solid rgba(247,213,124,0.35);
-      border-radius:18px; padding:18px;
-      box-shadow:0 24px 54px rgba(0,0,0,0.65);
+      width:100%; max-width:400px; max-height:90vh;
+      background:var(--panel); border:1px solid var(--line);
+      border-radius:14px; padding:18px;
+      box-shadow:0 18px 40px rgba(0,0,0,0.5);
       touch-action:pan-y;
-      animation: modalPop 0.18s ease-out;
     }
-    .modal::before {
-      content:""; position:absolute; top:0; left:0; right:0; height:4px;
-      background:linear-gradient(90deg,var(--gold),var(--gold2),#38bdf8);
+    .modal-sub {
+      display:block; font-size:10.5px; font-weight:700; letter-spacing:0.8px;
+      color:var(--muted); text-transform:uppercase; margin-bottom:4px;
     }
-    @keyframes modalPop {
-      from { opacity:0; transform:translateY(10px) scale(0.97); }
-      to { opacity:1; transform:translateY(0) scale(1); }
-    }
-    .modal-badge {
-      display:inline-block; font-size:10px; font-weight:900; letter-spacing:0.6px;
-      color:var(--gold2); background:rgba(247,213,124,0.12);
-      border:1px solid rgba(247,213,124,0.32); padding:3px 8px; border-radius:999px;
-      margin-bottom:6px; text-transform:uppercase;
-    }
-    .card-hd { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px; }
+    .card-hd { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:12px; }
     .close-btn {
-      background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.14);
-      color:#fff; width:32px; height:32px; border-radius:999px; font-size:15px; cursor:pointer;
+      background:var(--panel2); border:1px solid var(--line);
+      color:var(--text); width:30px; height:30px; border-radius:8px; font-size:14px; cursor:pointer;
       flex-shrink:0;
     }
-    .title { font-size:17px; font-weight:900; margin:0; }
+    .title { font-size:16px; font-weight:700; margin:0; }
     .muted { color:var(--muted); font-size:12px; }
-    .err { color:#fecaca; background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.5); padding:9px 11px; border-radius:10px; font-size:12px; margin-top:10px; display:none; }
-    .ok { color:#bbf7d0; background:rgba(34,197,94,0.18); border:1px solid rgba(34,197,94,0.5); padding:9px 11px; border-radius:10px; font-size:12px; margin-top:10px; display:none; }
+    .err { color:#fca5a5; background:rgba(127,29,29,0.35); border:1px solid #7f1d1d; padding:9px 11px; border-radius:8px; font-size:12px; margin-top:10px; display:none; }
+    .ok { color:#86efac; background:rgba(20,83,45,0.35); border:1px solid #166534; padding:9px 11px; border-radius:8px; font-size:12px; margin-top:10px; display:none; }
 
     .field-wrap { position:relative; margin-top:9px; }
-    input, button.full { width:100%; border-radius:10px; font-size:14px; }
+    input, button.full { width:100%; border-radius:8px; font-size:14px; }
     input {
-      background:#0e1420; border:1px solid var(--line); color:#fff;
-      padding:11px 12px; outline:none; transition:border-color 0.14s ease;
+      background:#141820; border:1px solid var(--line); color:var(--text);
+      padding:11px 12px; outline:none;
     }
-    input:focus { border-color:var(--gold2); }
+    input:focus { border-color:var(--brass); }
     .toggle-pass {
       position:absolute; right:10px; top:50%; transform:translateY(-50%);
-      background:none; border:none; color:var(--gold2); font-size:11px; font-weight:800; cursor:pointer;
+      background:none; border:none; color:var(--muted); font-size:10.5px; font-weight:700; cursor:pointer;
     }
     .upload-box {
-      margin-top:9px; padding:11px; border-radius:12px;
-      border:1px dashed rgba(247,213,124,0.5); background:rgba(14,20,32,0.75);
+      margin-top:9px; padding:11px; border-radius:10px;
+      border:1px dashed var(--line); background:#141820;
     }
-    .avatar-prev { width:68px; height:68px; border-radius:12px; object-fit:cover; display:none; margin-top:10px; border:1px solid var(--gold2); }
+    .avatar-prev { width:64px; height:64px; border-radius:8px; object-fit:cover; display:none; margin-top:9px; border:1px solid var(--line); }
 
     .chips-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
     .topic-chip {
-      background:#0e1420; border:1px solid var(--line); color:#e2e8f0;
-      font-size:11px; font-weight:700; padding:5px 9px; border-radius:999px; cursor:pointer;
+      background:#141820; border:1px solid var(--line); color:var(--muted);
+      font-size:11px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;
     }
-    .topic-chip.active { border-color:#38bdf8; color:#7dd3fc; }
+    .topic-chip.active { border-color:var(--brass); color:var(--brass-soft); }
     .tg-cta {
       display:block; text-align:center; text-decoration:none; margin-top:13px;
-      background:linear-gradient(135deg,#38bdf8,#0284c7); color:#fff;
-      font-weight:900; font-size:13.5px; padding:12px; border-radius:10px;
-      box-shadow:0 10px 22px rgba(2,132,199,0.35);
+      background:#234460; border:1px solid #3a6284; color:#f1f5f9;
+      font-weight:700; font-size:13px; padding:11px; border-radius:8px;
     }
   </style>
 </head>
@@ -287,7 +264,6 @@
 
   <!-- Permanent Fixed Telegram Support Button -->
   <button class="tg-fab" onclick="openModal('support')" aria-label="Telegram Customer Support" title="Telegram Support">
-    <span class="tg-fab-badge">HELP</span>
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M21.8 4.4c.3-1.2-.8-2.2-2-1.7L2.9 9.5c-1.2.5-1.1 2.2.1 2.6l4.1 1.3 1.6 5.1c.3 1 1.6 1.3 2.3.5l2.3-2.5 4.5 3.3c.9.7 2.2.2 2.5-.9L21.8 4.4zM8.4 13.1l9.5-6-6.9 7.6-.3 3-2.3-4.6z"/>
     </svg>
@@ -295,14 +271,8 @@
 
   <!-- Bottom Dock -->
   <div class="bottom-dock">
-    <div class="dock-left">
-      <span class="dock-dot"></span>
-      <span>SKYMULTIPLIER.IO • 18+</span>
-    </div>
-    <div class="dock-links">
-      <button onclick="openModal('support')">Support</button>
-      <a href="#legalFooter">Terms</a>
-    </div>
+    <span class="dock-18">18+ ONLY</span>
+    <span class="dock-live"><span class="dock-dot"></span><span id="livePlayersTxt">1,428 LIVE</span></span>
   </div>
 
   <!-- Login Modal -->
@@ -310,8 +280,8 @@
     <div class="modal">
       <div class="card-hd">
         <div>
-          <span class="modal-badge">Member Access</span>
-          <h3 class="title">Welcome Back</h3>
+          <span class="modal-sub">Account</span>
+          <h3 class="title">Sign In</h3>
         </div>
         <button class="close-btn" onclick="closeModals()">✕</button>
       </div>
@@ -320,9 +290,9 @@
         <input id="loginPass" type="password" placeholder="Password" style="margin-top:0;padding-right:54px;" />
         <button type="button" class="toggle-pass" onclick="togglePass('loginPass', this)">SHOW</button>
       </div>
-      <button class="full btn-login" style="margin-top:12px;padding:12px;" onclick="loginWithMobile()">LOGIN NOW</button>
+      <button class="full btn-login" style="margin-top:12px;padding:11px;" onclick="loginWithMobile()">LOGIN</button>
       <div style="text-align:center;margin-top:10px;">
-        <button type="button" onclick="openModal('support')" style="background:none;border:none;color:#7dd3fc;font-size:12px;font-weight:700;cursor:pointer;">Forgot / Login issue? Message Telegram</button>
+        <button type="button" onclick="openModal('support')" style="background:none;border:none;color:var(--muted);font-size:11.5px;cursor:pointer;">Need help signing in? Telegram Support</button>
       </div>
       <div id="loginErr" class="err"></div>
     </div>
@@ -333,7 +303,7 @@
     <div class="modal">
       <div class="card-hd">
         <div>
-          <span class="modal-badge">Verified Onboarding</span>
+          <span class="modal-sub">Account</span>
           <h3 class="title">Create Account</h3>
         </div>
         <button class="close-btn" onclick="closeModals()">✕</button>
@@ -345,11 +315,11 @@
         <button type="button" class="toggle-pass" onclick="togglePass('regPass', this)">SHOW</button>
       </div>
       <div class="upload-box">
-        <div class="muted" style="font-weight:700;color:#f7d57c;">Gallery Photo Required</div>
+        <div class="muted" style="font-weight:600;">Gallery Photo Required</div>
         <input id="regPhoto" type="file" accept="image/*" onchange="previewPhoto()" style="margin-top:6px;padding:8px;" />
         <img id="photoPrev" class="avatar-prev" alt="Preview" />
       </div>
-      <button class="full btn-register" style="margin-top:12px;padding:12px;" onclick="registerUser()">CREATE ACCOUNT</button>
+      <button class="full btn-register" style="margin-top:12px;padding:11px;" onclick="registerUser()">CREATE ACCOUNT</button>
       <div id="regErr" class="err"></div>
       <div id="regOk" class="ok"></div>
     </div>
@@ -360,20 +330,20 @@
     <div class="modal">
       <div class="card-hd">
         <div>
-          <span class="modal-badge" style="color:#7dd3fc;background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.38);">Official Helpdesk</span>
-          <h3 class="title">Telegram Customer Support</h3>
+          <span class="modal-sub">Support</span>
+          <h3 class="title">Telegram Desk</h3>
         </div>
         <button class="close-btn" onclick="closeModals()">✕</button>
       </div>
       <p class="muted" style="line-height:1.58;margin:0;">
-        Facing any issue with login, account access, or general queries? Message our official Telegram desk and your problem will be solved quickly.
+        Message us on Telegram for login, access, or general questions.
       </p>
       <div class="chips-row">
         <button type="button" class="topic-chip active" onclick="pickTopic(this)">Login Help</button>
         <button type="button" class="topic-chip" onclick="pickTopic(this)">Account Access</button>
         <button type="button" class="topic-chip" onclick="pickTopic(this)">General Query</button>
       </div>
-      <a id="tgSupportLink" class="tg-cta" href="#telegram-link-pending" onclick="return handleSupportClick(event)">Connect on Telegram</a>
+      <a id="tgSupportLink" class="tg-cta" href="#telegram-link-pending" onclick="return handleSupportClick(event)">Open Telegram</a>
       <div id="supportNote" class="err" style="display:none;">Telegram link abhi set nahi hua hai. Jab link ready ho to <b>TG_SUPPORT_URL</b> mein paste kar dena.</div>
     </div>
   </div>
@@ -421,6 +391,15 @@
       tgSupportLink.rel = "noopener noreferrer";
     }
 
+    let liveCount = 1428;
+    function tickLivePlayers() {
+      const delta = Math.floor(Math.random() * 19) - 9; // -9 to +9
+      liveCount = Math.min(1890, Math.max(1120, liveCount + delta));
+      livePlayersTxt.textContent = `${liveCount.toLocaleString("en-US")} LIVE`;
+      const nextMs = 3000 + Math.floor(Math.random() * 1200); // 3s - 4.2s
+      setTimeout(tickLivePlayers, nextMs);
+    }
+
     function pickTopic(btn) {
       document.querySelectorAll(".topic-chip").forEach(c => c.classList.remove("active"));
       btn.classList.add("active");
@@ -466,8 +445,8 @@
       renderLobby();
       statusToast.style.display = "block";
       statusToast.textContent = user
-        ? `${activeGame.name} selected. Need help? Tap the floating Telegram button.`
-        : `${activeGame.name} selected. Please Login or Register first.`;
+        ? "SESSION ACTIVE • TAP TELEGRAM FOR ACCESS"
+        : "PLEASE LOGIN OR REGISTER FIRST.";
     }
 
     function showBox(el, msg) { el.textContent = msg; el.style.display = "block"; }
@@ -531,6 +510,7 @@
 
     renderTicker();
     renderLobby();
+    tickLivePlayers();
     sb.auth.getSession().then(({ data }) => { if (data.session?.user) bootUser(data.session.user); });
   </script>
 </body>
