@@ -40,7 +40,10 @@
     modalEl.querySelector("#skyCloseBtn").addEventListener("click", closeSkyGame);
     modalEl.querySelector("#skyExitBtn").addEventListener("click", closeSkyGame);
     modalEl.querySelector("#skyFlapBtn").addEventListener("click", () => flapSky(true));
-    canvasEl.addEventListener("pointerdown", () => flapSky(true));
+    canvasEl.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      flapSky(true);
+    });
 
     window.addEventListener("keydown", (e) => {
       if (modalEl && modalEl.style.display === "flex" && e.code === "Space") {
@@ -61,6 +64,10 @@
 
   function openSkyGame() {
     ensureModal();
+    if (skyRaf) {
+      cancelAnimationFrame(skyRaf);
+      skyRaf = null;
+    }
     const best = Number(localStorage.getItem(SKY_BEST_KEY) || 0);
     skyState = {
       running: false,
@@ -109,7 +116,7 @@
     s.birdVy += 0.36;
     s.birdY += s.birdVy;
 
-    // Fair difficulty scaling (no forced out)
+    // Fair difficulty scaling
     const speed = Math.min(5.2, 2.4 + s.score * 0.00025);
     const gap = Math.max(118, 152 - s.score * 0.003);
 
@@ -205,26 +212,20 @@
 
   window.SkyMultiplierGame = { open: openSkyGame, close: closeSkyGame };
 
-  if (typeof window.selectGame === "function") {
-    const origSelectGame = window.selectGame;
-    window.selectGame = function (id) {
-      if (id === "flappy") {
-        if (typeof window.GAMES !== "undefined" && typeof window.renderLobby === "function") {
-          window.activeGame = window.GAMES[0];
-          window.renderLobby();
-        }
-        if (!window.user) {
-          if (window.statusToast) {
-            window.statusToast.style.display = "block";
-            window.statusToast.textContent = "PLEASE LOG IN AND SIGN UP";
-          }
-          return;
-        }
-        openSkyGame();
-        return;
+  const origSelectGame = window.selectGame;
+  window.selectGame = function (id) {
+    if (id === "flappy") {
+      if (Array.isArray(window.GAMES) && typeof window.renderLobby === "function") {
+        window.activeGame = window.GAMES[0];
+        window.renderLobby();
       }
-      origSelectGame(id);
-      if (window.statusToast) window.statusToast.textContent = "LOCKED • COMING SOON";
-    };
-  }
+      openSkyGame();
+      return;
+    }
+    if (typeof origSelectGame === "function") origSelectGame(id);
+    if (window.statusToast) {
+      window.statusToast.style.display = "block";
+      window.statusToast.textContent = "LOCKED • COMING SOON";
+    }
+  };
 })();
