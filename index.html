@@ -30,12 +30,20 @@
       padding:10px 12px; background:#0f131b;
       border-bottom:1px solid var(--line);
     }
-    .brand { font-weight:900; letter-spacing:0.6px; font-size:13.5px; white-space:nowrap; color:#ffffff; flex-shrink:0; }
-    .brand span { color:var(--gold2); }
+    .brand {
+      display:inline-flex; align-items:center; gap:2px;
+      font-weight:900; letter-spacing:0.6px; font-size:14px; white-space:nowrap; color:#ffffff; flex-shrink:0;
+    }
+    .brand-num {
+      display:inline-flex; align-items:center; justify-content:center;
+      background:#ffffff; color:#0c0f15;
+      border:1px solid var(--gold2); border-radius:5px;
+      padding:0 5px; margin:0 1px; font-size:12.5px; font-weight:900; line-height:1.25;
+    }
     .auth-actions { display:flex; gap:6px; align-items:center; flex-wrap:nowrap; flex-shrink:0; }
     .btn-login {
       background:linear-gradient(180deg,var(--gold2),var(--gold));
-      color:#11141a; border:none; border-radius:6px;
+      color:#0c0f15; border:none; border-radius:6px;
       padding:7px 11px; font-weight:800; font-size:11.5px; cursor:pointer; white-space:nowrap;
     }
     .btn-register {
@@ -68,7 +76,7 @@
       100% { transform:translate3d(-50%,0,0); }
     }
 
-    .wrap { width:100%; max-width:740px; margin:0 auto; padding:12px 12px 92px; }
+    .wrap { width:100%; max-width:740px; margin:0 auto; padding:12px 12px 108px; }
     .sec-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:4px 0 10px; }
     .sec-title { font-size:12.5px; font-weight:800; color:var(--gold2); letter-spacing:0.8px; text-transform:uppercase; }
     .new-release {
@@ -115,9 +123,10 @@
     }
 
     .toast {
-      margin-top:12px; padding:10px 12px; border-radius:10px;
-      background:var(--panel); border:1px solid #3c4b66;
-      font-size:11.5px; font-weight:800; letter-spacing:0.6px; text-transform:uppercase;
+      margin:12px auto 0; width:fit-content; max-width:100%;
+      padding:8px 14px; border-radius:999px;
+      background:#151b27; border:1px solid var(--gold);
+      font-size:11px; font-weight:800; letter-spacing:0.7px; text-transform:uppercase;
       color:var(--gold2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
       display:none;
     }
@@ -130,7 +139,7 @@
     }
     .legal-top { display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
     .badge-18 {
-      background:#b91c1c; color:#ffffff; border:1px solid #dc2626;
+      background:#0c0f15; color:var(--gold2); border:1px solid var(--gold);
       font-weight:800; font-size:10.5px; padding:3px 8px; border-radius:5px; letter-spacing:0.6px;
     }
     .legal-title { font-weight:800; color:#ffffff; font-size:12px; letter-spacing:0.6px; text-transform:uppercase; }
@@ -138,50 +147,46 @@
     .legal-footer p { margin:0 0 8px; }
     .legal-footer p:last-child { margin-bottom:0; }
 
-    /* Permanent Bottom-Right Floating Telegram Button */
+    /* Permanent Bottom-Right Floating Telegram Button (Blue Symbol + Gold Frame) */
     .tg-fab {
-      position:fixed; right:16px; bottom:70px; z-index:40;
-      width:56px; height:56px; border-radius:999px;
-      border:1.5px solid var(--gold2); background:#1d8fe1;
-      box-shadow:0 10px 24px rgba(0,0,0,0.55);
+      position:fixed; right:16px; bottom:88px; z-index:40;
+      width:58px; height:58px; border-radius:999px;
+      border:2px solid var(--gold2);
+      background:linear-gradient(145deg,#24a1de,#0f78b8);
+      box-shadow:0 12px 26px rgba(0,0,0,0.62);
       display:flex; align-items:center; justify-content:center;
-      cursor:pointer; transition:background-color 0.15s ease, transform 0.15s ease;
+      cursor:pointer; transition:transform 0.15s ease;
     }
-    .tg-fab:hover { background:#147bc7; }
-    .tg-fab:active { transform:scale(0.95); }
-    .tg-fab svg { width:26px; height:26px; fill:#ffffff; transform:translateX(-1px); }
+    .tg-fab:active { transform:scale(0.94); }
+    .tg-fab svg { width:28px; height:28px; fill:#ffffff; transform:translateX(-1px); }
 
     /* Bottom Dock */
     .bottom-dock {
       position:fixed; left:0; right:0; bottom:0; z-index:30;
-      height:52px; padding:0 14px;
+      height:54px; padding:0 14px;
       background:#0f131b; border-top:1px solid var(--line);
       display:flex; align-items:center; justify-content:space-between; gap:10px;
       font-size:11.5px; color:var(--muted);
     }
     .dock-live {
       display:inline-flex; align-items:center; gap:7px;
-      background:linear-gradient(180deg,#1a2436,#131b28);
-      border:1px solid #3c5173;
-      padding:6px 11px; border-radius:999px;
+      background:#161d2b; border:1px solid #354259;
+      padding:6px 12px; border-radius:999px;
       font-weight:800; letter-spacing:0.6px; color:#ffffff;
       font-variant-numeric:tabular-nums;
     }
-    .dock-dot {
-      width:8px; height:8px; border-radius:999px;
-      background:#22c55e; box-shadow:0 0 6px rgba(34,197,94,0.65);
-    }
+    .dock-dot { width:8px; height:8px; border-radius:999px; background:var(--gold2); }
     .dock-18 {
-      font-weight:900; letter-spacing:0.9px; color:#ffffff;
-      background:linear-gradient(180deg,#b91c1c,#7f1d1d);
-      border:1px solid #ef4444;
+      font-weight:900; letter-spacing:0.9px; color:#0c0f15;
+      background:linear-gradient(180deg,var(--gold2),var(--gold));
+      border:1px solid var(--gold2);
       padding:6px 12px; border-radius:8px;
     }
 
     /* Sharp Blurred Modal Overlay */
     .modal-bg {
       position:fixed; inset:0;
-      background:rgba(7,10,16,0.72);
+      background:rgba(7,10,16,0.74);
       backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
       display:none; align-items:center; justify-content:center;
       padding:14px; z-index:50; overscroll-behavior:contain; touch-action:none;
@@ -189,9 +194,9 @@
     .modal {
       position:relative; overflow-y:auto;
       width:100%; max-width:400px; max-height:90vh;
-      background:var(--panel); border:1px solid #3d4c66;
+      background:var(--panel); border:1px solid var(--gold);
       border-radius:14px; padding:18px;
-      box-shadow:0 22px 48px rgba(0,0,0,0.65);
+      box-shadow:0 22px 48px rgba(0,0,0,0.68);
       touch-action:pan-y;
     }
     .modal-sub {
@@ -200,14 +205,14 @@
     }
     .card-hd { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:12px; }
     .close-btn {
-      background:var(--panel2); border:1px solid #3d4c66;
+      background:var(--panel2); border:1px solid var(--line);
       color:#ffffff; width:30px; height:30px; border-radius:8px; font-size:14px; cursor:pointer;
       flex-shrink:0;
     }
     .title { font-size:16px; font-weight:800; margin:0; color:#ffffff; }
     .muted { color:#cbd5e1; font-size:12px; }
     .err { color:#fecaca; background:rgba(153,27,27,0.45); border:1px solid #dc2626; padding:7px 10px; border-radius:7px; font-size:11.5px; font-weight:700; margin-top:9px; display:none; }
-    .ok { color:#bbf7d0; background:rgba(22,101,52,0.45); border:1px solid #16a34a; padding:7px 10px; border-radius:7px; font-size:11.5px; font-weight:700; margin-top:9px; display:none; }
+    .ok { color:#f5d388; background:rgba(220,169,67,0.16); border:1px solid var(--gold); padding:7px 10px; border-radius:7px; font-size:11.5px; font-weight:700; margin-top:9px; display:none; }
 
     .field-wrap { position:relative; margin-top:9px; }
     input, button.full { width:100%; border-radius:8px; font-size:14px; }
@@ -223,7 +228,7 @@
     }
     .upload-box {
       margin-top:9px; padding:11px; border-radius:10px;
-      border:1px dashed #4a5b78; background:#0d121c;
+      border:1px dashed var(--gold); background:#0d121c;
     }
     .avatar-prev { width:64px; height:64px; border-radius:8px; object-fit:cover; display:none; margin-top:9px; border:1px solid var(--gold2); }
 
@@ -232,17 +237,17 @@
     .tg-pop-desc { font-size:13px; color:#cbd5e1; margin:0 0 16px; line-height:1.5; }
     .tg-cta {
       display:block; text-align:center; text-decoration:none;
-      background:linear-gradient(180deg,#2da4f5,#177ec7);
-      border:1px solid #59b9fc; color:#ffffff;
+      background:linear-gradient(180deg,var(--gold2),var(--gold));
+      border:1px solid var(--gold2); color:#0c0f15;
       font-weight:900; font-size:14px; padding:12px 16px; border-radius:9px;
       letter-spacing:0.3px;
     }
-    .tg-pop-foot { margin-top:14px; font-size:11px; font-weight:700; letter-spacing:0.5px; color:#94a3b8; }
+    .tg-pop-foot { margin-top:14px; font-size:11px; font-weight:700; letter-spacing:0.5px; color:#cbd5e1; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">WIN<span>2EARN</span></div>
+    <div class="brand">WIN<span class="brand-num">2</span>EARN</div>
     <div class="auth-actions" id="guestActions">
       <button class="btn-login" onclick="openModal('login')">LOGIN</button>
       <button class="btn-register" onclick="openModal('register')">REGISTER</button>
@@ -268,7 +273,7 @@
 
     <footer class="legal-footer" id="legalFooter">
       <div class="legal-top">
-        <span class="badge-18">18+</span>
+        <span class="badge-18">18+ ONLY</span>
         <span class="legal-title">Win2Earn Terms, Conditions & Risk Disclosure</span>
       </div>
       <p><b>Age Restriction (18+):</b> Win2Earn is strictly intended for individuals aged 18 years and older. By accessing or using Win2Earn, you confirm that you meet the legal age requirement in your jurisdiction.</p>
@@ -286,7 +291,7 @@
 
   <div class="bottom-dock">
     <span class="dock-live"><span class="dock-dot"></span><span id="livePlayersTxt">4,180 LIVE PLAYERS</span></span>
-    <span class="dock-18">18+</span>
+    <span class="dock-18">18+ ONLY</span>
   </div>
 
   <div class="modal-bg" id="loginModal" onclick="if(event.target===this)closeModals()">
@@ -305,7 +310,7 @@
       </div>
       <button class="full btn-login" style="margin-top:12px;padding:11px;" onclick="loginWithMobile()">LOGIN</button>
       <div style="text-align:center;margin-top:10px;">
-        <button type="button" onclick="openTelegramDirect()" style="background:none;border:none;color:#cbd5e1;font-size:11.5px;cursor:pointer;">Need help signing in? Telegram Support</button>
+        <button type="button" onclick="openTelegramDirect()" style="background:none;border:none;color:var(--gold2);font-size:11.5px;font-weight:700;cursor:pointer;">Need help signing in? Telegram Support</button>
       </div>
       <div id="loginErr" class="err"></div>
     </div>
@@ -357,6 +362,8 @@
     const SUPABASE_ANON_KEY = "sb_publishable_eXHfNWwFz-aJLtskkPJ_DA_-DIixi4o";
     const TG_SUPPORT_URL = "https://t.me/win2earnofficial";
     const REQUIRE_SESSION_FOR_SIGNUP_GATE = true;
+    const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000; // 12 hours
+    const LOGIN_TS_KEY = "w2e_login_at";
     const IMG_FOLDER = "./";
 
     const WINNERS = [
@@ -420,7 +427,7 @@
       tickerTrack.innerHTML = items + items;
     }
 
-    let activeGame = GAMES[0], user = null;
+    let activeGame = GAMES[0], user = null, autoLogoutTimer = null;
     function renderLobby() {
       lobbyGrid.innerHTML = GAMES.map(g => `
         <div class="game-tile ${g.id === activeGame.id ? "active" : ""}" onclick="selectGame('${g.id}')">
@@ -434,7 +441,7 @@
       activeGame = GAMES.find(g => g.id === id) || GAMES[0];
       renderLobby();
       statusToast.style.display = "block";
-      statusToast.textContent = user ? "SESSION ACTIVE" : "PLEASE LOGIN OR REGISTER FIRST.";
+      statusToast.textContent = user ? "SESSION ACTIVE" : "PLEASE LOG IN AND SIGN UP";
     }
 
     function showBox(el, msg) { el.textContent = msg; el.style.display = "block"; }
@@ -459,6 +466,31 @@
 
     function phoneToSyntheticEmail(p) { const d = (p || "").replace(/\D/g, ""); return d.length < 10 ? null : `u${d}@win2earn.local`; }
     function previewPhoto() { const f = regPhoto.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { photoPrev.src = r.result; photoPrev.style.display = "block"; }; r.readAsDataURL(f); }
+
+    function clearSessionTimers() {
+      if (autoLogoutTimer) { clearTimeout(autoLogoutTimer); autoLogoutTimer = null; }
+    }
+
+    async function forceAutoLogout() {
+      clearSessionTimers();
+      localStorage.removeItem(LOGIN_TS_KEY);
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    function armTwelveHourLogout() {
+      clearSessionTimers();
+      const raw = Number(localStorage.getItem(LOGIN_TS_KEY) || 0);
+      const loginAt = raw > 0 ? raw : Date.now();
+      if (!raw) localStorage.setItem(LOGIN_TS_KEY, String(loginAt));
+      const elapsed = Date.now() - loginAt;
+      if (elapsed >= SESSION_MAX_AGE_MS) {
+        forceAutoLogout();
+        return true;
+      }
+      autoLogoutTimer = setTimeout(forceAutoLogout, SESSION_MAX_AGE_MS - elapsed);
+      return false;
+    }
 
     async function registerUser() {
       hideBox(regErr); hideBox(regOk);
@@ -485,11 +517,19 @@
         if (m?.[1]) res = await sb.auth.signInWithPassword({ email: m[1], password: pass });
       }
       if (res.error) return showBox(loginErr, "Wrong mobile or password.");
+      localStorage.setItem(LOGIN_TS_KEY, String(Date.now()));
       closeModals(); await bootUser(res.data.user);
     }
 
-    async function logout() { await sb.auth.signOut(); location.reload(); }
+    async function logout() {
+      clearSessionTimers();
+      localStorage.removeItem(LOGIN_TS_KEY);
+      await sb.auth.signOut();
+      location.reload();
+    }
+
     async function bootUser(u) {
+      if (armTwelveHourLogout()) return;
       user = u; guestActions.style.display = "none"; userActions.style.display = "flex"; userTag.textContent = "NEW RELEASE";
       let { data: w } = await sb.from("wallets").select("*").eq("id", u.id).maybeSingle();
       if (!w) { const ins = await sb.from("wallets").insert({ id: u.id, username: u.email, coins: 0 }).select().single(); w = ins.data; }
@@ -499,7 +539,11 @@
     renderTicker();
     renderLobby();
     tickLivePlayers();
-    sb.auth.getSession().then(({ data }) => { if (data.session?.user) bootUser(data.session.user); });
+    sb.auth.getSession().then(({ data }) => {
+      if (data.session?.user) bootUser(data.session.user);
+      else localStorage.removeItem(LOGIN_TS_KEY);
+    });
+    setInterval(() => { if (user) armTwelveHourLogout(); }, 60000);
   </script>
 </body>
 </html>
