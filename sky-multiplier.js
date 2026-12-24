@@ -5,6 +5,7 @@
   let skyState = null;
   let overlayEl = null;
   let canvasEl = null;
+  let blurLayerEl = null;
   let balEl = null;
   let scoreEl = null;
   let halfBtn = null;
@@ -45,6 +46,13 @@
     overlayEl.innerHTML = `
       <canvas id="skyCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;"></canvas>
 
+      <div id="skyPreBlur" style="position:absolute;inset:0;bottom:118px;z-index:6;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(12,15,21,0.34);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);pointer-events:none;">
+        <div style="background:rgba(12,15,21,0.84);border:1.5px solid #f5d388;border-radius:16px;padding:16px 20px;text-align:center;max-width:320px;">
+          <div style="color:#f5d388;font-weight:900;font-size:14px;letter-spacing:0.9px;text-transform:uppercase;">Choose Your Bet</div>
+          <div style="color:#e2e8f0;font-size:12.5px;margin-top:6px;line-height:1.45;">Tap <b>HALF BET</b> or <b>ALL IN</b> below to start</div>
+        </div>
+      </div>
+
       <div style="position:absolute;top:14px;left:14px;right:14px;z-index:10;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;">
         <button id="skyExitBtn" type="button" style="pointer-events:auto;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#ffffff;border:1px solid #fca5a5;border-radius:12px;padding:10px 16px;font-weight:900;font-size:12.5px;letter-spacing:0.8px;box-shadow:0 8px 20px rgba(185,28,28,0.45);cursor:pointer;">EXIT</button>
 
@@ -54,14 +62,15 @@
         </div>
       </div>
 
-      <div style="position:absolute;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;background:linear-gradient(180deg,rgba(12,15,21,0) 0%,rgba(12,15,21,0.92) 32%,#0c0f15 100%);">
-        <button id="skyHalfBetBtn" type="button" style="height:54px;border-radius:14px;border:1px solid #fde68a;background:linear-gradient(180deg,#f59e0b,#b45309);color:#0c0f15;font-weight:900;font-size:14px;letter-spacing:0.8px;box-shadow:0 8px 20px rgba(217,119,6,0.35);cursor:pointer;">HALF BET</button>
-        <button id="skyAllInBtn" type="button" style="height:54px;border-radius:14px;border:1px solid #fecaca;background:linear-gradient(180deg,#e11d48,#881337);color:#ffffff;font-weight:900;font-size:14px;letter-spacing:0.8px;box-shadow:0 8px 20px rgba(225,29,72,0.38);cursor:pointer;">ALL IN</button>
+      <div style="position:absolute;left:0;right:0;bottom:0;height:118px;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;background:#0c0f15;border-top:1px solid rgba(245,211,136,0.35);">
+        <button id="skyHalfBetBtn" type="button" style="width:100%;height:100%;border-radius:14px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#f59e0b,#b45309);color:#0c0f15;font-weight:900;font-size:16px;letter-spacing:0.9px;box-shadow:0 8px 20px rgba(217,119,6,0.35);cursor:pointer;">HALF BET</button>
+        <button id="skyAllInBtn" type="button" style="width:100%;height:100%;border-radius:14px;border:1.5px solid #fecaca;background:linear-gradient(180deg,#e11d48,#881337);color:#ffffff;font-weight:900;font-size:16px;letter-spacing:0.9px;box-shadow:0 8px 20px rgba(225,29,72,0.38);cursor:pointer;">ALL IN</button>
       </div>
     `;
 
     document.body.appendChild(overlayEl);
     canvasEl = overlayEl.querySelector("#skyCanvas");
+    blurLayerEl = overlayEl.querySelector("#skyPreBlur");
     balEl = overlayEl.querySelector("#skyBalHud");
     scoreEl = overlayEl.querySelector("#skyScoreHud");
     halfBtn = overlayEl.querySelector("#skyHalfBetBtn");
@@ -84,13 +93,13 @@
 
     canvasEl.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      flapSky(true);
+      flapSky();
     });
 
     window.addEventListener("keydown", (e) => {
       if (overlayEl && overlayEl.style.display === "block" && e.code === "Space") {
         e.preventDefault();
-        flapSky(true);
+        flapSky();
       }
     });
 
@@ -117,14 +126,15 @@
     document.body.style.overflow = locked ? "hidden" : "";
   }
 
-  function updateBetButtons() {
-    if (!skyState || !halfBtn || !allBtn) return;
+  function syncOverlayUi() {
+    if (!skyState || !halfBtn || !allBtn || !blurLayerEl) return;
     const locked = skyState.running || skyState.over;
     halfBtn.disabled = locked || skyState.balance <= 0;
     allBtn.disabled = locked || skyState.balance <= 0;
-    const alpha = locked ? "0.52" : "1";
+    const alpha = locked ? "0.48" : "1";
     halfBtn.style.opacity = alpha;
     allBtn.style.opacity = alpha;
+    blurLayerEl.style.display = (!skyState.running && !skyState.over) ? "flex" : "none";
   }
 
   function placeBet(mode) {
@@ -136,13 +146,13 @@
     skyState.balance = bal - stake;
     writeBalance(skyState.balance);
     skyState.running = true;
-    skyState.birdVy = -7.8;
+    skyState.birdVy = -7.6;
     skyState.wingPhase = 0.8;
-    updateBetButtons();
+    syncOverlayUi();
   }
 
   function createScenery(w, h) {
-    const groundY = h - 104;
+    const groundY = h - 134;
     const clouds = [
       { x: w * 0.14, y: h * 0.18, s: 1.0, v: 0.28 },
       { x: w * 0.56, y: h * 0.13, s: 1.25, v: 0.2 },
@@ -169,9 +179,9 @@
 
   function spawnBrokenWings(x, y) {
     return [
-      { x: x - 4, y: y - 2, vx: -4.2, vy: -5.8, rot: -0.35, vr: -0.22, len: 16, color: "#fff1b8" },
-      { x: x - 8, y: y + 3, vx: -2.4, vy: -4.0, rot: 0.45, vr: 0.18, len: 13, color: "#f5b82e" },
-      { x: x + 2, y: y - 4, vx: 2.3, vy: -4.8, rot: 0.2, vr: 0.24, len: 11, color: "#fde68a" }
+      { x: x - 3, y: y - 2, vx: -4.0, vy: -5.4, rot: -0.35, vr: -0.22, len: 12, color: "#fff1b8" },
+      { x: x - 6, y: y + 2, vx: -2.2, vy: -3.8, rot: 0.45, vr: 0.18, len: 10, color: "#f5b82e" },
+      { x: x + 2, y: y - 3, vx: 2.2, vy: -4.4, rot: 0.2, vr: 0.24, len: 9, color: "#fde68a" }
     ];
   }
 
@@ -197,20 +207,21 @@
       bet: 0,
       scoreFloat: 0,
       score: 0,
-      birdX: Math.min(118, w * 0.25),
-      birdY: scenery.groundY * 0.45,
+      birdX: Math.min(114, w * 0.25),
+      birdY: scenery.groundY * 0.46,
       birdVy: 0,
       wingPhase: 0,
       brokenWings: [],
       pipes: [],
       spawnDist: 0,
+      baseSpeed: 2.8,
       speed: 2.8,
       scenery
     };
 
     balEl.textContent = `BAL ${bal}`;
     scoreEl.textContent = "SCORE 0";
-    updateBetButtons();
+    syncOverlayUi();
     skyRaf = requestAnimationFrame(drawSky);
   }
 
@@ -221,18 +232,14 @@
     setScrollLock(false);
   }
 
-  function flapSky(fromBtn = false) {
+  function flapSky() {
     if (!skyState) return;
     if (skyState.over) {
       openSkyGame();
       return;
     }
-    if (!skyState.running && fromBtn) {
-      skyState.running = true;
-      updateBetButtons();
-    }
-    skyState.running = true;
-    skyState.birdVy = -7.8;
+    if (!skyState.running) return;
+    skyState.birdVy = -7.6;
     skyState.wingPhase = 0.8;
   }
 
@@ -241,7 +248,7 @@
     if (!s || s.over) return;
     s.over = true;
     s.brokenWings = spawnBrokenWings(s.birdX, s.birdY);
-    updateBetButtons();
+    syncOverlayUi();
   }
 
   function birdHitPipe(y, r, topH, gap) {
@@ -251,14 +258,14 @@
   function stepSky(w, h, dt) {
     const s = skyState;
     const sc = s.scenery;
-    const groundY = h - 104;
+    const groundY = h - 134;
     sc.groundY = groundY;
 
-    const scrollSpeed = s.over ? 0 : (s.running ? s.speed : 1.0);
+    const scrollSpeed = s.over ? 0 : (s.running ? s.speed : 0.85);
     sc.groundOffset = (sc.groundOffset + scrollSpeed * dt) % 32;
 
     for (const c of sc.clouds) {
-      c.x -= (c.v + scrollSpeed * 0.12) * dt;
+      c.x -= (c.v + scrollSpeed * 0.11) * dt;
       if (c.x < -120) {
         c.x = w + 85;
         c.y = 58 + Math.random() * (groundY * 0.28);
@@ -267,7 +274,7 @@
 
     const totalCityW = sc.buildings.reduce((sum, b) => sum + b.w + 8, 0);
     for (const b of sc.buildings) {
-      b.x -= scrollSpeed * 0.34 * dt;
+      b.x -= scrollSpeed * 0.32 * dt;
       if (b.x + b.w < -16) b.x += totalCityW;
     }
 
@@ -283,9 +290,9 @@
           bw.vx *= 0.72;
         }
       }
-      if (s.birdY + 15 < groundY) {
-        s.birdVy += 0.46 * dt;
-        s.birdY = Math.min(groundY - 15, s.birdY + s.birdVy * dt);
+      if (s.birdY + 12 < groundY) {
+        s.birdVy += 0.45 * dt;
+        s.birdY = Math.min(groundY - 12, s.birdY + s.birdVy * dt);
       }
       return;
     }
@@ -293,21 +300,29 @@
     if (!s.running) return;
 
     s.wingPhase += 0.36 * dt;
-    s.birdVy += 0.38 * dt;
+    s.birdVy += 0.37 * dt;
     s.birdY += s.birdVy * dt;
 
-    // Subway Surfers style smooth speed score
-    s.speed = Math.min(5.8, 2.8 + s.score * 0.00022);
-    s.scoreFloat += 1.8 * (s.speed / 2.8) * dt;
+    // Smooth doubling every 3000 score
+    const tier = Math.floor(s.score / 3000);
+    const tierStart = tier * 3000;
+    const progressInTier = Math.min(1, (s.score - tierStart) / 600);
+    const prevMult = Math.pow(2, Math.max(0, tier - 1));
+    const currMult = Math.pow(2, tier);
+    const mult = tier === 0 ? 1 : prevMult + (currMult - prevMult) * progressInTier;
+    const targetSpeed = Math.min(22, s.baseSpeed * mult);
+    s.speed += (targetSpeed - s.speed) * Math.min(1, 0.04 * dt);
+
+    s.scoreFloat += 1.9 * (s.speed / s.baseSpeed) * dt;
     const nextScore = Math.floor(s.scoreFloat);
     if (nextScore !== s.score) {
       s.score = nextScore;
       scoreEl.textContent = `SCORE ${s.score}`;
     }
 
-    const gap = Math.max(128, Math.min(172, groundY * 0.28));
+    const gap = Math.max(126, Math.min(168, groundY * 0.28));
     const pipeW = 64;
-    const pipeSpacing = 245;
+    const pipeSpacing = Math.max(245, 220 + s.speed * 14);
 
     s.spawnDist += s.speed * dt;
     if (s.spawnDist >= pipeSpacing) {
@@ -316,7 +331,7 @@
       s.pipes.push({ x: w + 18, topH, gap, passed: false });
     }
 
-    const r = 14;
+    const r = 11;
     for (const p of s.pipes) {
       p.x -= s.speed * dt;
       if (!p.passed && p.x + pipeW < s.birdX) {
@@ -439,56 +454,56 @@
   }
 
   function drawBird(ctx, s) {
-    const tilt = s.over ? 0.62 : Math.max(-0.45, Math.min(0.75, s.birdVy * 0.058));
+    const tilt = s.over ? 0.58 : Math.max(-0.42, Math.min(0.7, s.birdVy * 0.055));
     ctx.save();
     ctx.translate(s.birdX, s.birdY);
     ctx.rotate(tilt);
 
-    const bodyGrad = ctx.createLinearGradient(0, -15, 0, 15);
+    // Compact clean body
+    const bodyGrad = ctx.createLinearGradient(0, -11, 0, 11);
     bodyGrad.addColorStop(0, "#fff0a6");
     bodyGrad.addColorStop(0.55, "#f5b82e");
     bodyGrad.addColorStop(1, "#d97706");
     ctx.fillStyle = bodyGrad;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 18, 14.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, 13.5, 10.8, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "#111827";
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2;
     ctx.stroke();
 
+    // Clean wing only while alive
     if (!s.over) {
-      const wy = Math.sin(s.wingPhase) * 4.5;
+      const wy = Math.sin(s.wingPhase) * 3.2;
       ctx.fillStyle = "#fffbeb";
       ctx.beginPath();
-      ctx.ellipse(-4, wy, 9, 5, -0.22, 0, Math.PI * 2);
+      ctx.ellipse(-3.5, wy + 1, 6.2, 3.6, -0.22, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = "#111827";
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.4;
       ctx.stroke();
     }
 
+    // Crisp beak
     ctx.fillStyle = "#f97316";
     ctx.beginPath();
-    ctx.moveTo(14, -3.5);
-    ctx.lineTo(25, 1);
-    ctx.lineTo(14, 6.5);
+    ctx.moveTo(10.5, -2.6);
+    ctx.lineTo(19, 0.8);
+    ctx.lineTo(10.5, 4.8);
     ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = "#111827";
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.4;
     ctx.stroke();
 
+    // Clean eye
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.arc(7.5, -4.5, 5.2, 0, Math.PI * 2);
+    ctx.arc(5.5, -3.2, 3.6, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
-    ctx.arc(9.2, -4.5, 2.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.arc(10.1, -5.6, 1, 0, Math.PI * 2);
+    ctx.arc(6.7, -3.2, 1.7, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
@@ -499,10 +514,10 @@
       ctx.rotate(bw.rot);
       ctx.fillStyle = bw.color;
       ctx.beginPath();
-      ctx.ellipse(0, 0, bw.len * 0.55, 4.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, bw.len * 0.5, 3.4, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = "#111827";
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.4;
       ctx.stroke();
       ctx.restore();
     }
@@ -521,7 +536,7 @@
 
     stepSky(w, h, dt);
 
-    const groundY = h - 104;
+    const groundY = h - 134;
     const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
     skyGrad.addColorStop(0, "#0ea5e9");
     skyGrad.addColorStop(0.55, "#67e8f9");
@@ -548,20 +563,6 @@
     }
 
     drawBird(ctx, s);
-
-    if (!s.running && !s.over) {
-      ctx.fillStyle = "rgba(12,15,21,0.68)";
-      ctx.beginPath();
-      ctx.roundRect(w * 0.5 - 156, h * 0.44, 312, 62, 14);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(245,211,136,0.75)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 13.5px system-ui,sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("HALF BET / ALL IN OR TAP TO PLAY", w * 0.5, h * 0.44 + 37);
-    }
 
     if (s.over) {
       ctx.fillStyle = "rgba(12,15,21,0.82)";
