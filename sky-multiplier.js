@@ -7,7 +7,9 @@
   let canvasEl = null;
   let blurLayerEl = null;
   let balEl = null;
+  let multEl = null;
   let scoreEl = null;
+  let cashBtn = null;
   let halfBtn = null;
   let allBtn = null;
 
@@ -40,25 +42,29 @@
     overlayEl.id = "skyFullscreen";
     overlayEl.style.cssText = [
       "position:fixed;inset:0;z-index:999;display:none;",
-      "background:#0c0f15;overflow:hidden;touch-action:none;user-select:none;"
+      "background:#090c12;overflow:hidden;touch-action:none;user-select:none;"
     ].join("");
 
     overlayEl.innerHTML = `
       <canvas id="skyCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;"></canvas>
 
-      <div id="skyPreBlur" style="position:absolute;inset:0;bottom:118px;z-index:6;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(12,15,21,0.34);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);pointer-events:none;">
-        <div style="background:rgba(12,15,21,0.84);border:1.5px solid #f5d388;border-radius:16px;padding:16px 20px;text-align:center;max-width:320px;">
-          <div style="color:#f5d388;font-weight:900;font-size:14px;letter-spacing:0.9px;text-transform:uppercase;">Choose Your Bet</div>
-          <div style="color:#e2e8f0;font-size:12.5px;margin-top:6px;line-height:1.45;">Tap <b>HALF BET</b> or <b>ALL IN</b> below to start</div>
+      <div id="skyPreBlur" style="position:absolute;inset:0;bottom:118px;z-index:6;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(9,12,18,0.42);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);pointer-events:none;">
+        <div style="background:rgba(12,15,21,0.9);border:1.5px solid #f5d388;border-radius:16px;padding:18px 22px;text-align:center;max-width:330px;box-shadow:0 16px 40px rgba(0,0,0,0.5);">
+          <div style="color:#f5d388;font-weight:900;font-size:14px;letter-spacing:1px;text-transform:uppercase;">Place Stake to Launch</div>
+          <div style="color:#e2e8f0;font-size:12.5px;margin-top:6px;line-height:1.45;">Tap <b>HALF BET</b> or <b>ALL IN</b> below • Cash out before crash</div>
         </div>
       </div>
 
       <div style="position:absolute;top:14px;left:14px;right:14px;z-index:10;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;">
-        <button id="skyExitBtn" type="button" style="pointer-events:auto;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#ffffff;border:1px solid #fca5a5;border-radius:12px;padding:10px 16px;font-weight:900;font-size:12.5px;letter-spacing:0.8px;box-shadow:0 8px 20px rgba(185,28,28,0.45);cursor:pointer;">EXIT</button>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="skyExitBtn" type="button" style="pointer-events:auto;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#ffffff;border:1px solid #fca5a5;border-radius:12px;padding:10px 16px;font-weight:900;font-size:12.5px;letter-spacing:0.8px;box-shadow:0 8px 20px rgba(185,28,28,0.45);cursor:pointer;">EXIT</button>
+          <button id="skyCashBtn" type="button" style="display:none;pointer-events:auto;background:linear-gradient(180deg,#fde68a,#dca943);color:#0c0f15;border:1px solid #fef3c7;border-radius:12px;padding:9px 14px;font-weight:900;font-size:12px;letter-spacing:0.7px;box-shadow:0 8px 20px rgba(220,169,67,0.4);cursor:pointer;">CASH OUT</button>
+        </div>
 
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
           <div id="skyBalHud" style="background:linear-gradient(180deg,#1d2433,#0f131b);color:#f5d388;border:1px solid #dca943;border-radius:12px;padding:8px 14px;font-weight:900;font-size:13px;letter-spacing:0.6px;box-shadow:0 8px 18px rgba(0,0,0,0.35);font-variant-numeric:tabular-nums;">BAL 1000</div>
-          <div id="skyScoreHud" style="background:rgba(12,15,21,0.78);color:#ffffff;border:1px solid rgba(255,255,255,0.22);border-radius:10px;padding:6px 12px;font-weight:800;font-size:13px;letter-spacing:0.6px;font-variant-numeric:tabular-nums;">SCORE 0</div>
+          <div id="skyMultHud" style="background:rgba(12,15,21,0.86);color:#fbbf24;border:1px solid rgba(251,191,36,0.45);border-radius:10px;padding:5px 11px;font-weight:900;font-size:12.5px;letter-spacing:0.6px;font-variant-numeric:tabular-nums;">1.00x</div>
+          <div id="skyScoreHud" style="background:rgba(12,15,21,0.78);color:#ffffff;border:1px solid rgba(255,255,255,0.22);border-radius:10px;padding:6px 12px;font-weight:800;font-size:12.5px;letter-spacing:0.6px;font-variant-numeric:tabular-nums;">SCORE 0</div>
         </div>
       </div>
 
@@ -72,13 +78,20 @@
     canvasEl = overlayEl.querySelector("#skyCanvas");
     blurLayerEl = overlayEl.querySelector("#skyPreBlur");
     balEl = overlayEl.querySelector("#skyBalHud");
+    multEl = overlayEl.querySelector("#skyMultHud");
     scoreEl = overlayEl.querySelector("#skyScoreHud");
+    cashBtn = overlayEl.querySelector("#skyCashBtn");
     halfBtn = overlayEl.querySelector("#skyHalfBetBtn");
     allBtn = overlayEl.querySelector("#skyAllInBtn");
 
     overlayEl.querySelector("#skyExitBtn").addEventListener("click", (e) => {
       e.stopPropagation();
       closeSkyGame();
+    });
+
+    cashBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      cashOutRound();
     });
 
     halfBtn.addEventListener("click", (e) => {
@@ -93,13 +106,13 @@
 
     canvasEl.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      flapSky();
+      liftHeli();
     });
 
     window.addEventListener("keydown", (e) => {
       if (overlayEl && overlayEl.style.display === "block" && e.code === "Space") {
         e.preventDefault();
-        flapSky();
+        liftHeli();
       }
     });
 
@@ -127,7 +140,7 @@
   }
 
   function syncOverlayUi() {
-    if (!skyState || !halfBtn || !allBtn || !blurLayerEl) return;
+    if (!skyState || !halfBtn || !allBtn || !blurLayerEl || !cashBtn) return;
     const locked = skyState.running || skyState.over;
     halfBtn.disabled = locked || skyState.balance <= 0;
     allBtn.disabled = locked || skyState.balance <= 0;
@@ -135,6 +148,26 @@
     halfBtn.style.opacity = alpha;
     allBtn.style.opacity = alpha;
     blurLayerEl.style.display = (!skyState.running && !skyState.over) ? "flex" : "none";
+
+    const canCash = skyState.running && !skyState.over && !skyState.cashedOut && skyState.bet > 0;
+    if (canCash) {
+      const payout = Math.floor(skyState.bet * skyState.multiplier);
+      cashBtn.textContent = `CASH OUT ${payout}`;
+      cashBtn.style.display = "block";
+    } else {
+      cashBtn.style.display = "none";
+    }
+  }
+
+  function cashOutRound() {
+    const s = skyState;
+    if (!s || !s.running || s.over || s.cashedOut || s.bet <= 0) return;
+    const payout = Math.floor(s.bet * s.multiplier);
+    s.cashedOut = true;
+    s.cashoutPayout = payout;
+    s.balance += payout;
+    writeBalance(s.balance);
+    syncOverlayUi();
   }
 
   function placeBet(mode) {
@@ -143,11 +176,13 @@
     if (bal <= 0) return;
     const stake = mode === "half" ? Math.max(1, Math.floor(bal / 2)) : bal;
     skyState.bet = stake;
+    skyState.cashedOut = false;
+    skyState.cashoutPayout = 0;
+    skyState.multiplier = 1.0;
     skyState.balance = bal - stake;
     writeBalance(skyState.balance);
     skyState.running = true;
-    skyState.birdVy = -7.6;
-    skyState.wingPhase = 0.8;
+    skyState.vy = -4.6;
     syncOverlayUi();
   }
 
@@ -169,7 +204,7 @@
         w: bw,
         h: bh,
         roof: idx % 3,
-        hue: idx % 2 === 0 ? "#4c7d96" : "#3f6c85"
+        hue: idx % 2 === 0 ? "#24344d" : "#1b283d"
       });
       bx += bw + 8;
       idx++;
@@ -177,11 +212,11 @@
     return { clouds, buildings, groundY, groundOffset: 0 };
   }
 
-  function spawnBrokenWings(x, y) {
+  function spawnDebris(x, y) {
     return [
-      { x: x - 3, y: y - 2, vx: -4.0, vy: -5.4, rot: -0.35, vr: -0.22, len: 12, color: "#fff1b8" },
-      { x: x - 6, y: y + 2, vx: -2.2, vy: -3.8, rot: 0.45, vr: 0.18, len: 10, color: "#f5b82e" },
-      { x: x + 2, y: y - 3, vx: 2.2, vy: -4.4, rot: 0.2, vr: 0.24, len: 9, color: "#fde68a" }
+      { x: x - 6, y: y - 14, vx: -4.4, vy: -5.2, rot: -0.2, vr: -0.28, len: 24, color: "#fde68a" },
+      { x: x + 4, y: y - 12, vx: 3.6, vy: -4.6, rot: 0.3, vr: 0.25, len: 18, color: "#f59e0b" },
+      { x: x - 14, y: y + 2, vx: -2.6, vy: -3.2, rot: 0.5, vr: 0.16, len: 14, color: "#e11d48" }
     ];
   }
 
@@ -203,15 +238,18 @@
     skyState = {
       running: false,
       over: false,
+      cashedOut: false,
+      cashoutPayout: 0,
       balance: bal,
       bet: 0,
+      multiplier: 1.0,
       scoreFloat: 0,
       score: 0,
-      birdX: Math.min(114, w * 0.25),
-      birdY: scenery.groundY * 0.46,
-      birdVy: 0,
-      wingPhase: 0,
-      brokenWings: [],
+      heliX: Math.min(122, w * 0.26),
+      heliY: scenery.groundY * 0.46,
+      vy: 0,
+      rotorPhase: 0,
+      debris: [],
       pipes: [],
       spawnDist: 0,
       baseSpeed: 2.8,
@@ -220,6 +258,7 @@
     };
 
     balEl.textContent = `BAL ${bal}`;
+    multEl.textContent = "1.00x";
     scoreEl.textContent = "SCORE 0";
     syncOverlayUi();
     skyRaf = requestAnimationFrame(drawSky);
@@ -232,26 +271,26 @@
     setScrollLock(false);
   }
 
-  function flapSky() {
+  function liftHeli() {
     if (!skyState) return;
     if (skyState.over) {
       openSkyGame();
       return;
     }
     if (!skyState.running) return;
-    skyState.birdVy = -7.6;
-    skyState.wingPhase = 0.8;
+    // Smooth, controlled helicopter lift (no sudden snap)
+    skyState.vy = Math.max(-6.8, skyState.vy * 0.42 - 4.4);
   }
 
   function triggerCrash() {
     const s = skyState;
     if (!s || s.over) return;
     s.over = true;
-    s.brokenWings = spawnBrokenWings(s.birdX, s.birdY);
+    s.debris = spawnDebris(s.heliX, s.heliY);
     syncOverlayUi();
   }
 
-  function birdHitPipe(y, r, topH, gap) {
+  function heliHitPipe(y, r, topH, gap) {
     return (y - r < topH) || (y + r > topH + gap);
   }
 
@@ -263,6 +302,7 @@
 
     const scrollSpeed = s.over ? 0 : (s.running ? s.speed : 0.85);
     sc.groundOffset = (sc.groundOffset + scrollSpeed * dt) % 32;
+    s.rotorPhase += (s.over ? 0.14 : 0.58) * dt;
 
     for (const c of sc.clouds) {
       c.x -= (c.v + scrollSpeed * 0.11) * dt;
@@ -279,29 +319,31 @@
     }
 
     if (s.over) {
-      for (const bw of s.brokenWings) {
-        bw.vy += 0.34 * dt;
-        bw.x += bw.vx * dt;
-        bw.y += bw.vy * dt;
-        bw.rot += bw.vr * dt;
-        if (bw.y > groundY - 4) {
-          bw.y = groundY - 4;
-          bw.vy *= -0.32;
-          bw.vx *= 0.72;
+      for (const d of s.debris) {
+        d.vy += 0.32 * dt;
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        d.rot += d.vr * dt;
+        if (d.y > groundY - 4) {
+          d.y = groundY - 4;
+          d.vy *= -0.3;
+          d.vx *= 0.72;
         }
       }
-      if (s.birdY + 12 < groundY) {
-        s.birdVy += 0.45 * dt;
-        s.birdY = Math.min(groundY - 12, s.birdY + s.birdVy * dt);
+      if (s.heliY + 14 < groundY) {
+        s.vy = Math.min(8.5, s.vy + 0.36 * dt);
+        s.heliY = Math.min(groundY - 14, s.heliY + s.vy * dt);
       }
       return;
     }
 
     if (!s.running) return;
 
-    s.wingPhase += 0.36 * dt;
-    s.birdVy += 0.37 * dt;
-    s.birdY += s.birdVy * dt;
+    // Gentle gravity + damping for smooth flight feel
+    s.vy += 0.23 * dt;
+    s.vy *= Math.pow(0.985, dt);
+    s.vy = Math.max(-7.2, Math.min(6.8, s.vy));
+    s.heliY += s.vy * dt;
 
     // Smooth doubling every 3000 score
     const tier = Math.floor(s.score / 3000);
@@ -320,9 +362,16 @@
       scoreEl.textContent = `SCORE ${s.score}`;
     }
 
-    const gap = Math.max(126, Math.min(168, groundY * 0.28));
+    // Live gambling multiplier climb
+    s.multiplier = Math.min(50, s.multiplier + 0.0045 * (s.speed / s.baseSpeed) * dt);
+    multEl.textContent = `${s.multiplier.toFixed(2)}x`;
+    if (!s.cashedOut && s.bet > 0 && cashBtn && cashBtn.style.display === "block") {
+      cashBtn.textContent = `CASH OUT ${Math.floor(s.bet * s.multiplier)}`;
+    }
+
+    const gap = Math.max(134, Math.min(176, groundY * 0.29));
     const pipeW = 64;
-    const pipeSpacing = Math.max(245, 220 + s.speed * 14);
+    const pipeSpacing = Math.max(250, 228 + s.speed * 14);
 
     s.spawnDist += s.speed * dt;
     if (s.spawnDist >= pipeSpacing) {
@@ -331,35 +380,35 @@
       s.pipes.push({ x: w + 18, topH, gap, passed: false });
     }
 
-    const r = 11;
+    const r = 13;
     for (const p of s.pipes) {
       p.x -= s.speed * dt;
-      if (!p.passed && p.x + pipeW < s.birdX) {
+      if (!p.passed && p.x + pipeW < s.heliX) {
         p.passed = true;
         s.scoreFloat += 35;
         s.score = Math.floor(s.scoreFloat);
         scoreEl.textContent = `SCORE ${s.score}`;
       }
-      const inX = s.birdX + r > p.x && s.birdX - r < p.x + pipeW;
-      if (inX && birdHitPipe(s.birdY, r, p.topH, p.gap)) {
+      const inX = s.heliX + r + 8 > p.x && s.heliX - r - 10 < p.x + pipeW;
+      if (inX && heliHitPipe(s.heliY, r, p.topH, p.gap)) {
         triggerCrash();
         return;
       }
     }
     s.pipes = s.pipes.filter((p) => p.x > -96);
 
-    if (s.birdY + r >= groundY || s.birdY - r <= 0) {
+    if (s.heliY + r >= groundY || s.heliY - r <= 0) {
       triggerCrash();
     }
   }
 
   function drawCleanSun(ctx, w) {
     const sx = w - 76;
-    const sy = 158;
+    const sy = 166;
     const glow = ctx.createRadialGradient(sx, sy, 10, sx, sy, 86);
-    glow.addColorStop(0, "rgba(255, 240, 170, 0.92)");
-    glow.addColorStop(0.45, "rgba(251, 191, 36, 0.28)");
-    glow.addColorStop(1, "rgba(251, 191, 36, 0)");
+    glow.addColorStop(0, "rgba(253, 224, 71, 0.72)");
+    glow.addColorStop(0.5, "rgba(245, 158, 11, 0.2)");
+    glow.addColorStop(1, "rgba(245, 158, 11, 0)");
     ctx.fillStyle = glow;
     ctx.beginPath();
     ctx.arc(sx, sy, 86, 0, Math.PI * 2);
@@ -367,7 +416,7 @@
 
     ctx.fillStyle = "#fde68a";
     ctx.beginPath();
-    ctx.arc(sx, sy, 24, 0, Math.PI * 2);
+    ctx.arc(sx, sy, 22, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -375,13 +424,12 @@
     ctx.save();
     ctx.translate(c.x, c.y);
     ctx.scale(c.s, c.s);
-
-    ctx.fillStyle = "rgba(186, 224, 236, 0.72)";
+    ctx.fillStyle = "rgba(226, 232, 240, 0.35)";
     ctx.beginPath();
     ctx.roundRect(-34, 6, 104, 22, 11);
     ctx.fill();
 
-    ctx.fillStyle = "#f8fafc";
+    ctx.fillStyle = "rgba(248, 250, 252, 0.84)";
     ctx.beginPath();
     ctx.arc(-16, 6, 18, 0, Math.PI * 2);
     ctx.arc(6, -6, 25, 0, Math.PI * 2);
@@ -399,19 +447,7 @@
       ctx.roundRect(b.x, by, b.w, b.h, [6, 6, 0, 0]);
       ctx.fill();
 
-      if (b.roof === 1) {
-        ctx.fillStyle = "#334155";
-        ctx.fillRect(b.x + b.w * 0.25, by - 8, b.w * 0.5, 8);
-      } else if (b.roof === 2) {
-        ctx.strokeStyle = "#cbd5e1";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(b.x + b.w * 0.5, by);
-        ctx.lineTo(b.x + b.w * 0.5, by - 22);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = "rgba(254, 240, 138, 0.55)";
+      ctx.fillStyle = "rgba(245, 211, 136, 0.45)";
       for (let wy = by + 12; wy < groundY - 16; wy += 16) {
         for (let wx = b.x + 8; wx < b.x + b.w - 12; wx += 14) {
           if (((wx + wy) % 4) !== 0) ctx.fillRect(wx, wy, 6, 8);
@@ -423,14 +459,14 @@
   function drawPipe(ctx, x, y, w, h, isTop) {
     if (h <= 0) return;
     const grad = ctx.createLinearGradient(x, 0, x + w, 0);
-    grad.addColorStop(0, "#1f4d13");
-    grad.addColorStop(0.26, "#65bd24");
-    grad.addColorStop(0.52, "#b8ea5b");
-    grad.addColorStop(0.8, "#478d18");
-    grad.addColorStop(1, "#17390d");
+    grad.addColorStop(0, "#1c2230");
+    grad.addColorStop(0.28, "#b45309");
+    grad.addColorStop(0.55, "#f5d388");
+    grad.addColorStop(0.82, "#92400e");
+    grad.addColorStop(1, "#111622");
     ctx.fillStyle = grad;
     ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = "#122b0a";
+    ctx.strokeStyle = "#090c12";
     ctx.lineWidth = 2;
     ctx.strokeRect(x, y, w, h);
 
@@ -438,87 +474,97 @@
     const capX = x - 5;
     const capW = w + 10;
     const capY = isTop ? y + h - capH : y;
-    const capGrad = ctx.createLinearGradient(capX, 0, capX + capW, 0);
-    capGrad.addColorStop(0, "#1b4510");
-    capGrad.addColorStop(0.25, "#77cf2d");
-    capGrad.addColorStop(0.52, "#f5d388");
-    capGrad.addColorStop(0.8, "#4f961b");
-    capGrad.addColorStop(1, "#13300a");
-    ctx.fillStyle = capGrad;
+    ctx.fillStyle = "#dca943";
     ctx.beginPath();
     ctx.roundRect(capX, capY, capW, capH, 5);
     ctx.fill();
-    ctx.strokeStyle = "#122b0a";
+    ctx.strokeStyle = "#090c12";
     ctx.lineWidth = 2;
     ctx.stroke();
   }
 
-  function drawBird(ctx, s) {
-    const tilt = s.over ? 0.58 : Math.max(-0.42, Math.min(0.7, s.birdVy * 0.055));
+  function drawHelicopter(ctx, s) {
+    const tilt = s.over ? 0.42 : Math.max(-0.28, Math.min(0.35, s.vy * 0.042));
     ctx.save();
-    ctx.translate(s.birdX, s.birdY);
+    ctx.translate(s.heliX, s.heliY);
     ctx.rotate(tilt);
 
-    // Compact clean body
-    const bodyGrad = ctx.createLinearGradient(0, -11, 0, 11);
-    bodyGrad.addColorStop(0, "#fff0a6");
-    bodyGrad.addColorStop(0.55, "#f5b82e");
-    bodyGrad.addColorStop(1, "#d97706");
+    // Tail boom
+    ctx.fillStyle = "#b91c1c";
+    ctx.beginPath();
+    ctx.moveTo(-12, -2);
+    ctx.lineTo(-32, -6);
+    ctx.lineTo(-32, 3);
+    ctx.lineTo(-12, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#090c12";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Tail rotor
+    ctx.save();
+    ctx.translate(-32, -2);
+    ctx.rotate(s.rotorPhase * 1.4);
+    ctx.fillStyle = "#fde68a";
+    ctx.fillRect(-2, -9, 4, 18);
+    ctx.restore();
+
+    // Landing skids
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-14, 14);
+    ctx.lineTo(18, 14);
+    ctx.moveTo(-6, 9);
+    ctx.lineTo(-6, 14);
+    ctx.moveTo(10, 9);
+    ctx.lineTo(10, 14);
+    ctx.stroke();
+
+    // Body
+    const bodyGrad = ctx.createLinearGradient(0, -13, 0, 12);
+    bodyGrad.addColorStop(0, "#fde68a");
+    bodyGrad.addColorStop(0.45, "#e11d48");
+    bodyGrad.addColorStop(1, "#881337");
     ctx.fillStyle = bodyGrad;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 13.5, 10.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(3, 0, 19, 12.5, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#111827";
+    ctx.strokeStyle = "#090c12";
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Clean wing only while alive
-    if (!s.over) {
-      const wy = Math.sin(s.wingPhase) * 3.2;
-      ctx.fillStyle = "#fffbeb";
-      ctx.beginPath();
-      ctx.ellipse(-3.5, wy + 1, 6.2, 3.6, -0.22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#111827";
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-    }
-
-    // Crisp beak
-    ctx.fillStyle = "#f97316";
+    // Cockpit glass
+    ctx.fillStyle = "#38bdf8";
     ctx.beginPath();
-    ctx.moveTo(10.5, -2.6);
-    ctx.lineTo(19, 0.8);
-    ctx.lineTo(10.5, 4.8);
-    ctx.closePath();
+    ctx.ellipse(11, -2, 7.5, 6.5, 0, -Math.PI * 0.5, Math.PI * 0.5);
     ctx.fill();
-    ctx.strokeStyle = "#111827";
+    ctx.strokeStyle = "#090c12";
     ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    // Clean eye
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.arc(5.5, -3.2, 3.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#0f172a";
-    ctx.beginPath();
-    ctx.arc(6.7, -3.2, 1.7, 0, Math.PI * 2);
-    ctx.fill();
+    // Rotor mast & spinning blades (only while alive)
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillRect(1, -18, 4, 6);
+    if (!s.over) {
+      const span = 24 * Math.abs(Math.cos(s.rotorPhase));
+      ctx.strokeStyle = "#fef3c7";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(3 - span, -18);
+      ctx.lineTo(3 + span, -18);
+      ctx.stroke();
+    }
 
     ctx.restore();
 
-    for (const bw of s.brokenWings) {
+    for (const d of s.debris) {
       ctx.save();
-      ctx.translate(bw.x, bw.y);
-      ctx.rotate(bw.rot);
-      ctx.fillStyle = bw.color;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, bw.len * 0.5, 3.4, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#111827";
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
+      ctx.translate(d.x, d.y);
+      ctx.rotate(d.rot);
+      ctx.fillStyle = d.color;
+      ctx.fillRect(-d.len * 0.5, -2.5, d.len, 5);
       ctx.restore();
     }
   }
@@ -537,10 +583,11 @@
     stepSky(w, h, dt);
 
     const groundY = h - 134;
+    // Gambling dark-gold sky backdrop
     const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
-    skyGrad.addColorStop(0, "#0ea5e9");
-    skyGrad.addColorStop(0.55, "#67e8f9");
-    skyGrad.addColorStop(1, "#e0f2fe");
+    skyGrad.addColorStop(0, "#0b1120");
+    skyGrad.addColorStop(0.58, "#162642");
+    skyGrad.addColorStop(1, "#2b2530");
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, w, groundY);
 
@@ -553,34 +600,36 @@
       drawPipe(ctx, p.x, p.topH + p.gap, 64, groundY - (p.topH + p.gap), false);
     }
 
-    ctx.fillStyle = "#cdb87d";
+    ctx.fillStyle = "#141923";
     ctx.fillRect(0, groundY + 14, w, h - (groundY + 14));
-    ctx.fillStyle = "#4fa321";
+    ctx.fillStyle = "#dca943";
     ctx.fillRect(0, groundY, w, 14);
-    ctx.fillStyle = "#84cc16";
+    ctx.fillStyle = "#0c0f15";
     for (let gx = -32 + s.scenery.groundOffset; gx < w + 32; gx += 32) {
-      ctx.fillRect(gx, groundY + 2, 17, 10);
+      ctx.fillRect(gx, groundY + 2, 16, 10);
     }
 
-    drawBird(ctx, s);
+    drawHelicopter(ctx, s);
 
     if (s.over) {
-      ctx.fillStyle = "rgba(12,15,21,0.82)";
+      ctx.fillStyle = "rgba(9,12,18,0.86)";
       ctx.beginPath();
-      ctx.roundRect(w * 0.5 - 152, h * 0.41, 304, 102, 16);
+      ctx.roundRect(w * 0.5 - 158, h * 0.39, 316, 114, 16);
       ctx.fill();
       ctx.strokeStyle = "#f5d388";
       ctx.lineWidth = 1.8;
       ctx.stroke();
 
-      ctx.fillStyle = "#f5d388";
+      ctx.fillStyle = s.cashedOut ? "#4ade80" : "#f87171";
       ctx.font = "900 22px system-ui,sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("OUT", w * 0.5, h * 0.41 + 38);
+      ctx.fillText(s.cashedOut ? `CASHED ${s.cashoutPayout}` : "CRASHED", w * 0.5, h * 0.39 + 40);
       ctx.fillStyle = "#ffffff";
       ctx.font = "700 13.5px system-ui,sans-serif";
-      const betTxt = s.bet > 0 ? ` • Bet: ${s.bet}` : "";
-      ctx.fillText(`Score: ${s.score}${betTxt} • Tap to Retry`, w * 0.5, h * 0.41 + 72);
+      const info = s.cashedOut
+        ? `Locked ${s.multiplier.toFixed(2)}x • Tap to Retry`
+        : `Lost ${s.bet} at ${s.multiplier.toFixed(2)}x • Tap to Retry`;
+      ctx.fillText(info, w * 0.5, h * 0.39 + 76);
     }
 
     skyRaf = requestAnimationFrame(drawSky);
