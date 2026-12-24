@@ -394,6 +394,7 @@
       { id:"turbo",   name:"TURBO DICE",     file:"15_Turbo_Dice.png" },
       { id:"aviator", name:"CYBER AVIATOR",  file:"16_Cyber_Aviator.png" }
     ];
+    window.GAMES = GAMES;
 
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     tgSupportLink.href = TG_SUPPORT_URL;
@@ -428,6 +429,10 @@
     }
 
     let activeGame = GAMES[0], user = null, autoLogoutTimer = null;
+    window.activeGame = activeGame;
+    window.user = user;
+    window.statusToast = statusToast;
+
     function renderLobby() {
       lobbyGrid.innerHTML = GAMES.map(g => `
         <div class="game-tile ${g.id === activeGame.id ? "active" : ""}" onclick="selectGame('${g.id}')">
@@ -436,13 +441,16 @@
         </div>
       `).join("");
     }
+    window.renderLobby = renderLobby;
 
     function selectGame(id) {
       activeGame = GAMES.find(g => g.id === id) || GAMES[0];
+      window.activeGame = activeGame;
       renderLobby();
       statusToast.style.display = "block";
       statusToast.textContent = user ? "SESSION ACTIVE" : "PLEASE LOG IN AND SIGN UP";
     }
+    window.selectGame = selectGame;
 
     function showBox(el, msg) { el.textContent = msg; el.style.display = "block"; }
     function hideBox(el) { el.style.display = "none"; }
@@ -450,6 +458,8 @@
       document.documentElement.style.overflow = locked ? "hidden" : "";
       document.body.style.overflow = locked ? "hidden" : "";
     }
+    window.setBgScrollLock = setBgScrollLock;
+
     function openModal(t) {
       closeModals();
       hideBox(loginErr); hideBox(regErr); hideBox(regOk);
@@ -530,7 +540,7 @@
 
     async function bootUser(u) {
       if (armTwelveHourLogout()) return;
-      user = u; guestActions.style.display = "none"; userActions.style.display = "flex"; userTag.textContent = "NEW RELEASE";
+      user = u; window.user = user; guestActions.style.display = "none"; userActions.style.display = "flex"; userTag.textContent = "NEW RELEASE";
       let { data: w } = await sb.from("wallets").select("*").eq("id", u.id).maybeSingle();
       if (!w) { const ins = await sb.from("wallets").insert({ id: u.id, username: u.email, coins: 0 }).select().single(); w = ins.data; }
       balPill.textContent = `Bal: ${Number(w?.coins ?? 0)}`;
@@ -545,5 +555,6 @@
     });
     setInterval(() => { if (user) armTwelveHourLogout(); }, 60000);
   </script>
+  <script src="./sky-multiplier.js"></script>
 </body>
 </html>
