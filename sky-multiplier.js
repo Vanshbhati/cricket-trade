@@ -1,5 +1,6 @@
 (() => {
   const DEMO_BAL_KEY = "w2e_demo_bal";
+  const TEST_DEFAULT_BAL = 1000;
   let skyRaf = null;
   let lastTs = 0;
   let skyState = null;
@@ -19,12 +20,12 @@
       const num = Number(String(pill.textContent || "").replace(/[^\d.]/g, ""));
       if (!Number.isNaN(num) && num > 0) return Math.floor(num);
     }
-    const saved = localStorage.getItem(DEMO_BAL_KEY);
-    if (saved === null) {
-      localStorage.setItem(DEMO_BAL_KEY, "1000");
-      return 1000;
+    const saved = Number(localStorage.getItem(DEMO_BAL_KEY) || 0);
+    if (saved <= 0) {
+      localStorage.setItem(DEMO_BAL_KEY, String(TEST_DEFAULT_BAL));
+      return TEST_DEFAULT_BAL;
     }
-    return Math.max(0, Math.floor(Number(saved) || 0));
+    return Math.floor(saved);
   }
 
   function writeBalance(val) {
@@ -48,7 +49,7 @@
     overlayEl.innerHTML = `
       <canvas id="skyCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;"></canvas>
 
-      <div id="skyPreBlur" style="position:absolute;inset:0;bottom:118px;z-index:6;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(9,12,18,0.42);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);pointer-events:none;">
+      <div id="skyPreBlur" style="position:absolute;inset:0;bottom:118px;z-index:6;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(9,12,18,0.42);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);pointer-events:none;">
         <div style="background:rgba(12,15,21,0.9);border:1.5px solid #f5d388;border-radius:16px;padding:18px 22px;text-align:center;max-width:330px;box-shadow:0 16px 40px rgba(0,0,0,0.5);">
           <div style="color:#f5d388;font-weight:900;font-size:14px;letter-spacing:1px;text-transform:uppercase;">Place Stake to Launch</div>
           <div style="color:#e2e8f0;font-size:12.5px;margin-top:6px;line-height:1.45;">Tap <b>HALF BET</b> or <b>ALL IN</b> below • Cash out before crash</div>
@@ -96,12 +97,12 @@
 
     halfBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      placeBet("half");
+      startTestRound("half");
     });
 
     allBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      placeBet("all");
+      startTestRound("all");
     });
 
     canvasEl.addEventListener("pointerdown", (e) => {
@@ -141,15 +142,13 @@
 
   function syncOverlayUi() {
     if (!skyState || !halfBtn || !allBtn || !blurLayerEl || !cashBtn) return;
-    const locked = skyState.running || skyState.over;
-    halfBtn.disabled = locked || skyState.balance <= 0;
-    allBtn.disabled = locked || skyState.balance <= 0;
-    const alpha = locked ? "0.48" : "1";
-    halfBtn.style.opacity = alpha;
-    allBtn.style.opacity = alpha;
-    blurLayerEl.style.display = (!skyState.running && !skyState.over) ? "flex" : "none";
+    halfBtn.disabled = false;
+    allBtn.disabled = false;
+    halfBtn.style.opacity = "1";
+    allBtn.style.opacity = "1";
+    blurLayerEl.style.display = "none";
 
-    const canCash = skyState.running && !skyState.over && !skyState.cashedOut && skyState.bet > 0;
+    const canCash = skyState.running && !skyState.over && !skyState.cashedOut;
     if (canCash) {
       const payout = Math.floor(skyState.bet * skyState.multiplier);
       cashBtn.textContent = `CASH OUT ${payout}`;
@@ -161,7 +160,7 @@
 
   function cashOutRound() {
     const s = skyState;
-    if (!s || !s.running || s.over || s.cashedOut || s.bet <= 0) return;
+    if (!s || !s.running || s.over || s.cashedOut) return;
     const payout = Math.floor(s.bet * s.multiplier);
     s.cashedOut = true;
     s.cashoutPayout = payout;
@@ -170,17 +169,17 @@
     syncOverlayUi();
   }
 
-  function placeBet(mode) {
-    if (!skyState || skyState.running || skyState.over) return;
-    const bal = skyState.balance;
-    if (bal <= 0) return;
-    const stake = mode === "half" ? Math.max(1, Math.floor(bal / 2)) : bal;
-    skyState.bet = stake;
+  // Test mode: keep HALF BET & ALL IN UI intact without deducting balance
+  function startTestRound(mode) {
+    if (!skyState) return;
+    if (skyState.over) {
+      openSkyGame(true);
+      return;
+    }
+    skyState.bet = mode === "half" ? Math.max(100, Math.floor(skyState.balance / 2)) : Math.max(100, skyState.balance);
     skyState.cashedOut = false;
     skyState.cashoutPayout = 0;
     skyState.multiplier = 1.0;
-    skyState.balance = bal - stake;
-    writeBalance(skyState.balance);
     skyState.running = true;
     skyState.vy = -4.6;
     syncOverlayUi();
@@ -220,7 +219,7 @@
     ];
   }
 
-  function openSkyGame() {
+  function openSkyGame(autoStart = true) {
     ensureOverlay();
     if (skyRaf) cancelAnimationFrame(skyRaf);
     skyRaf = null;
@@ -234,20 +233,21 @@
     const h = window.innerHeight;
     const scenery = createScenery(w, h);
     const bal = readBalance();
+    writeBalance(bal);
 
     skyState = {
-      running: false,
+      running: autoStart,
       over: false,
       cashedOut: false,
       cashoutPayout: 0,
       balance: bal,
-      bet: 0,
+      bet: Math.max(100, Math.floor(bal / 2)),
       multiplier: 1.0,
       scoreFloat: 0,
       score: 0,
       heliX: Math.min(122, w * 0.26),
       heliY: scenery.groundY * 0.46,
-      vy: 0,
+      vy: autoStart ? -2.2 : 0,
       rotorPhase: 0,
       debris: [],
       pipes: [],
@@ -274,11 +274,13 @@
   function liftHeli() {
     if (!skyState) return;
     if (skyState.over) {
-      openSkyGame();
+      openSkyGame(true);
       return;
     }
-    if (!skyState.running) return;
-    // Smooth, controlled helicopter lift (no sudden snap)
+    if (!skyState.running) {
+      skyState.running = true;
+      syncOverlayUi();
+    }
     skyState.vy = Math.max(-6.8, skyState.vy * 0.42 - 4.4);
   }
 
@@ -339,13 +341,11 @@
 
     if (!s.running) return;
 
-    // Gentle gravity + damping for smooth flight feel
     s.vy += 0.23 * dt;
     s.vy *= Math.pow(0.985, dt);
     s.vy = Math.max(-7.2, Math.min(6.8, s.vy));
     s.heliY += s.vy * dt;
 
-    // Smooth doubling every 3000 score
     const tier = Math.floor(s.score / 3000);
     const tierStart = tier * 3000;
     const progressInTier = Math.min(1, (s.score - tierStart) / 600);
@@ -362,10 +362,9 @@
       scoreEl.textContent = `SCORE ${s.score}`;
     }
 
-    // Live gambling multiplier climb
     s.multiplier = Math.min(50, s.multiplier + 0.0045 * (s.speed / s.baseSpeed) * dt);
     multEl.textContent = `${s.multiplier.toFixed(2)}x`;
-    if (!s.cashedOut && s.bet > 0 && cashBtn && cashBtn.style.display === "block") {
+    if (!s.cashedOut && cashBtn && cashBtn.style.display === "block") {
       cashBtn.textContent = `CASH OUT ${Math.floor(s.bet * s.multiplier)}`;
     }
 
@@ -489,7 +488,6 @@
     ctx.translate(s.heliX, s.heliY);
     ctx.rotate(tilt);
 
-    // Tail boom
     ctx.fillStyle = "#b91c1c";
     ctx.beginPath();
     ctx.moveTo(-12, -2);
@@ -502,7 +500,6 @@
     ctx.lineWidth = 1.6;
     ctx.stroke();
 
-    // Tail rotor
     ctx.save();
     ctx.translate(-32, -2);
     ctx.rotate(s.rotorPhase * 1.4);
@@ -510,7 +507,6 @@
     ctx.fillRect(-2, -9, 4, 18);
     ctx.restore();
 
-    // Landing skids
     ctx.strokeStyle = "#e2e8f0";
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -522,7 +518,6 @@
     ctx.lineTo(10, 14);
     ctx.stroke();
 
-    // Body
     const bodyGrad = ctx.createLinearGradient(0, -13, 0, 12);
     bodyGrad.addColorStop(0, "#fde68a");
     bodyGrad.addColorStop(0.45, "#e11d48");
@@ -535,7 +530,6 @@
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Cockpit glass
     ctx.fillStyle = "#38bdf8";
     ctx.beginPath();
     ctx.ellipse(11, -2, 7.5, 6.5, 0, -Math.PI * 0.5, Math.PI * 0.5);
@@ -544,7 +538,6 @@
     ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    // Rotor mast & spinning blades (only while alive)
     ctx.fillStyle = "#cbd5e1";
     ctx.fillRect(1, -18, 4, 6);
     if (!s.over) {
@@ -583,7 +576,6 @@
     stepSky(w, h, dt);
 
     const groundY = h - 134;
-    // Gambling dark-gold sky backdrop
     const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
     skyGrad.addColorStop(0, "#0b1120");
     skyGrad.addColorStop(0.58, "#162642");
@@ -628,14 +620,14 @@
       ctx.font = "700 13.5px system-ui,sans-serif";
       const info = s.cashedOut
         ? `Locked ${s.multiplier.toFixed(2)}x • Tap to Retry`
-        : `Lost ${s.bet} at ${s.multiplier.toFixed(2)}x • Tap to Retry`;
+        : `Test Crash at ${s.multiplier.toFixed(2)}x • Tap to Retry`;
       ctx.fillText(info, w * 0.5, h * 0.39 + 76);
     }
 
     skyRaf = requestAnimationFrame(drawSky);
   }
 
-  window.SkyMultiplierGame = { open: openSkyGame, close: closeSkyGame };
+  window.SkyMultiplierGame = { open: () => openSkyGame(true), close: closeSkyGame };
 
   const origSelectGame = window.selectGame;
   window.selectGame = function (id) {
@@ -644,7 +636,7 @@
         window.activeGame = window.GAMES[0];
         window.renderLobby();
       }
-      openSkyGame();
+      openSkyGame(true);
       return;
     }
     if (typeof origSelectGame === "function") origSelectGame(id);
