@@ -142,11 +142,11 @@
     if (!rotorActive || !audioCtx || !rotorOsc || !rotorSubOsc || !rotorFilter || !rotorChopOsc) return;
     const now = audioCtx.currentTime;
     const liftBoost = Math.max(0, -vy) * 3.2;
-    const baseHz = Math.min(130, 54 + (speedRatio - 1) * 16 + liftBoost);
+    const baseHz = Math.min(145, 54 + (speedRatio - 1) * 16 + liftBoost);
     rotorOsc.frequency.setTargetAtTime(baseHz, now, 0.06);
     rotorSubOsc.frequency.setTargetAtTime(baseHz * 2, now, 0.06);
-    rotorChopOsc.frequency.setTargetAtTime(Math.min(26, 13.5 + (speedRatio - 1) * 3.5), now, 0.08);
-    rotorFilter.frequency.setTargetAtTime(Math.min(920, 480 + liftBoost * 42), now, 0.06);
+    rotorChopOsc.frequency.setTargetAtTime(Math.min(28, 13.5 + (speedRatio - 1) * 3.5), now, 0.08);
+    rotorFilter.frequency.setTargetAtTime(Math.min(980, 480 + liftBoost * 42), now, 0.06);
   }
 
   function stopRotorSound() {
@@ -437,11 +437,13 @@
       heliY: groundY * 0.46,
       vy: autoStart ? -2.0 : 0,
       rotorPhase: 0,
+      worldTime: 0,
       debris: [],
       pipes: [],
       spawnDist: 0,
       baseSpeed: 2.75,
       speed: 2.75,
+      eightKBoost: 1,
       farBgOffset: 0,
       bgOffset: 0,
       cloudOffset: 0,
@@ -486,6 +488,14 @@
     return (y - r < topH) || (y + r > topH + gap);
   }
 
+  function getPipeTopH(p, groundY, worldTime) {
+    if (!p.moving) return p.topH;
+    const minTop = 36;
+    const maxTop = Math.max(minTop + 20, groundY - p.gap - 36);
+    const raw = p.topH + Math.sin(worldTime * p.bobSpeed + p.bobPhase) * p.bobAmp;
+    return Math.max(minTop, Math.min(maxTop, raw));
+  }
+
   function stepSky(w, h) {
     const s = skyState;
     const groundY = h - GROUND_OFFSET;
@@ -496,6 +506,7 @@
     s.bgOffset = (s.bgOffset + scrollSpeed * 0.36) % 300;
     s.groundOffset = (s.groundOffset + scrollSpeed) % 36;
     s.rotorPhase += s.over ? 0.12 : 0.66;
+    if (!s.over && s.running) s.worldTime += 1;
 
     if (s.over) {
       for (const d of s.debris) {
@@ -523,14 +534,20 @@
     s.vy = Math.max(-7.0, Math.min(6.4, s.vy));
     s.heliY += s.vy;
 
+    // 3000-tier progression + explicit double speed at 8000 score
     const tier = Math.floor(s.score / 3000);
     const tierStart = tier * 3000;
     const progressInTier = Math.min(1, (s.score - tierStart) / 600);
     const prevMult = Math.pow(2, Math.max(0, tier - 1));
     const currMult = Math.pow(2, tier);
     const mult = tier === 0 ? 1 : prevMult + (currMult - prevMult) * progressInTier;
-    const targetSpeed = Math.min(20, s.baseSpeed * mult);
-    s.speed += (targetSpeed - s.speed) * 0.035;
+
+    const eightKTier = s.score >= 8000 ? Math.pow(2, Math.floor((s.score - 8000) / 8000) + 1) : 1;
+    const targetEightKBoost = s.score >= 8000 ? eightKTier : 1;
+    s.eightKBoost += (targetEightKBoost - s.eightKBoost) * 0.06;
+
+    const targetSpeed = Math.min(24, s.baseSpeed * mult * s.eightKBoost);
+    s.speed += (targetSpeed - s.speed) * 0.04;
 
     updateRotorSound(s.speed / s.baseSpeed, s.vy);
 
@@ -541,19 +558,38 @@
       scoreEl.textContent = `SCORE ${s.score}`;
     }
 
-    const gap = Math.max(152, Math.min(196, groundY * 0.33));
-    const pipeSpacing = Math.max(250, 228 + s.speed * 13);
+    const hardMode = s.score >= 6000;
+    const gap = hardMode
+      ? Math.max(132, Math.min(162, groundY * 0.27))
+      : Math.max(152, Math.min(196, groundY * 0.33));
+    const pipeSpacing = hardMode
+      ? Math.max(210, 195 + s.speed * 10)
+      : Math.max(250, 228 + s.speed * 13);
 
     s.spawnDist += s.speed;
     if (s.spawnDist >= pipeSpacing) {
       s.spawnDist = 0;
       const topH = 56 + Math.random() * Math.max(70, groundY - gap - 132);
-      s.pipes.push({ x: w + 20, topH, gap, passed: false });
+      const bobAmp = hardMode ? 36 + Math.random() * 26 : 0;
+      const bobSpeed = hardMode ? 0.032 + Math.random() * 0.018 : 0;
+      s.pipes.push({
+        x: w + 20,
+        topH,
+        gap,
+        moving: hardMode,
+        bobAmp,
+        bobSpeed,
+        bobPhase: Math.random() * Math.PI * 2,
+        passed: false
+      });
     }
 
     const r = 13;
     for (const p of s.pipes) {
       p.x -= s.speed;
+      const topH = getPipeTopH(p, groundY, s.worldTime);
+      p.currentTopH = topH;
+
       if (!p.passed && p.x + PIPE_W < s.heliX) {
         p.passed = true;
         s.scoreFloat += 35;
@@ -561,7 +597,7 @@
         scoreEl.textContent = `SCORE ${s.score}`;
       }
       const inX = s.heliX + r + 8 > p.x && s.heliX - r - 10 < p.x + PIPE_W;
-      if (inX && heliHitPipe(s.heliY, r, p.topH, p.gap)) {
+      if (inX && heliHitPipe(s.heliY, r, topH, p.gap)) {
         triggerCrash();
         return;
       }
@@ -645,7 +681,6 @@
     const stripH = Math.max(0, bottomDockTop - groundY);
     if (stripH <= 0) return;
 
-    // Normal solid brown ground strip
     ctx.fillStyle = "#9c6638";
     ctx.fillRect(0, groundY, w, stripH);
 
@@ -682,7 +717,6 @@
     ctx.translate(s.heliX, s.heliY);
     ctx.rotate(tilt);
 
-    // Tail boom (crimson + dark slate)
     ctx.fillStyle = "#dc2626";
     ctx.beginPath();
     ctx.moveTo(-10, -3);
@@ -695,7 +729,6 @@
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Gold tail fin + rotor
     ctx.fillStyle = "#f59e0b";
     ctx.beginPath();
     ctx.moveTo(-28, -5);
@@ -712,7 +745,6 @@
     ctx.fillRect(-1.6, -9, 3.2, 18);
     ctx.restore();
 
-    // Dark slate landing skids
     ctx.strokeStyle = "#0f172a";
     ctx.lineWidth = 2.6;
     ctx.beginPath();
@@ -724,7 +756,6 @@
     ctx.lineTo(10, 15);
     ctx.stroke();
 
-    // Main body: crimson red with gold trim
     ctx.fillStyle = "#ef4444";
     ctx.beginPath();
     ctx.ellipse(3, 0, 19.5, 13, 0, 0, Math.PI * 2);
@@ -738,14 +769,12 @@
     ctx.roundRect(-12, -2.5, 16, 5, 2.5);
     ctx.fill();
 
-    // Ice-blue cockpit canopy
     ctx.fillStyle = "#7dd3fc";
     ctx.beginPath();
     ctx.ellipse(12, -1, 7.8, 6.4, 0, -Math.PI * 0.54, Math.PI * 0.54);
     ctx.fill();
     ctx.stroke();
 
-    // Rotor mast + blades
     ctx.fillStyle = "#0f172a";
     ctx.fillRect(1, -19, 4, 7);
     if (!s.over) {
@@ -804,8 +833,9 @@
     drawCitySilhouette(ctx, w, groundY, s.farBgOffset, s.bgOffset);
 
     for (const p of s.pipes) {
-      drawPipe(ctx, p.x, 0, PIPE_W, p.topH, true);
-      drawPipe(ctx, p.x, p.topH + p.gap, PIPE_W, groundY - (p.topH + p.gap), false);
+      const topH = typeof p.currentTopH === "number" ? p.currentTopH : p.topH;
+      drawPipe(ctx, p.x, 0, PIPE_W, topH, true);
+      drawPipe(ctx, p.x, topH + p.gap, PIPE_W, groundY - (topH + p.gap), false);
     }
 
     drawGround(ctx, w, h, groundY);
