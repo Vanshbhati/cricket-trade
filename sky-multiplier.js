@@ -14,137 +14,6 @@
   let halfBtn = null;
   let allBtn = null;
 
-  // Web Audio synthesizer for continuous helicopter rotor & crash SFX
-  let audioCtx = null;
-  let rotorOsc = null;
-  let rotorSubOsc = null;
-  let rotorGain = null;
-  let rotorFilter = null;
-  let rotorActive = false;
-
-  function ensureAudio() {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return null;
-    if (!audioCtx) {
-      audioCtx = new AudioContextClass();
-    }
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume().catch(() => {});
-    }
-    return audioCtx;
-  }
-
-  function startRotorSound() {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-
-    if (rotorActive && rotorOsc && rotorGain) {
-      rotorGain.gain.setTargetAtTime(0.055, ctx.currentTime, 0.06);
-      return;
-    }
-
-    stopRotorSound();
-
-    rotorFilter = ctx.createBiquadFilter();
-    rotorFilter.type = "lowpass";
-    rotorFilter.frequency.setValueAtTime(240, ctx.currentTime);
-
-    rotorOsc = ctx.createOscillator();
-    rotorOsc.type = "sawtooth";
-    rotorOsc.frequency.setValueAtTime(46, ctx.currentTime);
-
-    rotorSubOsc = ctx.createOscillator();
-    rotorSubOsc.type = "triangle";
-    rotorSubOsc.frequency.setValueAtTime(92, ctx.currentTime);
-
-    rotorGain = ctx.createGain();
-    rotorGain.gain.setValueAtTime(0.001, ctx.currentTime);
-    rotorGain.gain.setTargetAtTime(0.055, ctx.currentTime, 0.08);
-
-    rotorOsc.connect(rotorFilter);
-    rotorSubOsc.connect(rotorFilter);
-    rotorFilter.connect(rotorGain);
-    rotorGain.connect(ctx.destination);
-
-    rotorOsc.start();
-    rotorSubOsc.start();
-    rotorActive = true;
-  }
-
-  function updateRotorSound(speedRatio, vy) {
-    if (!rotorActive || !audioCtx || !rotorOsc || !rotorSubOsc || !rotorFilter) return;
-    const now = audioCtx.currentTime;
-    const liftBoost = Math.max(0, -vy) * 1.6;
-    const baseHz = Math.min(98, 44 + (speedRatio - 1) * 12 + liftBoost);
-    rotorOsc.frequency.setTargetAtTime(baseHz, now, 0.08);
-    rotorSubOsc.frequency.setTargetAtTime(baseHz * 2, now, 0.08);
-    rotorFilter.frequency.setTargetAtTime(Math.min(520, 220 + liftBoost * 24), now, 0.08);
-  }
-
-  function stopRotorSound() {
-    rotorActive = false;
-    if (audioCtx && rotorGain) {
-      try {
-        rotorGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.03);
-      } catch (_) {}
-    }
-    const osc1 = rotorOsc;
-    const osc2 = rotorSubOsc;
-    rotorOsc = null;
-    rotorSubOsc = null;
-    rotorGain = null;
-    rotorFilter = null;
-    setTimeout(() => {
-      try { if (osc1) osc1.stop(); } catch (_) {}
-      try { if (osc2) osc2.stop(); } catch (_) {}
-    }, 120);
-  }
-
-  function playCrashSound() {
-    stopRotorSound();
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-
-    // Low impact thud
-    const thud = ctx.createOscillator();
-    const thudGain = ctx.createGain();
-    thud.type = "triangle";
-    thud.frequency.setValueAtTime(145, now);
-    thud.frequency.exponentialRampToValueAtTime(34, now + 0.34);
-    thudGain.gain.setValueAtTime(0.28, now);
-    thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-    thud.connect(thudGain);
-    thudGain.connect(ctx.destination);
-    thud.start(now);
-    thud.stop(now + 0.4);
-
-    // Metallic crunch noise burst
-    const duration = 0.32;
-    const bufferSize = Math.floor(ctx.sampleRate * duration);
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.09));
-    }
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-
-    const bandpass = ctx.createBiquadFilter();
-    bandpass.type = "bandpass";
-    bandpass.frequency.setValueAtTime(780, now);
-    bandpass.Q.setValueAtTime(0.9, now);
-
-    const noiseGain = ctx.createGain();
-    noiseGain.gain.setValueAtTime(0.22, now);
-    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-    noise.connect(bandpass);
-    bandpass.connect(noiseGain);
-    noiseGain.connect(ctx.destination);
-    noise.start(now);
-  }
-
   function readBalance() {
     const pill = document.getElementById("balPill");
     if (pill && pill.offsetParent !== null) {
@@ -254,7 +123,6 @@
 
   function startTestRound(mode) {
     if (!skyState) return;
-    ensureAudio();
     if (skyState.over) {
       openSkyGame(true);
       return;
@@ -262,7 +130,6 @@
     skyState.bet = mode === "half" ? Math.max(100, Math.floor(skyState.balance / 2)) : Math.max(100, skyState.balance);
     skyState.running = true;
     skyState.vy = -4.2;
-    startRotorSound();
   }
 
   function spawnDebris(x, y) {
@@ -313,12 +180,10 @@
 
     balEl.textContent = `BAL ${bal}`;
     scoreEl.textContent = "SCORE 0";
-    if (autoStart) startRotorSound();
     skyRaf = requestAnimationFrame(drawSky);
   }
 
   function closeSkyGame() {
-    stopRotorSound();
     if (skyRaf) cancelAnimationFrame(skyRaf);
     skyRaf = null;
     if (overlayEl) overlayEl.style.display = "none";
@@ -327,13 +192,11 @@
 
   function liftHeli() {
     if (!skyState) return;
-    ensureAudio();
     if (skyState.over) {
       openSkyGame(true);
       return;
     }
     if (!skyState.running) skyState.running = true;
-    startRotorSound();
     skyState.vy = Math.max(-6.8, skyState.vy * 0.38 - 4.35);
   }
 
@@ -342,7 +205,6 @@
     if (!s || s.over) return;
     s.over = true;
     s.debris = spawnDebris(s.heliX, s.heliY);
-    playCrashSound();
   }
 
   function heliHitPipe(y, r, topH, gap) {
@@ -394,8 +256,6 @@
     const mult = tier === 0 ? 1 : prevMult + (currMult - prevMult) * progressInTier;
     const targetSpeed = Math.min(20, s.baseSpeed * mult);
     s.speed += (targetSpeed - s.speed) * Math.min(1, 0.04 * dt);
-
-    updateRotorSound(s.speed / s.baseSpeed, s.vy);
 
     s.scoreFloat += 1.9 * (s.speed / s.baseSpeed) * dt;
     const nextScore = Math.floor(s.scoreFloat);
@@ -506,20 +366,26 @@
   function drawGround(ctx, w, h, groundY, offset) {
     const bottomDockTop = h - DOCK_H;
 
-    // Clean, smooth grass strip without jagged blades
+    // Clean turf strip (no blob bushes)
     ctx.fillStyle = "#56b326";
-    ctx.fillRect(0, groundY - 2, w, 10);
+    ctx.fillRect(0, groundY - 6, w, 14);
 
     ctx.fillStyle = "#8ce043";
     for (let x = -offset; x < w + 36; x += 36) {
-      ctx.fillRect(x, groundY - 2, 20, 4);
+      ctx.fillRect(x, groundY - 6, 18, 5);
+      ctx.beginPath();
+      ctx.moveTo(x + 6, groundY - 6);
+      ctx.lineTo(x + 10, groundY - 12);
+      ctx.lineTo(x + 14, groundY - 6);
+      ctx.closePath();
+      ctx.fill();
     }
 
     ctx.strokeStyle = "#111611";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(0, groundY - 2);
-    ctx.lineTo(w, groundY - 2);
+    ctx.moveTo(0, groundY - 6);
+    ctx.lineTo(w, groundY - 6);
     ctx.moveTo(0, groundY + 8);
     ctx.lineTo(w, groundY + 8);
     ctx.stroke();
@@ -542,6 +408,7 @@
     ctx.fillStyle = grad;
     ctx.fillRect(x, y, w, h);
 
+    // Gold accent stripe + rivets along pipe shaft
     ctx.fillStyle = "rgba(245, 211, 136, 0.72)";
     ctx.fillRect(x + w * 0.5 - 2.5, y, 5, h);
 
@@ -581,6 +448,7 @@
     ctx.translate(s.heliX, s.heliY);
     ctx.rotate(tilt);
 
+    // Sleek tail boom
     const tailGrad = ctx.createLinearGradient(-32, -5, -10, 5);
     tailGrad.addColorStop(0, "#15803d");
     tailGrad.addColorStop(1, "#facc15");
@@ -596,6 +464,7 @@
     ctx.lineWidth = 2;
     ctx.stroke();
 
+    // Stabilizer fin + tail rotor
     ctx.fillStyle = "#f59e0b";
     ctx.beginPath();
     ctx.moveTo(-28, -5);
@@ -612,6 +481,7 @@
     ctx.fillRect(-1.6, -9, 3.2, 18);
     ctx.restore();
 
+    // Skids with gold mounts
     ctx.strokeStyle = "#111611";
     ctx.lineWidth = 2.6;
     ctx.beginPath();
@@ -623,6 +493,7 @@
     ctx.lineTo(10, 15);
     ctx.stroke();
 
+    // Sculpted body with highlight
     const bodyGrad = ctx.createLinearGradient(0, -14, 0, 14);
     bodyGrad.addColorStop(0, "#fef08a");
     bodyGrad.addColorStop(0.45, "#eab308");
@@ -635,11 +506,13 @@
     ctx.lineWidth = 2.4;
     ctx.stroke();
 
+    // Racing stripe
     ctx.fillStyle = "#16a34a";
     ctx.beginPath();
     ctx.roundRect(-12, -2, 16, 5, 2.5);
     ctx.fill();
 
+    // Glossy cockpit canopy
     const glassGrad = ctx.createLinearGradient(8, -8, 20, 6);
     glassGrad.addColorStop(0, "#e0f2fe");
     glassGrad.addColorStop(0.55, "#38bdf8");
@@ -650,6 +523,7 @@
     ctx.fill();
     ctx.stroke();
 
+    // Rotor mast + rotor blur disc
     ctx.fillStyle = "#111611";
     ctx.fillRect(1, -19, 4, 7);
     if (!s.over) {
