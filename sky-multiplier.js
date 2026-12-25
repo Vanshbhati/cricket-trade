@@ -1,8 +1,9 @@
 (() => {
   const DEMO_BAL_KEY = "w2e_demo_bal";
   const TEST_DEFAULT_BAL = 1000;
-  const PIPE_W = 54;
-  const GROUND_OFFSET = 154;
+  const PIPE_W = 38; // 30% slimmer than 54px
+  const DOCK_H = 96;
+  const GROUND_OFFSET = 126;
   let skyRaf = null;
   let lastTs = 0;
   let skyState = null;
@@ -57,7 +58,7 @@
         </div>
       </div>
 
-      <div style="position:absolute;left:0;right:0;bottom:0;height:112px;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;background:#0c0f15;border-top:2px solid rgba(245,211,136,0.45);">
+      <div style="position:absolute;left:0;right:0;bottom:0;height:${DOCK_H}px;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;background:#0c0f15;border-top:2px solid rgba(245,211,136,0.45);">
         <button id="skyHalfBetBtn" type="button" style="width:100%;height:100%;border-radius:14px;border:2px solid #fde68a;background:linear-gradient(180deg,#f59e0b,#b45309);color:#0c0f15;font-weight:900;font-size:16px;letter-spacing:0.9px;cursor:pointer;">HALF BET</button>
         <button id="skyAllInBtn" type="button" style="width:100%;height:100%;border-radius:14px;border:2px solid #fecaca;background:linear-gradient(180deg,#e11d48,#881337);color:#ffffff;font-weight:900;font-size:16px;letter-spacing:0.9px;cursor:pointer;">ALL IN</button>
       </div>
@@ -163,7 +164,7 @@
       scoreFloat: 0,
       score: 0,
       heliX: Math.min(110, w * 0.25),
-      heliY: groundY * 0.45,
+      heliY: groundY * 0.46,
       vy: autoStart ? -2.2 : 0,
       rotorPhase: 0,
       debris: [],
@@ -215,7 +216,7 @@
     const groundY = h - GROUND_OFFSET;
     const scrollSpeed = s.over ? 0 : (s.running ? s.speed : 0.9);
 
-    s.cloudOffset = (s.cloudOffset + scrollSpeed * 0.14 * dt) % 240;
+    s.cloudOffset = (s.cloudOffset + scrollSpeed * 0.16 * dt) % 260;
     s.farBgOffset = (s.farBgOffset + scrollSpeed * 0.18 * dt) % 280;
     s.bgOffset = (s.bgOffset + scrollSpeed * 0.36 * dt) % 300;
     s.groundOffset = (s.groundOffset + scrollSpeed * dt) % 48;
@@ -295,69 +296,69 @@
     }
   }
 
-  function drawPixelClouds(ctx, w, groundY, offset) {
-    ctx.fillStyle = "rgba(241, 252, 250, 0.92)";
-    for (let x = -offset; x < w + 260; x += 240) {
-      const cy = groundY - 148;
+  function drawPixelClouds(ctx, w, offset) {
+    ctx.fillStyle = "rgba(241, 252, 250, 0.94)";
+    for (let x = -offset; x < w + 280; x += 260) {
+      // Upper cloud cluster
       ctx.beginPath();
-      ctx.arc(x + 26, cy + 16, 20, 0, Math.PI * 2);
-      ctx.arc(x + 52, cy + 6, 26, 0, Math.PI * 2);
-      ctx.arc(x + 82, cy + 14, 21, 0, Math.PI * 2);
-      ctx.arc(x + 150, cy + 20, 18, 0, Math.PI * 2);
-      ctx.arc(x + 174, cy + 10, 24, 0, Math.PI * 2);
-      ctx.arc(x + 198, cy + 20, 17, 0, Math.PI * 2);
+      ctx.arc(x + 34, 96, 18, 0, Math.PI * 2);
+      ctx.arc(x + 58, 86, 24, 0, Math.PI * 2);
+      ctx.arc(x + 86, 94, 19, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Secondary slightly lower sky cloud
+      ctx.beginPath();
+      ctx.arc(x + 174, 146, 15, 0, Math.PI * 2);
+      ctx.arc(x + 196, 138, 20, 0, Math.PI * 2);
+      ctx.arc(x + 218, 146, 15, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
   function drawCitySilhouette(ctx, w, groundY, farOffset, nearOffset) {
-    // Far skyline layer
     ctx.fillStyle = "#6cc7d4";
     for (let base = -farOffset; base < w + 300; base += 280) {
       const farTowers = [
-        { dx: 0, bw: 46, bh: 112 },
-        { dx: 54, bw: 38, bh: 138 },
-        { dx: 102, bw: 56, bh: 98 },
-        { dx: 168, bw: 44, bh: 128 },
-        { dx: 222, bw: 50, bh: 106 }
+        { dx: 0, bw: 46, bh: 102 },
+        { dx: 54, bw: 38, bh: 126 },
+        { dx: 102, bw: 56, bh: 92 },
+        { dx: 168, bw: 44, bh: 118 },
+        { dx: 222, bw: 50, bh: 98 }
       ];
       for (const b of farTowers) {
-        ctx.fillRect(base + b.dx, groundY - b.bh - 14, b.bw, b.bh);
+        ctx.fillRect(base + b.dx, groundY - b.bh - 12, b.bw, b.bh);
       }
     }
 
-    // Near detailed buildings layer
     for (let base = -nearOffset; base < w + 320; base += 300) {
       const buildings = [
-        { dx: 0, bw: 50, bh: 88, tone: "#d8f5f2", trim: "#58b0bd", spire: true },
-        { dx: 56, bw: 42, bh: 118, tone: "#c7ece9", trim: "#469ca9", spire: false },
-        { dx: 104, bw: 58, bh: 82, tone: "#e4f8f6", trim: "#62b7c4", spire: false },
-        { dx: 168, bw: 46, bh: 108, tone: "#cdeef0", trim: "#4a9eab", spire: true },
-        { dx: 220, bw: 66, bh: 92, tone: "#d9f5f2", trim: "#58b0bd", spire: false }
+        { dx: 0, bw: 50, bh: 82, tone: "#d8f5f2", trim: "#58b0bd", spire: true },
+        { dx: 56, bw: 42, bh: 108, tone: "#c7ece9", trim: "#469ca9", spire: false },
+        { dx: 104, bw: 58, bh: 76, tone: "#e4f8f6", trim: "#62b7c4", spire: false },
+        { dx: 168, bw: 46, bh: 98, tone: "#cdeef0", trim: "#4a9eab", spire: true },
+        { dx: 220, bw: 66, bh: 86, tone: "#d9f5f2", trim: "#58b0bd", spire: false }
       ];
       for (const b of buildings) {
         const bx = base + b.dx;
-        const by = groundY - b.bh - 14;
+        const by = groundY - b.bh - 12;
 
         ctx.fillStyle = b.tone;
         ctx.fillRect(bx, by, b.bw, b.bh);
 
-        // Stepped crown & optional antenna
         ctx.fillStyle = b.trim;
-        ctx.fillRect(bx + 6, by - 7, b.bw - 12, 7);
+        ctx.fillRect(bx + 6, by - 6, b.bw - 12, 6);
         if (b.spire) {
-          ctx.fillRect(bx + b.bw * 0.5 - 1.5, by - 22, 3, 15);
+          ctx.fillRect(bx + b.bw * 0.5 - 1.5, by - 20, 3, 14);
         }
 
         ctx.strokeStyle = b.trim;
         ctx.lineWidth = 1.8;
         ctx.strokeRect(bx, by, b.bw, b.bh);
 
-        // Lit & shaded windows
-        for (let wy = by + 10; wy < groundY - 26; wy += 14) {
+        for (let wy = by + 9; wy < groundY - 22; wy += 13) {
           for (let wx = bx + 7; wx < bx + b.bw - 10; wx += 11) {
             ctx.fillStyle = ((wx + wy) % 5 === 0) ? "#fef08a" : "#8bd2dc";
-            ctx.fillRect(wx, wy, 5.5, 7.5);
+            ctx.fillRect(wx, wy, 5.5, 7);
           }
         }
       }
@@ -368,38 +369,32 @@
     ctx.fillStyle = "#68be4d";
     for (let x = -offset; x < w + 80; x += 44) {
       ctx.beginPath();
-      ctx.arc(x + 22, groundY - 14, 18, Math.PI, 0);
+      ctx.arc(x + 22, groundY - 12, 16, Math.PI, 0);
       ctx.fill();
     }
-    ctx.fillRect(0, groundY - 16, w, 16);
+    ctx.fillRect(0, groundY - 13, w, 13);
 
     ctx.fillStyle = "#95d96c";
-    ctx.fillRect(0, groundY - 7, w, 7);
+    ctx.fillRect(0, groundY - 6, w, 6);
   }
 
-  function drawGround(ctx, w, h, groundY, offset) {
-    const bottomDockTop = h - 112;
+  function drawGround(ctx, w, h, groundY) {
+    const bottomDockTop = h - DOCK_H;
 
-    // Grass border
     ctx.fillStyle = "#59b527";
-    ctx.fillRect(0, groundY, w, 10);
+    ctx.fillRect(0, groundY, w, 8);
     ctx.strokeStyle = "#141815";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, groundY);
     ctx.lineTo(w, groundY);
-    ctx.moveTo(0, groundY + 10);
-    ctx.lineTo(w, groundY + 10);
+    ctx.moveTo(0, groundY + 8);
+    ctx.lineTo(w, groundY + 8);
     ctx.stroke();
 
-    // Compact dirt strip
-    ctx.fillStyle = "#b88a50";
-    ctx.fillRect(0, groundY + 10, w, Math.max(0, bottomDockTop - (groundY + 10)));
-
-    const sandY = bottomDockTop - 10;
-    if (sandY > groundY + 10) {
-      ctx.fillStyle = "#e8d8a6";
-      ctx.fillRect(0, sandY, w, bottomDockTop - sandY);
+    if (bottomDockTop > groundY + 8) {
+      ctx.fillStyle = "#b88a50";
+      ctx.fillRect(0, groundY + 8, w, bottomDockTop - (groundY + 8));
     }
   }
 
@@ -417,7 +412,7 @@
     ctx.lineWidth = 2.4;
     ctx.strokeRect(x, y, w, h);
 
-    const capH = 20;
+    const capH = 18;
     const capX = x - 4;
     const capW = w + 8;
     const capY = isTop ? y + h - capH : y;
@@ -542,7 +537,7 @@
     ctx.fillStyle = "#35a9ba";
     ctx.fillRect(0, 0, w, groundY);
 
-    drawPixelClouds(ctx, w, groundY, s.cloudOffset);
+    drawPixelClouds(ctx, w, s.cloudOffset);
     drawCitySilhouette(ctx, w, groundY, s.farBgOffset, s.bgOffset);
     drawBushesAndField(ctx, w, groundY, s.bgOffset);
 
@@ -551,7 +546,7 @@
       drawPipe(ctx, p.x, p.topH + p.gap, PIPE_W, groundY - (p.topH + p.gap), false);
     }
 
-    drawGround(ctx, w, h, groundY, s.groundOffset);
+    drawGround(ctx, w, h, groundY);
     drawCartoonHelicopter(ctx, s);
 
     if (s.over) {
