@@ -1,6 +1,8 @@
 (() => {
   const DEMO_BAL_KEY = "w2e_demo_bal";
   const TEST_DEFAULT_BAL = 1000;
+  const PIPE_W = 54;
+  const GROUND_OFFSET = 154;
   let skyRaf = null;
   let lastTs = 0;
   let skyState = null;
@@ -149,7 +151,7 @@
 
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const groundY = h - 196;
+    const groundY = h - GROUND_OFFSET;
     const bal = readBalance();
     writeBalance(bal);
 
@@ -161,7 +163,7 @@
       scoreFloat: 0,
       score: 0,
       heliX: Math.min(110, w * 0.25),
-      heliY: groundY * 0.44,
+      heliY: groundY * 0.45,
       vy: autoStart ? -2.2 : 0,
       rotorPhase: 0,
       debris: [],
@@ -169,6 +171,7 @@
       spawnDist: 0,
       baseSpeed: 2.75,
       speed: 2.75,
+      farBgOffset: 0,
       bgOffset: 0,
       cloudOffset: 0,
       groundOffset: 0
@@ -193,7 +196,6 @@
       return;
     }
     if (!skyState.running) skyState.running = true;
-    // Crisp, buttery arcade helicopter lift
     skyState.vy = Math.max(-6.8, skyState.vy * 0.38 - 4.35);
   }
 
@@ -210,11 +212,12 @@
 
   function stepSky(w, h, dt) {
     const s = skyState;
-    const groundY = h - 196;
+    const groundY = h - GROUND_OFFSET;
     const scrollSpeed = s.over ? 0 : (s.running ? s.speed : 0.9);
 
-    s.cloudOffset = (s.cloudOffset + scrollSpeed * 0.16 * dt) % 240;
-    s.bgOffset = (s.bgOffset + scrollSpeed * 0.35 * dt) % 260;
+    s.cloudOffset = (s.cloudOffset + scrollSpeed * 0.14 * dt) % 240;
+    s.farBgOffset = (s.farBgOffset + scrollSpeed * 0.18 * dt) % 280;
+    s.bgOffset = (s.bgOffset + scrollSpeed * 0.36 * dt) % 300;
     s.groundOffset = (s.groundOffset + scrollSpeed * dt) % 48;
     s.rotorPhase += (s.over ? 0.12 : 0.62) * dt;
 
@@ -239,13 +242,11 @@
 
     if (!s.running) return;
 
-    // Smooth gravity + damping so flight feels fun & controllable
     s.vy += 0.22 * dt;
     s.vy *= Math.pow(0.986, dt);
     s.vy = Math.max(-7.2, Math.min(6.6, s.vy));
     s.heliY += s.vy * dt;
 
-    // Smooth speed doubling every 3000 score
     const tier = Math.floor(s.score / 3000);
     const tierStart = tier * 3000;
     const progressInTier = Math.min(1, (s.score - tierStart) / 600);
@@ -262,10 +263,8 @@
       scoreEl.textContent = `SCORE ${s.score}`;
     }
 
-    // Wide middle gap for enjoyable flow
-    const gap = Math.max(150, Math.min(194, groundY * 0.33));
-    const pipeW = 70;
-    const pipeSpacing = Math.max(255, 232 + s.speed * 13);
+    const gap = Math.max(152, Math.min(196, groundY * 0.33));
+    const pipeSpacing = Math.max(250, 228 + s.speed * 13);
 
     s.spawnDist += s.speed * dt;
     if (s.spawnDist >= pipeSpacing) {
@@ -277,13 +276,13 @@
     const r = 13;
     for (const p of s.pipes) {
       p.x -= s.speed * dt;
-      if (!p.passed && p.x + pipeW < s.heliX) {
+      if (!p.passed && p.x + PIPE_W < s.heliX) {
         p.passed = true;
         s.scoreFloat += 35;
         s.score = Math.floor(s.scoreFloat);
         scoreEl.textContent = `SCORE ${s.score}`;
       }
-      const inX = s.heliX + r + 8 > p.x && s.heliX - r - 10 < p.x + pipeW;
+      const inX = s.heliX + r + 8 > p.x && s.heliX - r - 10 < p.x + PIPE_W;
       if (inX && heliHitPipe(s.heliY, r, p.topH, p.gap)) {
         triggerCrash();
         return;
@@ -297,39 +296,68 @@
   }
 
   function drawPixelClouds(ctx, w, groundY, offset) {
-    ctx.fillStyle = "#eaf9f7";
+    ctx.fillStyle = "rgba(241, 252, 250, 0.92)";
     for (let x = -offset; x < w + 260; x += 240) {
-      const cy = groundY - 124;
-      ctx.fillRect(x, cy, 48, 80);
-      ctx.fillRect(x + 28, cy - 22, 60, 102);
-      ctx.fillRect(x + 76, cy - 6, 52, 86);
-      ctx.fillRect(x + 124, cy - 26, 68, 106);
-      ctx.fillRect(x + 186, cy + 4, 58, 76);
+      const cy = groundY - 148;
+      ctx.beginPath();
+      ctx.arc(x + 26, cy + 16, 20, 0, Math.PI * 2);
+      ctx.arc(x + 52, cy + 6, 26, 0, Math.PI * 2);
+      ctx.arc(x + 82, cy + 14, 21, 0, Math.PI * 2);
+      ctx.arc(x + 150, cy + 20, 18, 0, Math.PI * 2);
+      ctx.arc(x + 174, cy + 10, 24, 0, Math.PI * 2);
+      ctx.arc(x + 198, cy + 20, 17, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
-  function drawCitySilhouette(ctx, w, groundY, offset) {
-    for (let base = -offset; base < w + 280; base += 260) {
+  function drawCitySilhouette(ctx, w, groundY, farOffset, nearOffset) {
+    // Far skyline layer
+    ctx.fillStyle = "#6cc7d4";
+    for (let base = -farOffset; base < w + 300; base += 280) {
+      const farTowers = [
+        { dx: 0, bw: 46, bh: 112 },
+        { dx: 54, bw: 38, bh: 138 },
+        { dx: 102, bw: 56, bh: 98 },
+        { dx: 168, bw: 44, bh: 128 },
+        { dx: 222, bw: 50, bh: 106 }
+      ];
+      for (const b of farTowers) {
+        ctx.fillRect(base + b.dx, groundY - b.bh - 14, b.bw, b.bh);
+      }
+    }
+
+    // Near detailed buildings layer
+    for (let base = -nearOffset; base < w + 320; base += 300) {
       const buildings = [
-        { dx: 0, bw: 44, bh: 74 },
-        { dx: 50, bw: 36, bh: 92 },
-        { dx: 92, bw: 48, bh: 68 },
-        { dx: 146, bw: 40, bh: 88 },
-        { dx: 192, bw: 56, bh: 72 }
+        { dx: 0, bw: 50, bh: 88, tone: "#d8f5f2", trim: "#58b0bd", spire: true },
+        { dx: 56, bw: 42, bh: 118, tone: "#c7ece9", trim: "#469ca9", spire: false },
+        { dx: 104, bw: 58, bh: 82, tone: "#e4f8f6", trim: "#62b7c4", spire: false },
+        { dx: 168, bw: 46, bh: 108, tone: "#cdeef0", trim: "#4a9eab", spire: true },
+        { dx: 220, bw: 66, bh: 92, tone: "#d9f5f2", trim: "#58b0bd", spire: false }
       ];
       for (const b of buildings) {
         const bx = base + b.dx;
-        const by = groundY - b.bh - 18;
-        ctx.fillStyle = "#dff7f4";
+        const by = groundY - b.bh - 14;
+
+        ctx.fillStyle = b.tone;
         ctx.fillRect(bx, by, b.bw, b.bh);
-        ctx.strokeStyle = "#8ed2d6";
-        ctx.lineWidth = 2;
+
+        // Stepped crown & optional antenna
+        ctx.fillStyle = b.trim;
+        ctx.fillRect(bx + 6, by - 7, b.bw - 12, 7);
+        if (b.spire) {
+          ctx.fillRect(bx + b.bw * 0.5 - 1.5, by - 22, 3, 15);
+        }
+
+        ctx.strokeStyle = b.trim;
+        ctx.lineWidth = 1.8;
         ctx.strokeRect(bx, by, b.bw, b.bh);
 
-        ctx.fillStyle = "#a9dfe2";
-        for (let wy = by + 10; wy < groundY - 30; wy += 16) {
-          for (let wx = bx + 7; wx < bx + b.bw - 9; wx += 13) {
-            ctx.fillRect(wx, wy, 7, 10);
+        // Lit & shaded windows
+        for (let wy = by + 10; wy < groundY - 26; wy += 14) {
+          for (let wx = bx + 7; wx < bx + b.bw - 10; wx += 11) {
+            ctx.fillStyle = ((wx + wy) % 5 === 0) ? "#fef08a" : "#8bd2dc";
+            ctx.fillRect(wx, wy, 5.5, 7.5);
           }
         }
       }
@@ -337,59 +365,41 @@
   }
 
   function drawBushesAndField(ctx, w, groundY, offset) {
-    // Bushes layer
-    ctx.fillStyle = "#76c959";
-    for (let x = -offset; x < w + 80; x += 48) {
+    ctx.fillStyle = "#68be4d";
+    for (let x = -offset; x < w + 80; x += 44) {
       ctx.beginPath();
-      ctx.arc(x + 24, groundY - 18, 22, Math.PI, 0);
+      ctx.arc(x + 22, groundY - 14, 18, Math.PI, 0);
       ctx.fill();
     }
-    ctx.fillRect(0, groundY - 22, w, 22);
+    ctx.fillRect(0, groundY - 16, w, 16);
 
-    // Light green grass field strip
     ctx.fillStyle = "#95d96c";
-    ctx.fillRect(0, groundY - 10, w, 10);
+    ctx.fillRect(0, groundY - 7, w, 7);
   }
 
   function drawGround(ctx, w, h, groundY, offset) {
     const bottomDockTop = h - 112;
 
-    // Bright green grass border on top of ground
+    // Grass border
     ctx.fillStyle = "#59b527";
-    ctx.fillRect(0, groundY, w, 14);
+    ctx.fillRect(0, groundY, w, 10);
     ctx.strokeStyle = "#141815";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, groundY);
     ctx.lineTo(w, groundY);
-    ctx.moveTo(0, groundY + 14);
-    ctx.lineTo(w, groundY + 14);
+    ctx.moveTo(0, groundY + 10);
+    ctx.lineTo(w, groundY + 10);
     ctx.stroke();
 
-    // Brown dirt with wavy wood texture
-    ctx.fillStyle = "#c19257";
-    ctx.fillRect(0, groundY + 14, w, bottomDockTop - (groundY + 14));
+    // Compact dirt strip
+    ctx.fillStyle = "#b88a50";
+    ctx.fillRect(0, groundY + 10, w, Math.max(0, bottomDockTop - (groundY + 10)));
 
-    ctx.strokeStyle = "#8a5f2b";
-    ctx.lineWidth = 2.5;
-    for (let row = 0; row < 2; row++) {
-      const y = groundY + 30 + row * 18;
-      ctx.beginPath();
-      for (let x = -offset; x < w + 64; x += 48) {
-        ctx.moveTo(x, y);
-        ctx.quadraticCurveTo(x + 24, y + (row % 2 === 0 ? 7 : -6), x + 48, y);
-      }
-      ctx.stroke();
-    }
-
-    // Sandy beige strip at very bottom above bet bar
-    const sandY = bottomDockTop - 22;
-    ctx.fillStyle = "#f4e6b8";
-    ctx.fillRect(0, sandY, w, 22);
-    ctx.fillStyle = "#d9c287";
-    for (let x = -offset; x < w + 48; x += 48) {
-      ctx.fillRect(x + 8, sandY + 8, 16, 4);
-      ctx.fillRect(x + 28, sandY + 14, 12, 3);
+    const sandY = bottomDockTop - 10;
+    if (sandY > groundY + 10) {
+      ctx.fillStyle = "#e8d8a6";
+      ctx.fillRect(0, sandY, w, bottomDockTop - sandY);
     }
   }
 
@@ -404,11 +414,10 @@
     ctx.fillStyle = grad;
     ctx.fillRect(x, y, w, h);
     ctx.strokeStyle = "#111611";
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.4;
     ctx.strokeRect(x, y, w, h);
 
-    // Pipe lip/cap
-    const capH = 22;
+    const capH = 20;
     const capX = x - 4;
     const capW = w + 8;
     const capY = isTop ? y + h - capH : y;
@@ -421,7 +430,7 @@
     ctx.fillStyle = capGrad;
     ctx.fillRect(capX, capY, capW, capH);
     ctx.strokeStyle = "#111611";
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.4;
     ctx.strokeRect(capX, capY, capW, capH);
   }
 
@@ -431,7 +440,6 @@
     ctx.translate(s.heliX, s.heliY);
     ctx.rotate(tilt);
 
-    // Tail boom (matches yellow/green theme)
     ctx.fillStyle = "#facc15";
     ctx.beginPath();
     ctx.moveTo(-10, -2);
@@ -444,7 +452,6 @@
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Green tail fin + spinning tail rotor
     ctx.fillStyle = "#16a34a";
     ctx.beginPath();
     ctx.moveTo(-27, -5);
@@ -462,7 +469,6 @@
     ctx.strokeRect(-1.5, -8, 3, 16);
     ctx.restore();
 
-    // Landing skids
     ctx.strokeStyle = "#111611";
     ctx.lineWidth = 2.6;
     ctx.beginPath();
@@ -474,7 +480,6 @@
     ctx.lineTo(9, 15);
     ctx.stroke();
 
-    // Main yellow cartoon body
     ctx.fillStyle = "#facc15";
     ctx.beginPath();
     ctx.ellipse(3, 0, 18, 12.5, 0, 0, Math.PI * 2);
@@ -483,21 +488,18 @@
     ctx.lineWidth = 2.4;
     ctx.stroke();
 
-    // Green cap / stripe on top
     ctx.fillStyle = "#16a34a";
     ctx.beginPath();
     ctx.ellipse(2, -7.5, 12, 5.5, 0, Math.PI, 0);
     ctx.fill();
     ctx.stroke();
 
-    // Cockpit window
     ctx.fillStyle = "#a5f3fc";
     ctx.beginPath();
     ctx.ellipse(11, -1, 7.5, 6.2, 0, -Math.PI * 0.52, Math.PI * 0.52);
     ctx.fill();
     ctx.stroke();
 
-    // Top rotor mast + flat spinning blades
     ctx.fillStyle = "#111611";
     ctx.fillRect(1, -19, 4, 7);
     if (!s.over) {
@@ -535,19 +537,18 @@
 
     stepSky(w, h, dt);
 
-    const groundY = h - 196;
+    const groundY = h - GROUND_OFFSET;
 
-    // Bright turquoise blue sky
     ctx.fillStyle = "#35a9ba";
     ctx.fillRect(0, 0, w, groundY);
 
     drawPixelClouds(ctx, w, groundY, s.cloudOffset);
-    drawCitySilhouette(ctx, w, groundY, s.bgOffset);
+    drawCitySilhouette(ctx, w, groundY, s.farBgOffset, s.bgOffset);
     drawBushesAndField(ctx, w, groundY, s.bgOffset);
 
     for (const p of s.pipes) {
-      drawPipe(ctx, p.x, 0, 70, p.topH, true);
-      drawPipe(ctx, p.x, p.topH + p.gap, 70, groundY - (p.topH + p.gap), false);
+      drawPipe(ctx, p.x, 0, PIPE_W, p.topH, true);
+      drawPipe(ctx, p.x, p.topH + p.gap, PIPE_W, groundY - (p.topH + p.gap), false);
     }
 
     drawGround(ctx, w, h, groundY, s.groundOffset);
