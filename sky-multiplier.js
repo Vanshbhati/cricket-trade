@@ -6,7 +6,6 @@
   let skyState = null;
   let overlayEl = null;
   let canvasEl = null;
-  let blurLayerEl = null;
   let balEl = null;
   let scoreEl = null;
   let halfBtn = null;
@@ -41,37 +40,29 @@
     overlayEl.id = "skyFullscreen";
     overlayEl.style.cssText = [
       "position:fixed;inset:0;z-index:999;display:none;",
-      "background:#0c0f15;overflow:hidden;touch-action:none;user-select:none;"
+      "background:#35a9ba;overflow:hidden;touch-action:none;user-select:none;"
     ].join("");
 
     overlayEl.innerHTML = `
       <canvas id="skyCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;"></canvas>
 
-      <div id="skyPreBlur" style="position:absolute;inset:0;bottom:118px;z-index:6;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(12,15,21,0.34);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);pointer-events:none;">
-        <div style="background:rgba(12,15,21,0.86);border:1.5px solid #f5d388;border-radius:16px;padding:16px 20px;text-align:center;max-width:320px;">
-          <div style="color:#f5d388;font-weight:900;font-size:14px;letter-spacing:0.9px;text-transform:uppercase;">Sky Multiplier</div>
-          <div style="color:#e2e8f0;font-size:12.5px;margin-top:6px;line-height:1.45;">Tap <b>HALF BET</b> or <b>ALL IN</b> below to start</div>
-        </div>
-      </div>
-
       <div style="position:absolute;top:14px;left:14px;right:14px;z-index:10;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;">
-        <button id="skyExitBtn" type="button" style="pointer-events:auto;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#ffffff;border:1px solid #fca5a5;border-radius:12px;padding:10px 16px;font-weight:900;font-size:12.5px;letter-spacing:0.8px;box-shadow:0 8px 20px rgba(185,28,28,0.45);cursor:pointer;">EXIT</button>
+        <button id="skyExitBtn" type="button" style="pointer-events:auto;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#ffffff;border:2px solid #0c0f15;border-radius:12px;padding:9px 16px;font-weight:900;font-size:12.5px;letter-spacing:0.8px;box-shadow:0 4px 0 rgba(0,0,0,0.28);cursor:pointer;">EXIT</button>
 
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
-          <div id="skyBalHud" style="background:linear-gradient(180deg,#1d2433,#0f131b);color:#f5d388;border:1px solid #dca943;border-radius:12px;padding:8px 14px;font-weight:900;font-size:13px;letter-spacing:0.6px;box-shadow:0 8px 18px rgba(0,0,0,0.35);font-variant-numeric:tabular-nums;">BAL 1000</div>
-          <div id="skyScoreHud" style="background:rgba(12,15,21,0.78);color:#ffffff;border:1px solid rgba(255,255,255,0.22);border-radius:10px;padding:6px 12px;font-weight:800;font-size:13px;letter-spacing:0.6px;font-variant-numeric:tabular-nums;">SCORE 0</div>
+          <div id="skyBalHud" style="background:#0c0f15;color:#f5d388;border:2px solid #dca943;border-radius:12px;padding:7px 14px;font-weight:900;font-size:13px;letter-spacing:0.6px;font-variant-numeric:tabular-nums;">BAL 1000</div>
+          <div id="skyScoreHud" style="background:rgba(12,15,21,0.82);color:#ffffff;border:2px solid rgba(255,255,255,0.28);border-radius:10px;padding:5px 12px;font-weight:800;font-size:13px;letter-spacing:0.6px;font-variant-numeric:tabular-nums;">SCORE 0</div>
         </div>
       </div>
 
-      <div style="position:absolute;left:0;right:0;bottom:0;height:118px;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;background:#0c0f15;border-top:1px solid rgba(245,211,136,0.35);">
-        <button id="skyHalfBetBtn" type="button" style="width:100%;height:100%;border-radius:14px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#f59e0b,#b45309);color:#0c0f15;font-weight:900;font-size:16px;letter-spacing:0.9px;box-shadow:0 8px 20px rgba(217,119,6,0.35);cursor:pointer;">HALF BET</button>
-        <button id="skyAllInBtn" type="button" style="width:100%;height:100%;border-radius:14px;border:1.5px solid #fecaca;background:linear-gradient(180deg,#e11d48,#881337);color:#ffffff;font-weight:900;font-size:16px;letter-spacing:0.9px;box-shadow:0 8px 20px rgba(225,29,72,0.38);cursor:pointer;">ALL IN</button>
+      <div style="position:absolute;left:0;right:0;bottom:0;height:112px;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;background:#0c0f15;border-top:2px solid rgba(245,211,136,0.45);">
+        <button id="skyHalfBetBtn" type="button" style="width:100%;height:100%;border-radius:14px;border:2px solid #fde68a;background:linear-gradient(180deg,#f59e0b,#b45309);color:#0c0f15;font-weight:900;font-size:16px;letter-spacing:0.9px;cursor:pointer;">HALF BET</button>
+        <button id="skyAllInBtn" type="button" style="width:100%;height:100%;border-radius:14px;border:2px solid #fecaca;background:linear-gradient(180deg,#e11d48,#881337);color:#ffffff;font-weight:900;font-size:16px;letter-spacing:0.9px;cursor:pointer;">ALL IN</button>
       </div>
     `;
 
     document.body.appendChild(overlayEl);
     canvasEl = overlayEl.querySelector("#skyCanvas");
-    blurLayerEl = overlayEl.querySelector("#skyPreBlur");
     balEl = overlayEl.querySelector("#skyBalHud");
     scoreEl = overlayEl.querySelector("#skyScoreHud");
     halfBtn = overlayEl.querySelector("#skyHalfBetBtn");
@@ -127,16 +118,6 @@
     document.body.style.overflow = locked ? "hidden" : "";
   }
 
-  function syncOverlayUi() {
-    if (!skyState || !halfBtn || !allBtn || !blurLayerEl) return;
-    halfBtn.disabled = false;
-    allBtn.disabled = false;
-    halfBtn.style.opacity = "1";
-    allBtn.style.opacity = "1";
-    blurLayerEl.style.display = "none";
-  }
-
-  // Test mode: keep HALF BET & ALL IN UI intact without deducting balance
   function startTestRound(mode) {
     if (!skyState) return;
     if (skyState.over) {
@@ -146,40 +127,13 @@
     skyState.bet = mode === "half" ? Math.max(100, Math.floor(skyState.balance / 2)) : Math.max(100, skyState.balance);
     skyState.running = true;
     skyState.vy = -4.2;
-    syncOverlayUi();
-  }
-
-  function createScenery(w, h) {
-    const groundY = h - 134;
-    const clouds = [
-      { x: w * 0.14, y: h * 0.18, s: 1.0, v: 0.28 },
-      { x: w * 0.56, y: h * 0.13, s: 1.25, v: 0.2 },
-      { x: w * 0.88, y: h * 0.25, s: 0.88, v: 0.34 }
-    ];
-    const buildings = [];
-    let bx = 0;
-    let idx = 0;
-    while (bx < w + 280) {
-      const bw = 54 + ((idx * 19) % 34);
-      const bh = 90 + ((idx * 37) % 110);
-      buildings.push({
-        x: bx,
-        w: bw,
-        h: bh,
-        roof: idx % 3,
-        hue: idx % 2 === 0 ? "#5a96b0" : "#49829c"
-      });
-      bx += bw + 8;
-      idx++;
-    }
-    return { clouds, buildings, groundY, groundOffset: 0 };
   }
 
   function spawnDebris(x, y) {
     return [
-      { x: x - 6, y: y - 14, vx: -4.4, vy: -5.2, rot: -0.2, vr: -0.28, len: 24, color: "#fde68a" },
-      { x: x + 4, y: y - 12, vx: 3.6, vy: -4.6, rot: 0.3, vr: 0.25, len: 18, color: "#f59e0b" },
-      { x: x - 14, y: y + 2, vx: -2.6, vy: -3.2, rot: 0.5, vr: 0.16, len: 14, color: "#e11d48" }
+      { x: x - 4, y: y - 14, vx: -4.2, vy: -5.2, rot: -0.2, vr: -0.25, len: 22, color: "#15803d" },
+      { x: x + 6, y: y - 12, vx: 3.6, vy: -4.5, rot: 0.3, vr: 0.22, len: 18, color: "#facc15" },
+      { x: x - 14, y: y + 2, vx: -2.8, vy: -3.1, rot: 0.4, vr: 0.16, len: 12, color: "#16a34a" }
     ];
   }
 
@@ -195,7 +149,7 @@
 
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const scenery = createScenery(w, h);
+    const groundY = h - 196;
     const bal = readBalance();
     writeBalance(bal);
 
@@ -206,21 +160,22 @@
       bet: 0,
       scoreFloat: 0,
       score: 0,
-      heliX: Math.min(122, w * 0.26),
-      heliY: scenery.groundY * 0.46,
+      heliX: Math.min(110, w * 0.25),
+      heliY: groundY * 0.44,
       vy: autoStart ? -2.2 : 0,
       rotorPhase: 0,
       debris: [],
       pipes: [],
       spawnDist: 0,
-      baseSpeed: 2.8,
-      speed: 2.8,
-      scenery
+      baseSpeed: 2.75,
+      speed: 2.75,
+      bgOffset: 0,
+      cloudOffset: 0,
+      groundOffset: 0
     };
 
     balEl.textContent = `BAL ${bal}`;
     scoreEl.textContent = "SCORE 0";
-    syncOverlayUi();
     skyRaf = requestAnimationFrame(drawSky);
   }
 
@@ -237,11 +192,9 @@
       openSkyGame(true);
       return;
     }
-    if (!skyState.running) {
-      skyState.running = true;
-      syncOverlayUi();
-    }
-    skyState.vy = Math.max(-6.8, skyState.vy * 0.42 - 4.4);
+    if (!skyState.running) skyState.running = true;
+    // Crisp, buttery arcade helicopter lift
+    skyState.vy = Math.max(-6.8, skyState.vy * 0.38 - 4.35);
   }
 
   function triggerCrash() {
@@ -249,7 +202,6 @@
     if (!s || s.over) return;
     s.over = true;
     s.debris = spawnDebris(s.heliX, s.heliY);
-    syncOverlayUi();
   }
 
   function heliHitPipe(y, r, topH, gap) {
@@ -258,27 +210,13 @@
 
   function stepSky(w, h, dt) {
     const s = skyState;
-    const sc = s.scenery;
-    const groundY = h - 134;
-    sc.groundY = groundY;
-
+    const groundY = h - 196;
     const scrollSpeed = s.over ? 0 : (s.running ? s.speed : 0.9);
-    sc.groundOffset = (sc.groundOffset + scrollSpeed * dt) % 32;
-    s.rotorPhase += (s.over ? 0.14 : 0.58) * dt;
 
-    for (const c of sc.clouds) {
-      c.x -= (c.v + scrollSpeed * 0.12) * dt;
-      if (c.x < -120) {
-        c.x = w + 85;
-        c.y = 58 + Math.random() * (groundY * 0.28);
-      }
-    }
-
-    const totalCityW = sc.buildings.reduce((sum, b) => sum + b.w + 8, 0);
-    for (const b of sc.buildings) {
-      b.x -= scrollSpeed * 0.34 * dt;
-      if (b.x + b.w < -16) b.x += totalCityW;
-    }
+    s.cloudOffset = (s.cloudOffset + scrollSpeed * 0.16 * dt) % 240;
+    s.bgOffset = (s.bgOffset + scrollSpeed * 0.35 * dt) % 260;
+    s.groundOffset = (s.groundOffset + scrollSpeed * dt) % 48;
+    s.rotorPhase += (s.over ? 0.12 : 0.62) * dt;
 
     if (s.over) {
       for (const d of s.debris) {
@@ -301,19 +239,20 @@
 
     if (!s.running) return;
 
-    s.vy += 0.23 * dt;
-    s.vy *= Math.pow(0.985, dt);
-    s.vy = Math.max(-7.2, Math.min(6.8, s.vy));
+    // Smooth gravity + damping so flight feels fun & controllable
+    s.vy += 0.22 * dt;
+    s.vy *= Math.pow(0.986, dt);
+    s.vy = Math.max(-7.2, Math.min(6.6, s.vy));
     s.heliY += s.vy * dt;
 
-    // Smooth doubling every 3000 score
+    // Smooth speed doubling every 3000 score
     const tier = Math.floor(s.score / 3000);
     const tierStart = tier * 3000;
     const progressInTier = Math.min(1, (s.score - tierStart) / 600);
     const prevMult = Math.pow(2, Math.max(0, tier - 1));
     const currMult = Math.pow(2, tier);
     const mult = tier === 0 ? 1 : prevMult + (currMult - prevMult) * progressInTier;
-    const targetSpeed = Math.min(22, s.baseSpeed * mult);
+    const targetSpeed = Math.min(20, s.baseSpeed * mult);
     s.speed += (targetSpeed - s.speed) * Math.min(1, 0.04 * dt);
 
     s.scoreFloat += 1.9 * (s.speed / s.baseSpeed) * dt;
@@ -323,15 +262,16 @@
       scoreEl.textContent = `SCORE ${s.score}`;
     }
 
-    const gap = Math.max(134, Math.min(176, groundY * 0.29));
-    const pipeW = 64;
-    const pipeSpacing = Math.max(250, 228 + s.speed * 14);
+    // Wide middle gap for enjoyable flow
+    const gap = Math.max(150, Math.min(194, groundY * 0.33));
+    const pipeW = 70;
+    const pipeSpacing = Math.max(255, 232 + s.speed * 13);
 
     s.spawnDist += s.speed * dt;
     if (s.spawnDist >= pipeSpacing) {
       s.spawnDist = 0;
-      const topH = 68 + Math.random() * Math.max(85, groundY - gap - 165);
-      s.pipes.push({ x: w + 18, topH, gap, passed: false });
+      const topH = 56 + Math.random() * Math.max(70, groundY - gap - 132);
+      s.pipes.push({ x: w + 20, topH, gap, passed: false });
     }
 
     const r = 13;
@@ -349,178 +289,222 @@
         return;
       }
     }
-    s.pipes = s.pipes.filter((p) => p.x > -96);
+    s.pipes = s.pipes.filter((p) => p.x > -100);
 
     if (s.heliY + r >= groundY || s.heliY - r <= 0) {
       triggerCrash();
     }
   }
 
-  function drawCleanSun(ctx, w) {
-    const sx = w - 76;
-    const sy = 162;
-    const glow = ctx.createRadialGradient(sx, sy, 10, sx, sy, 88);
-    glow.addColorStop(0, "rgba(255, 240, 170, 0.92)");
-    glow.addColorStop(0.45, "rgba(251, 191, 36, 0.28)");
-    glow.addColorStop(1, "rgba(251, 191, 36, 0)");
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(sx, sy, 88, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#fde68a";
-    ctx.beginPath();
-    ctx.arc(sx, sy, 23, 0, Math.PI * 2);
-    ctx.fill();
+  function drawPixelClouds(ctx, w, groundY, offset) {
+    ctx.fillStyle = "#eaf9f7";
+    for (let x = -offset; x < w + 260; x += 240) {
+      const cy = groundY - 124;
+      ctx.fillRect(x, cy, 48, 80);
+      ctx.fillRect(x + 28, cy - 22, 60, 102);
+      ctx.fillRect(x + 76, cy - 6, 52, 86);
+      ctx.fillRect(x + 124, cy - 26, 68, 106);
+      ctx.fillRect(x + 186, cy + 4, 58, 76);
+    }
   }
 
-  function drawFluffyCloud(ctx, c) {
-    ctx.save();
-    ctx.translate(c.x, c.y);
-    ctx.scale(c.s, c.s);
-    ctx.fillStyle = "rgba(186, 224, 236, 0.72)";
-    ctx.beginPath();
-    ctx.roundRect(-34, 6, 104, 22, 11);
-    ctx.fill();
-
-    ctx.fillStyle = "#f8fafc";
-    ctx.beginPath();
-    ctx.arc(-16, 6, 18, 0, Math.PI * 2);
-    ctx.arc(6, -6, 25, 0, Math.PI * 2);
-    ctx.arc(32, -2, 21, 0, Math.PI * 2);
-    ctx.arc(52, 8, 15, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawCity(ctx, buildings, groundY) {
-    for (const b of buildings) {
-      const by = groundY - b.h;
-      ctx.fillStyle = b.hue;
-      ctx.beginPath();
-      ctx.roundRect(b.x, by, b.w, b.h, [6, 6, 0, 0]);
-      ctx.fill();
-
-      if (b.roof === 1) {
-        ctx.fillStyle = "#38687d";
-        ctx.fillRect(b.x + b.w * 0.25, by - 8, b.w * 0.5, 8);
-      } else if (b.roof === 2) {
-        ctx.strokeStyle = "#e2e8f0";
+  function drawCitySilhouette(ctx, w, groundY, offset) {
+    for (let base = -offset; base < w + 280; base += 260) {
+      const buildings = [
+        { dx: 0, bw: 44, bh: 74 },
+        { dx: 50, bw: 36, bh: 92 },
+        { dx: 92, bw: 48, bh: 68 },
+        { dx: 146, bw: 40, bh: 88 },
+        { dx: 192, bw: 56, bh: 72 }
+      ];
+      for (const b of buildings) {
+        const bx = base + b.dx;
+        const by = groundY - b.bh - 18;
+        ctx.fillStyle = "#dff7f4";
+        ctx.fillRect(bx, by, b.bw, b.bh);
+        ctx.strokeStyle = "#8ed2d6";
         ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(b.x + b.w * 0.5, by);
-        ctx.lineTo(b.x + b.w * 0.5, by - 22);
-        ctx.stroke();
-      }
+        ctx.strokeRect(bx, by, b.bw, b.bh);
 
-      ctx.fillStyle = "rgba(254, 249, 195, 0.65)";
-      for (let wy = by + 12; wy < groundY - 16; wy += 16) {
-        for (let wx = b.x + 8; wx < b.x + b.w - 12; wx += 14) {
-          if (((wx + wy) % 4) !== 0) ctx.fillRect(wx, wy, 6, 8);
+        ctx.fillStyle = "#a9dfe2";
+        for (let wy = by + 10; wy < groundY - 30; wy += 16) {
+          for (let wx = bx + 7; wx < bx + b.bw - 9; wx += 13) {
+            ctx.fillRect(wx, wy, 7, 10);
+          }
         }
       }
+    }
+  }
+
+  function drawBushesAndField(ctx, w, groundY, offset) {
+    // Bushes layer
+    ctx.fillStyle = "#76c959";
+    for (let x = -offset; x < w + 80; x += 48) {
+      ctx.beginPath();
+      ctx.arc(x + 24, groundY - 18, 22, Math.PI, 0);
+      ctx.fill();
+    }
+    ctx.fillRect(0, groundY - 22, w, 22);
+
+    // Light green grass field strip
+    ctx.fillStyle = "#95d96c";
+    ctx.fillRect(0, groundY - 10, w, 10);
+  }
+
+  function drawGround(ctx, w, h, groundY, offset) {
+    const bottomDockTop = h - 112;
+
+    // Bright green grass border on top of ground
+    ctx.fillStyle = "#59b527";
+    ctx.fillRect(0, groundY, w, 14);
+    ctx.strokeStyle = "#141815";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    ctx.lineTo(w, groundY);
+    ctx.moveTo(0, groundY + 14);
+    ctx.lineTo(w, groundY + 14);
+    ctx.stroke();
+
+    // Brown dirt with wavy wood texture
+    ctx.fillStyle = "#c19257";
+    ctx.fillRect(0, groundY + 14, w, bottomDockTop - (groundY + 14));
+
+    ctx.strokeStyle = "#8a5f2b";
+    ctx.lineWidth = 2.5;
+    for (let row = 0; row < 2; row++) {
+      const y = groundY + 30 + row * 18;
+      ctx.beginPath();
+      for (let x = -offset; x < w + 64; x += 48) {
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x + 24, y + (row % 2 === 0 ? 7 : -6), x + 48, y);
+      }
+      ctx.stroke();
+    }
+
+    // Sandy beige strip at very bottom above bet bar
+    const sandY = bottomDockTop - 22;
+    ctx.fillStyle = "#f4e6b8";
+    ctx.fillRect(0, sandY, w, 22);
+    ctx.fillStyle = "#d9c287";
+    for (let x = -offset; x < w + 48; x += 48) {
+      ctx.fillRect(x + 8, sandY + 8, 16, 4);
+      ctx.fillRect(x + 28, sandY + 14, 12, 3);
     }
   }
 
   function drawPipe(ctx, x, y, w, h, isTop) {
     if (h <= 0) return;
     const grad = ctx.createLinearGradient(x, 0, x + w, 0);
-    grad.addColorStop(0, "#1f4d13");
-    grad.addColorStop(0.26, "#65bd24");
-    grad.addColorStop(0.52, "#b8ea5b");
-    grad.addColorStop(0.8, "#478d18");
-    grad.addColorStop(1, "#17390d");
+    grad.addColorStop(0, "#7ea92d");
+    grad.addColorStop(0.28, "#d7ef86");
+    grad.addColorStop(0.58, "#8cc43e");
+    grad.addColorStop(1, "#5c8822");
+
     ctx.fillStyle = grad;
     ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = "#122b0a";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#111611";
+    ctx.lineWidth = 2.5;
     ctx.strokeRect(x, y, w, h);
 
+    // Pipe lip/cap
     const capH = 22;
-    const capX = x - 5;
-    const capW = w + 10;
+    const capX = x - 4;
+    const capW = w + 8;
     const capY = isTop ? y + h - capH : y;
     const capGrad = ctx.createLinearGradient(capX, 0, capX + capW, 0);
-    capGrad.addColorStop(0, "#1b4510");
-    capGrad.addColorStop(0.25, "#77cf2d");
-    capGrad.addColorStop(0.52, "#f5d388");
-    capGrad.addColorStop(0.8, "#4f961b");
-    capGrad.addColorStop(1, "#13300a");
+    capGrad.addColorStop(0, "#6f9926");
+    capGrad.addColorStop(0.3, "#e4f6a1");
+    capGrad.addColorStop(0.65, "#8cc43e");
+    capGrad.addColorStop(1, "#4f771c");
+
     ctx.fillStyle = capGrad;
-    ctx.beginPath();
-    ctx.roundRect(capX, capY, capW, capH, 5);
-    ctx.fill();
-    ctx.strokeStyle = "#122b0a";
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    ctx.fillRect(capX, capY, capW, capH);
+    ctx.strokeStyle = "#111611";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(capX, capY, capW, capH);
   }
 
-  function drawHelicopter(ctx, s) {
-    const tilt = s.over ? 0.42 : Math.max(-0.28, Math.min(0.35, s.vy * 0.042));
+  function drawCartoonHelicopter(ctx, s) {
+    const tilt = s.over ? 0.45 : Math.max(-0.26, Math.min(0.34, s.vy * 0.042));
     ctx.save();
     ctx.translate(s.heliX, s.heliY);
     ctx.rotate(tilt);
 
-    ctx.fillStyle = "#b91c1c";
+    // Tail boom (matches yellow/green theme)
+    ctx.fillStyle = "#facc15";
     ctx.beginPath();
-    ctx.moveTo(-12, -2);
-    ctx.lineTo(-32, -6);
-    ctx.lineTo(-32, 3);
-    ctx.lineTo(-12, 4);
+    ctx.moveTo(-10, -2);
+    ctx.lineTo(-30, -5);
+    ctx.lineTo(-30, 3);
+    ctx.lineTo(-10, 5);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = "#090c12";
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-
-    ctx.save();
-    ctx.translate(-32, -2);
-    ctx.rotate(s.rotorPhase * 1.4);
-    ctx.fillStyle = "#fde68a";
-    ctx.fillRect(-2, -9, 4, 18);
-    ctx.restore();
-
-    ctx.strokeStyle = "#e2e8f0";
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(-14, 14);
-    ctx.lineTo(18, 14);
-    ctx.moveTo(-6, 9);
-    ctx.lineTo(-6, 14);
-    ctx.moveTo(10, 9);
-    ctx.lineTo(10, 14);
-    ctx.stroke();
-
-    const bodyGrad = ctx.createLinearGradient(0, -13, 0, 12);
-    bodyGrad.addColorStop(0, "#fde68a");
-    bodyGrad.addColorStop(0.45, "#e11d48");
-    bodyGrad.addColorStop(1, "#881337");
-    ctx.fillStyle = bodyGrad;
-    ctx.beginPath();
-    ctx.ellipse(3, 0, 19, 12.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#090c12";
+    ctx.strokeStyle = "#111611";
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = "#38bdf8";
+    // Green tail fin + spinning tail rotor
+    ctx.fillStyle = "#16a34a";
     ctx.beginPath();
-    ctx.ellipse(11, -2, 7.5, 6.5, 0, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.moveTo(-27, -5);
+    ctx.lineTo(-34, -12);
+    ctx.lineTo(-29, -1);
+    ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = "#090c12";
-    ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    ctx.fillStyle = "#cbd5e1";
-    ctx.fillRect(1, -18, 4, 6);
+    ctx.save();
+    ctx.translate(-31, -2);
+    ctx.rotate(s.rotorPhase * 1.4);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(-1.5, -8, 3, 16);
+    ctx.strokeRect(-1.5, -8, 3, 16);
+    ctx.restore();
+
+    // Landing skids
+    ctx.strokeStyle = "#111611";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-12, 15);
+    ctx.lineTo(17, 15);
+    ctx.moveTo(-5, 10);
+    ctx.lineTo(-5, 15);
+    ctx.moveTo(9, 10);
+    ctx.lineTo(9, 15);
+    ctx.stroke();
+
+    // Main yellow cartoon body
+    ctx.fillStyle = "#facc15";
+    ctx.beginPath();
+    ctx.ellipse(3, 0, 18, 12.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#111611";
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Green cap / stripe on top
+    ctx.fillStyle = "#16a34a";
+    ctx.beginPath();
+    ctx.ellipse(2, -7.5, 12, 5.5, 0, Math.PI, 0);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cockpit window
+    ctx.fillStyle = "#a5f3fc";
+    ctx.beginPath();
+    ctx.ellipse(11, -1, 7.5, 6.2, 0, -Math.PI * 0.52, Math.PI * 0.52);
+    ctx.fill();
+    ctx.stroke();
+
+    // Top rotor mast + flat spinning blades
+    ctx.fillStyle = "#111611";
+    ctx.fillRect(1, -19, 4, 7);
     if (!s.over) {
-      const span = 24 * Math.abs(Math.cos(s.rotorPhase));
-      ctx.strokeStyle = "#fef3c7";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(3 - span, -18);
-      ctx.lineTo(3 + span, -18);
-      ctx.stroke();
+      const span = 26 * Math.abs(Math.cos(s.rotorPhase));
+      ctx.fillStyle = "#15803d";
+      ctx.fillRect(3 - span, -21, span * 2, 4);
+      ctx.strokeRect(3 - span, -21, span * 2, 4);
     }
 
     ctx.restore();
@@ -531,6 +515,9 @@
       ctx.rotate(d.rot);
       ctx.fillStyle = d.color;
       ctx.fillRect(-d.len * 0.5, -2.5, d.len, 5);
+      ctx.strokeStyle = "#111611";
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(-d.len * 0.5, -2.5, d.len, 5);
       ctx.restore();
     }
   }
@@ -548,50 +535,40 @@
 
     stepSky(w, h, dt);
 
-    const groundY = h - 134;
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
-    skyGrad.addColorStop(0, "#0ea5e9");
-    skyGrad.addColorStop(0.55, "#67e8f9");
-    skyGrad.addColorStop(1, "#e0f2fe");
-    ctx.fillStyle = skyGrad;
+    const groundY = h - 196;
+
+    // Bright turquoise blue sky
+    ctx.fillStyle = "#35a9ba";
     ctx.fillRect(0, 0, w, groundY);
 
-    drawCleanSun(ctx, w);
-    for (const c of s.scenery.clouds) drawFluffyCloud(ctx, c);
-    drawCity(ctx, s.scenery.buildings, groundY);
+    drawPixelClouds(ctx, w, groundY, s.cloudOffset);
+    drawCitySilhouette(ctx, w, groundY, s.bgOffset);
+    drawBushesAndField(ctx, w, groundY, s.bgOffset);
 
     for (const p of s.pipes) {
-      drawPipe(ctx, p.x, 0, 64, p.topH, true);
-      drawPipe(ctx, p.x, p.topH + p.gap, 64, groundY - (p.topH + p.gap), false);
+      drawPipe(ctx, p.x, 0, 70, p.topH, true);
+      drawPipe(ctx, p.x, p.topH + p.gap, 70, groundY - (p.topH + p.gap), false);
     }
 
-    ctx.fillStyle = "#cdb87d";
-    ctx.fillRect(0, groundY + 14, w, h - (groundY + 14));
-    ctx.fillStyle = "#4fa321";
-    ctx.fillRect(0, groundY, w, 14);
-    ctx.fillStyle = "#84cc16";
-    for (let gx = -32 + s.scenery.groundOffset; gx < w + 32; gx += 32) {
-      ctx.fillRect(gx, groundY + 2, 17, 10);
-    }
-
-    drawHelicopter(ctx, s);
+    drawGround(ctx, w, h, groundY, s.groundOffset);
+    drawCartoonHelicopter(ctx, s);
 
     if (s.over) {
-      ctx.fillStyle = "rgba(12,15,21,0.82)";
+      ctx.fillStyle = "rgba(12,15,21,0.84)";
       ctx.beginPath();
-      ctx.roundRect(w * 0.5 - 152, h * 0.41, 304, 102, 16);
+      ctx.roundRect(w * 0.5 - 148, h * 0.38, 296, 100, 16);
       ctx.fill();
       ctx.strokeStyle = "#f5d388";
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 2;
       ctx.stroke();
 
       ctx.fillStyle = "#f5d388";
       ctx.font = "900 22px system-ui,sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("OUT", w * 0.5, h * 0.41 + 38);
+      ctx.fillText("OUT", w * 0.5, h * 0.38 + 38);
       ctx.fillStyle = "#ffffff";
       ctx.font = "700 13.5px system-ui,sans-serif";
-      ctx.fillText(`Score: ${s.score} • Tap to Retry`, w * 0.5, h * 0.41 + 72);
+      ctx.fillText(`Score: ${s.score} • Tap to Retry`, w * 0.5, h * 0.38 + 72);
     }
 
     skyRaf = requestAnimationFrame(drawSky);
