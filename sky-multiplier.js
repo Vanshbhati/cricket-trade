@@ -2,8 +2,8 @@
   const DEMO_BAL_KEY = "w2e_demo_bal";
   const TEST_DEFAULT_BAL = 1000;
   const PIPE_W = 38;
-  const DOCK_H = 116;
-  const GROUND_OFFSET = 116;
+  const DOCK_H = 112;
+  const GROUND_OFFSET = 122;
   const FIXED_STEP = 1 / 60;
 
   let skyRaf = null;
@@ -11,11 +11,18 @@
   let accumulator = 0;
   let skyState = null;
   let overlayEl = null;
+  let unavailableEl = null;
   let canvasEl = null;
   let balEl = null;
   let scoreEl = null;
   let halfBtn = null;
   let allBtn = null;
+
+  let viewW = 390;
+  let viewH = 844;
+  let pipeBodyGrad = null;
+  let pipeCapGrad = null;
+  let pipeGradW = 0;
 
   // Web Audio synthesizer: loud continuous helicopter rotor + crash SFX
   let audioCtx = null;
@@ -27,6 +34,14 @@
   let rotorFilter = null;
   let rotorGain = null;
   let rotorActive = false;
+
+  function isMobileDevice() {
+    const ua = navigator.userAgent || "";
+    const uaMobile = /Android|iPhone|iPad|iPod|Mobile|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+    const smallScreen = Math.min(window.innerWidth, window.innerHeight) <= 640 && window.innerWidth <= 900;
+    const coarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    return uaMobile || (coarsePointer && smallScreen);
+  }
 
   function ensureAudio() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -51,6 +66,7 @@
   }
 
   function startRotorSound() {
+    if (!isMobileDevice()) return;
     const ctx = ensureAudio();
     if (!ctx) return;
 
@@ -72,7 +88,6 @@
     rotorGain.gain.setValueAtTime(0.01, now);
     rotorGain.gain.setTargetAtTime(0.24, now, 0.05);
 
-    // Chop-chop blade modulation
     rotorChopOsc = ctx.createOscillator();
     rotorChopOsc.type = "sine";
     rotorChopOsc.frequency.setValueAtTime(13.5, now);
@@ -235,36 +250,51 @@
     overlayEl = document.createElement("div");
     overlayEl.id = "skyFullscreen";
     overlayEl.style.cssText = [
-      "position:fixed;inset:0;z-index:999;display:none;",
+      "position:fixed;inset:0;width:100vw;height:100dvh;z-index:999;display:none;",
       "background:#35a9ba;overflow:hidden;touch-action:none;user-select:none;"
     ].join("");
 
     overlayEl.innerHTML = `
       <canvas id="skyCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;"></canvas>
 
-      <div style="position:absolute;top:14px;left:14px;right:14px;z-index:10;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;">
+      <div id="skyHudLayer" style="position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;z-index:10;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;">
         <button id="skyExitBtn" type="button" style="pointer-events:auto;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#ffffff;border:2px solid #0c0f15;border-radius:12px;padding:9px 16px;font-weight:900;font-size:12.5px;letter-spacing:0.8px;box-shadow:0 4px 0 rgba(0,0,0,0.28);cursor:pointer;">EXIT</button>
 
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
-          <div id="skyBalHud" style="background:#0c0f15;color:#f5d388;border:2px solid #dca943;border-radius:12px;padding:7px 14px;font-weight:900;font-size:13px;letter-spacing:0.6px;font-variant-numeric:tabular-nums;">BAL 1000</div>
-          <div id="skyScoreHud" style="background:rgba(12,15,21,0.82);color:#ffffff;border:2px solid rgba(255,255,255,0.28);border-radius:10px;padding:5px 12px;font-weight:800;font-size:13px;letter-spacing:0.6px;font-variant-numeric:tabular-nums;">SCORE 0</div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+          <div id="skyBalHud" style="background:#0c0f15;color:#f5d388;border:2px solid #dca943;border-radius:12px;padding:6px 13px;font-weight:900;font-size:12.5px;letter-spacing:0.6px;font-variant-numeric:tabular-nums;">BAL 1000</div>
+          <div id="skyScoreHud" style="background:rgba(12,15,21,0.85);color:#ffffff;border:2px solid rgba(255,255,255,0.28);border-radius:10px;padding:4px 11px;font-weight:800;font-size:12.5px;letter-spacing:0.6px;font-variant-numeric:tabular-nums;">SCORE 0</div>
+          <div id="skyMinWinHud" style="background:rgba(12,15,21,0.9);color:#fde68a;border:1.5px solid rgba(245,211,136,0.75);border-radius:8px;padding:3px 9px;font-weight:800;font-size:10px;letter-spacing:0.5px;white-space:nowrap;">MINIMUM WIN 10K SCORE</div>
         </div>
       </div>
 
-      <div style="position:absolute;left:0;right:0;bottom:0;height:${DOCK_H}px;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:9px 10px 11px;background:#0c0f15;border-top:2px solid rgba(245,211,136,0.45);">
-        <button id="skyHalfBetBtn" type="button" style="width:100%;height:100%;border-radius:15px;border:2px solid #fde68a;background:linear-gradient(180deg,#fbbf24,#b45309);color:#0c0f15;font-weight:900;font-size:17.5px;letter-spacing:1px;box-shadow:0 5px 0 rgba(120,53,15,0.55);cursor:pointer;">HALF BET</button>
-        <button id="skyAllInBtn" type="button" style="width:100%;height:100%;border-radius:15px;border:2px solid #fecaca;background:linear-gradient(180deg,#f43f5e,#881337);color:#ffffff;font-weight:900;font-size:17.5px;letter-spacing:1px;box-shadow:0 5px 0 rgba(136,19,55,0.55);cursor:pointer;">ALL IN</button>
+      <div id="skyDockLayer" style="position:absolute;left:0;right:0;bottom:0;height:calc(${DOCK_H}px + env(safe-area-inset-bottom));padding:8px 10px calc(10px + env(safe-area-inset-bottom));z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#0c0f15;border-top:2px solid rgba(245,211,136,0.45);">
+        <button id="skyHalfBetBtn" type="button" style="width:100%;height:100%;border-radius:15px;border:2px solid #fde68a;background:linear-gradient(180deg,#fbbf24,#b45309);color:#0c0f15;font-weight:900;font-size:17px;letter-spacing:1px;box-shadow:0 5px 0 rgba(120,53,15,0.55);cursor:pointer;">HALF BET</button>
+        <button id="skyAllInBtn" type="button" style="width:100%;height:100%;border-radius:15px;border:2px solid #fecaca;background:linear-gradient(180deg,#f43f5e,#881337);color:#ffffff;font-weight:900;font-size:17px;letter-spacing:1px;box-shadow:0 5px 0 rgba(136,19,55,0.55);cursor:pointer;">ALL IN</button>
+      </div>
+
+      <div id="skyUnavailableBox" style="display:none;position:absolute;inset:0;z-index:25;background:#0c0f15;color:#ffffff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:14px;">
+        <div style="background:#181e29;border:2px solid #dca943;border-radius:18px;padding:24px 26px;max-width:360px;width:100%;">
+          <div style="color:#f5d388;font-weight:900;font-size:19px;letter-spacing:1px;margin-bottom:8px;">GAME UNAVAILABLE</div>
+          <div style="color:#cbd5e1;font-size:13.5px;line-height:1.5;margin-bottom:18px;">Sky Multiplier is available on mobile devices only.</div>
+          <button id="skyUnavailExitBtn" type="button" style="background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;border:2px solid #0c0f15;border-radius:12px;padding:10px 20px;font-weight:900;font-size:13px;cursor:pointer;">CLOSE</button>
+        </div>
       </div>
     `;
 
     document.body.appendChild(overlayEl);
     canvasEl = overlayEl.querySelector("#skyCanvas");
+    unavailableEl = overlayEl.querySelector("#skyUnavailableBox");
     balEl = overlayEl.querySelector("#skyBalHud");
     scoreEl = overlayEl.querySelector("#skyScoreHud");
     halfBtn = overlayEl.querySelector("#skyHalfBetBtn");
     allBtn = overlayEl.querySelector("#skyAllInBtn");
 
     overlayEl.querySelector("#skyExitBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeSkyGame();
+    });
+
+    overlayEl.querySelector("#skyUnavailExitBtn").addEventListener("click", (e) => {
       e.stopPropagation();
       closeSkyGame();
     });
@@ -285,24 +315,67 @@
     });
 
     window.addEventListener("keydown", (e) => {
-      if (overlayEl && overlayEl.style.display === "block" && e.code === "Space") {
+      if (overlayEl && overlayEl.style.display === "block" && isMobileDevice() && e.code === "Space") {
         e.preventDefault();
         liftHeli();
       }
     });
 
-    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("resize", () => {
+      if (!overlayEl || overlayEl.style.display === "none") return;
+      syncMobileGate();
+      resizeCanvas();
+    });
+  }
+
+  function syncMobileGate() {
+    if (!overlayEl || !unavailableEl) return;
+    const mobile = isMobileDevice();
+    const hud = overlayEl.querySelector("#skyHudLayer");
+    const dock = overlayEl.querySelector("#skyDockLayer");
+    if (!mobile) {
+      stopRotorSound();
+      unavailableEl.style.display = "flex";
+      if (hud) hud.style.display = "none";
+      if (dock) dock.style.display = "none";
+      if (canvasEl) canvasEl.style.display = "none";
+    } else {
+      unavailableEl.style.display = "none";
+      if (hud) hud.style.display = "flex";
+      if (dock) dock.style.display = "grid";
+      if (canvasEl) canvasEl.style.display = "block";
+    }
   }
 
   function resizeCanvas() {
     if (!canvasEl || !overlayEl || overlayEl.style.display === "none") return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    canvasEl.width = Math.floor(w * dpr);
-    canvasEl.height = Math.floor(h * dpr);
+    const vv = window.visualViewport;
+    viewW = Math.max(280, Math.round(vv ? vv.width : window.innerWidth));
+    viewH = Math.max(460, Math.round(vv ? vv.height : window.innerHeight));
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvasEl.width = Math.floor(viewW * dpr);
+    canvasEl.height = Math.floor(viewH * dpr);
     const ctx = canvasEl.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (pipeGradW !== PIPE_W) {
+      pipeBodyGrad = ctx.createLinearGradient(0, 0, PIPE_W, 0);
+      pipeBodyGrad.addColorStop(0, "#5c8822");
+      pipeBodyGrad.addColorStop(0.26, "#9bd644");
+      pipeBodyGrad.addColorStop(0.55, "#d7ef86");
+      pipeBodyGrad.addColorStop(0.82, "#78b531");
+      pipeBodyGrad.addColorStop(1, "#456b17");
+
+      const capW = PIPE_W + 8;
+      pipeCapGrad = ctx.createLinearGradient(0, 0, capW, 0);
+      pipeCapGrad.addColorStop(0, "#4f771c");
+      pipeCapGrad.addColorStop(0.28, "#a6e04b");
+      pipeCapGrad.addColorStop(0.58, "#e4f6a1");
+      pipeCapGrad.addColorStop(0.84, "#6aa829");
+      pipeCapGrad.addColorStop(1, "#3c5e13");
+      pipeGradW = PIPE_W;
+    }
   }
 
   function setScrollLock(locked) {
@@ -315,7 +388,7 @@
   }
 
   function startTestRound(mode) {
-    if (!skyState) return;
+    if (!skyState || !isMobileDevice()) return;
     ensureAudio();
     if (skyState.over) {
       openSkyGame(true);
@@ -329,9 +402,9 @@
 
   function spawnDebris(x, y) {
     return [
-      { x: x - 4, y: y - 14, vx: -4.2, vy: -5.2, rot: -0.2, vr: -0.25, len: 22, color: "#15803d" },
-      { x: x + 6, y: y - 12, vx: 3.6, vy: -4.5, rot: 0.3, vr: 0.22, len: 18, color: "#facc15" },
-      { x: x - 14, y: y + 2, vx: -2.8, vy: -3.1, rot: 0.4, vr: 0.16, len: 12, color: "#f59e0b" }
+      { x: x - 4, y: y - 14, vx: -4.2, vy: -5.2, rot: -0.2, vr: -0.25, len: 22, color: "#dc2626" },
+      { x: x + 6, y: y - 12, vx: 3.6, vy: -4.5, rot: 0.3, vr: 0.22, len: 18, color: "#f59e0b" },
+      { x: x - 14, y: y + 2, vx: -2.8, vy: -3.1, rot: 0.4, vr: 0.16, len: 12, color: "#1e293b" }
     ];
   }
 
@@ -344,11 +417,12 @@
 
     overlayEl.style.display = "block";
     setScrollLock(true);
+    syncMobileGate();
     resizeCanvas();
 
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const groundY = h - GROUND_OFFSET;
+    if (!isMobileDevice()) return;
+
+    const groundY = viewH - GROUND_OFFSET;
     const bal = readBalance();
     writeBalance(bal);
 
@@ -359,7 +433,7 @@
       bet: 0,
       scoreFloat: 0,
       score: 0,
-      heliX: Math.min(110, w * 0.25),
+      heliX: Math.min(108, viewW * 0.25),
       heliY: groundY * 0.46,
       vy: autoStart ? -2.0 : 0,
       rotorPhase: 0,
@@ -389,7 +463,7 @@
   }
 
   function liftHeli() {
-    if (!skyState) return;
+    if (!skyState || !isMobileDevice()) return;
     ensureAudio();
     if (skyState.over) {
       openSkyGame(true);
@@ -566,64 +640,40 @@
     }
   }
 
-  function drawGround(ctx, w, h, groundY, offset) {
+  function drawGround(ctx, w, h, groundY) {
     const bottomDockTop = h - DOCK_H;
+    const stripH = Math.max(0, bottomDockTop - groundY);
+    if (stripH <= 0) return;
 
-    ctx.fillStyle = "#56b326";
-    ctx.fillRect(0, groundY - 2, w, 10);
-
-    ctx.fillStyle = "#8ce043";
-    for (let x = -offset; x < w + 36; x += 36) {
-      ctx.fillRect(x, groundY - 2, 20, 4);
-    }
+    // Normal solid brown ground strip
+    ctx.fillStyle = "#9c6638";
+    ctx.fillRect(0, groundY, w, stripH);
 
     ctx.strokeStyle = "#111611";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(0, groundY - 2);
-    ctx.lineTo(w, groundY - 2);
-    ctx.moveTo(0, groundY + 8);
-    ctx.lineTo(w, groundY + 8);
+    ctx.moveTo(0, groundY);
+    ctx.lineTo(w, groundY);
     ctx.stroke();
-
-    if (bottomDockTop > groundY + 8) {
-      ctx.fillStyle = "#b88a50";
-      ctx.fillRect(0, groundY + 8, w, bottomDockTop - (groundY + 8));
-    }
   }
 
-  // Plain, clean pipe without rivets or gold stripes
   function drawPipe(ctx, x, y, w, h, isTop) {
     if (h <= 0) return;
-    const grad = ctx.createLinearGradient(x, 0, x + w, 0);
-    grad.addColorStop(0, "#5c8822");
-    grad.addColorStop(0.26, "#9bd644");
-    grad.addColorStop(0.55, "#d7ef86");
-    grad.addColorStop(0.82, "#78b531");
-    grad.addColorStop(1, "#456b17");
-
-    ctx.fillStyle = grad;
-    ctx.fillRect(x, y, w, h);
+    ctx.save();
+    ctx.translate(x, 0);
+    ctx.fillStyle = pipeBodyGrad;
+    ctx.fillRect(0, y, w, h);
     ctx.strokeStyle = "#111611";
     ctx.lineWidth = 2.4;
-    ctx.strokeRect(x, y, w, h);
+    ctx.strokeRect(0, y, w, h);
 
     const capH = 18;
-    const capX = x - 4;
     const capW = w + 8;
     const capY = isTop ? y + h - capH : y;
-    const capGrad = ctx.createLinearGradient(capX, 0, capX + capW, 0);
-    capGrad.addColorStop(0, "#4f771c");
-    capGrad.addColorStop(0.28, "#a6e04b");
-    capGrad.addColorStop(0.58, "#e4f6a1");
-    capGrad.addColorStop(0.84, "#6aa829");
-    capGrad.addColorStop(1, "#3c5e13");
-
-    ctx.fillStyle = capGrad;
-    ctx.fillRect(capX, capY, capW, capH);
-    ctx.strokeStyle = "#111611";
-    ctx.lineWidth = 2.4;
-    ctx.strokeRect(capX, capY, capW, capH);
+    ctx.fillStyle = pipeCapGrad;
+    ctx.fillRect(-4, capY, capW, capH);
+    ctx.strokeRect(-4, capY, capW, capH);
+    ctx.restore();
   }
 
   function drawCartoonHelicopter(ctx, s) {
@@ -632,10 +682,8 @@
     ctx.translate(s.heliX, s.heliY);
     ctx.rotate(tilt);
 
-    const tailGrad = ctx.createLinearGradient(-32, -5, -10, 5);
-    tailGrad.addColorStop(0, "#15803d");
-    tailGrad.addColorStop(1, "#facc15");
-    ctx.fillStyle = tailGrad;
+    // Tail boom (crimson + dark slate)
+    ctx.fillStyle = "#dc2626";
     ctx.beginPath();
     ctx.moveTo(-10, -3);
     ctx.lineTo(-32, -6);
@@ -647,6 +695,7 @@
     ctx.lineWidth = 2;
     ctx.stroke();
 
+    // Gold tail fin + rotor
     ctx.fillStyle = "#f59e0b";
     ctx.beginPath();
     ctx.moveTo(-28, -5);
@@ -659,11 +708,12 @@
     ctx.save();
     ctx.translate(-32, -2);
     ctx.rotate(s.rotorPhase * 1.5);
-    ctx.fillStyle = "#fef08a";
+    ctx.fillStyle = "#fde68a";
     ctx.fillRect(-1.6, -9, 3.2, 18);
     ctx.restore();
 
-    ctx.strokeStyle = "#111611";
+    // Dark slate landing skids
+    ctx.strokeStyle = "#0f172a";
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     ctx.moveTo(-14, 15);
@@ -674,11 +724,8 @@
     ctx.lineTo(10, 15);
     ctx.stroke();
 
-    const bodyGrad = ctx.createLinearGradient(0, -14, 0, 14);
-    bodyGrad.addColorStop(0, "#fef08a");
-    bodyGrad.addColorStop(0.45, "#eab308");
-    bodyGrad.addColorStop(1, "#a16207");
-    ctx.fillStyle = bodyGrad;
+    // Main body: crimson red with gold trim
+    ctx.fillStyle = "#ef4444";
     ctx.beginPath();
     ctx.ellipse(3, 0, 19.5, 13, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -686,31 +733,29 @@
     ctx.lineWidth = 2.4;
     ctx.stroke();
 
-    ctx.fillStyle = "#16a34a";
+    ctx.fillStyle = "#f59e0b";
     ctx.beginPath();
-    ctx.roundRect(-12, -2, 16, 5, 2.5);
+    ctx.roundRect(-12, -2.5, 16, 5, 2.5);
     ctx.fill();
 
-    const glassGrad = ctx.createLinearGradient(8, -8, 20, 6);
-    glassGrad.addColorStop(0, "#e0f2fe");
-    glassGrad.addColorStop(0.55, "#38bdf8");
-    glassGrad.addColorStop(1, "#0369a1");
-    ctx.fillStyle = glassGrad;
+    // Ice-blue cockpit canopy
+    ctx.fillStyle = "#7dd3fc";
     ctx.beginPath();
     ctx.ellipse(12, -1, 7.8, 6.4, 0, -Math.PI * 0.54, Math.PI * 0.54);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "#111611";
+    // Rotor mast + blades
+    ctx.fillStyle = "#0f172a";
     ctx.fillRect(1, -19, 4, 7);
     if (!s.over) {
       const span = 27 * Math.abs(Math.cos(s.rotorPhase));
-      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      ctx.fillStyle = "rgba(255,255,255,0.24)";
       ctx.beginPath();
       ctx.ellipse(3, -19, 27, 3.2, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "#15803d";
+      ctx.fillStyle = "#f59e0b";
       ctx.fillRect(3 - span, -21, Math.max(4, span * 2), 4);
       ctx.strokeRect(3 - span, -21, Math.max(4, span * 2), 4);
     }
@@ -731,20 +776,23 @@
   }
 
   function drawSky(ts) {
-    if (!skyState || !canvasEl) return;
+    if (!skyState || !canvasEl || !isMobileDevice()) return;
     if (!lastTs) lastTs = ts;
     const frameSec = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
     lastTs = ts;
     accumulator += frameSec;
 
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const w = viewW;
+    const h = viewH;
     const groundY = h - GROUND_OFFSET;
 
-    while (accumulator >= FIXED_STEP) {
+    let steps = 0;
+    while (accumulator >= FIXED_STEP && steps < 3) {
       stepSky(w, h);
       accumulator -= FIXED_STEP;
+      steps++;
     }
+    if (steps === 3) accumulator = 0;
 
     const ctx = canvasEl.getContext("2d");
     const s = skyState;
@@ -760,7 +808,7 @@
       drawPipe(ctx, p.x, p.topH + p.gap, PIPE_W, groundY - (p.topH + p.gap), false);
     }
 
-    drawGround(ctx, w, h, groundY, s.groundOffset);
+    drawGround(ctx, w, h, groundY);
     drawCartoonHelicopter(ctx, s);
 
     if (s.over) {
