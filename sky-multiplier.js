@@ -1,9 +1,9 @@
 (() => {
   const DEMO_BAL_KEY = "w2e_demo_bal";
   const TEST_DEFAULT_BAL = 1000;
-  const PIPE_W = 38; // 30% slimmer than 54px
-  const DOCK_H = 96;
-  const GROUND_OFFSET = 126;
+  const PIPE_W = 38;
+  const DOCK_H = 116;
+  const GROUND_OFFSET = 116;
   let skyRaf = null;
   let lastTs = 0;
   let skyState = null;
@@ -58,9 +58,9 @@
         </div>
       </div>
 
-      <div style="position:absolute;left:0;right:0;bottom:0;height:${DOCK_H}px;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;background:#0c0f15;border-top:2px solid rgba(245,211,136,0.45);">
-        <button id="skyHalfBetBtn" type="button" style="width:100%;height:100%;border-radius:14px;border:2px solid #fde68a;background:linear-gradient(180deg,#f59e0b,#b45309);color:#0c0f15;font-weight:900;font-size:16px;letter-spacing:0.9px;cursor:pointer;">HALF BET</button>
-        <button id="skyAllInBtn" type="button" style="width:100%;height:100%;border-radius:14px;border:2px solid #fecaca;background:linear-gradient(180deg,#e11d48,#881337);color:#ffffff;font-weight:900;font-size:16px;letter-spacing:0.9px;cursor:pointer;">ALL IN</button>
+      <div style="position:absolute;left:0;right:0;bottom:0;height:${DOCK_H}px;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:9px 10px 11px;background:#0c0f15;border-top:2px solid rgba(245,211,136,0.45);">
+        <button id="skyHalfBetBtn" type="button" style="width:100%;height:100%;border-radius:15px;border:2px solid #fde68a;background:linear-gradient(180deg,#fbbf24,#b45309);color:#0c0f15;font-weight:900;font-size:17.5px;letter-spacing:1px;box-shadow:0 5px 0 rgba(120,53,15,0.55);cursor:pointer;">HALF BET</button>
+        <button id="skyAllInBtn" type="button" style="width:100%;height:100%;border-radius:15px;border:2px solid #fecaca;background:linear-gradient(180deg,#f43f5e,#881337);color:#ffffff;font-weight:900;font-size:17.5px;letter-spacing:1px;box-shadow:0 5px 0 rgba(136,19,55,0.55);cursor:pointer;">ALL IN</button>
       </div>
     `;
 
@@ -136,7 +136,7 @@
     return [
       { x: x - 4, y: y - 14, vx: -4.2, vy: -5.2, rot: -0.2, vr: -0.25, len: 22, color: "#15803d" },
       { x: x + 6, y: y - 12, vx: 3.6, vy: -4.5, rot: 0.3, vr: 0.22, len: 18, color: "#facc15" },
-      { x: x - 14, y: y + 2, vx: -2.8, vy: -3.1, rot: 0.4, vr: 0.16, len: 12, color: "#16a34a" }
+      { x: x - 14, y: y + 2, vx: -2.8, vy: -3.1, rot: 0.4, vr: 0.16, len: 12, color: "#f59e0b" }
     ];
   }
 
@@ -219,8 +219,8 @@
     s.cloudOffset = (s.cloudOffset + scrollSpeed * 0.16 * dt) % 260;
     s.farBgOffset = (s.farBgOffset + scrollSpeed * 0.18 * dt) % 280;
     s.bgOffset = (s.bgOffset + scrollSpeed * 0.36 * dt) % 300;
-    s.groundOffset = (s.groundOffset + scrollSpeed * dt) % 48;
-    s.rotorPhase += (s.over ? 0.12 : 0.62) * dt;
+    s.groundOffset = (s.groundOffset + scrollSpeed * dt) % 36;
+    s.rotorPhase += (s.over ? 0.12 : 0.66) * dt;
 
     if (s.over) {
       for (const d of s.debris) {
@@ -299,14 +299,12 @@
   function drawPixelClouds(ctx, w, offset) {
     ctx.fillStyle = "rgba(241, 252, 250, 0.94)";
     for (let x = -offset; x < w + 280; x += 260) {
-      // Upper cloud cluster
       ctx.beginPath();
       ctx.arc(x + 34, 96, 18, 0, Math.PI * 2);
       ctx.arc(x + 58, 86, 24, 0, Math.PI * 2);
       ctx.arc(x + 86, 94, 19, 0, Math.PI * 2);
       ctx.fill();
 
-      // Secondary slightly lower sky cloud
       ctx.beginPath();
       ctx.arc(x + 174, 146, 15, 0, Math.PI * 2);
       ctx.arc(x + 196, 138, 20, 0, Math.PI * 2);
@@ -326,7 +324,7 @@
         { dx: 222, bw: 50, bh: 98 }
       ];
       for (const b of farTowers) {
-        ctx.fillRect(base + b.dx, groundY - b.bh - 12, b.bw, b.bh);
+        ctx.fillRect(base + b.dx, groundY - b.bh - 6, b.bw, b.bh);
       }
     }
 
@@ -340,7 +338,7 @@
       ];
       for (const b of buildings) {
         const bx = base + b.dx;
-        const by = groundY - b.bh - 12;
+        const by = groundY - b.bh - 6;
 
         ctx.fillStyle = b.tone;
         ctx.fillRect(bx, by, b.bw, b.bh);
@@ -355,7 +353,7 @@
         ctx.lineWidth = 1.8;
         ctx.strokeRect(bx, by, b.bw, b.bh);
 
-        for (let wy = by + 9; wy < groundY - 22; wy += 13) {
+        for (let wy = by + 9; wy < groundY - 18; wy += 13) {
           for (let wx = bx + 7; wx < bx + b.bw - 10; wx += 11) {
             ctx.fillStyle = ((wx + wy) % 5 === 0) ? "#fef08a" : "#8bd2dc";
             ctx.fillRect(wx, wy, 5.5, 7);
@@ -365,29 +363,29 @@
     }
   }
 
-  function drawBushesAndField(ctx, w, groundY, offset) {
-    ctx.fillStyle = "#68be4d";
-    for (let x = -offset; x < w + 80; x += 44) {
-      ctx.beginPath();
-      ctx.arc(x + 22, groundY - 12, 16, Math.PI, 0);
-      ctx.fill();
-    }
-    ctx.fillRect(0, groundY - 13, w, 13);
-
-    ctx.fillStyle = "#95d96c";
-    ctx.fillRect(0, groundY - 6, w, 6);
-  }
-
-  function drawGround(ctx, w, h, groundY) {
+  function drawGround(ctx, w, h, groundY, offset) {
     const bottomDockTop = h - DOCK_H;
 
-    ctx.fillStyle = "#59b527";
-    ctx.fillRect(0, groundY, w, 8);
-    ctx.strokeStyle = "#141815";
+    // Clean turf strip (no blob bushes)
+    ctx.fillStyle = "#56b326";
+    ctx.fillRect(0, groundY - 6, w, 14);
+
+    ctx.fillStyle = "#8ce043";
+    for (let x = -offset; x < w + 36; x += 36) {
+      ctx.fillRect(x, groundY - 6, 18, 5);
+      ctx.beginPath();
+      ctx.moveTo(x + 6, groundY - 6);
+      ctx.lineTo(x + 10, groundY - 12);
+      ctx.lineTo(x + 14, groundY - 6);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = "#111611";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(0, groundY);
-    ctx.lineTo(w, groundY);
+    ctx.moveTo(0, groundY - 6);
+    ctx.lineTo(w, groundY - 6);
     ctx.moveTo(0, groundY + 8);
     ctx.lineTo(w, groundY + 8);
     ctx.stroke();
@@ -401,13 +399,27 @@
   function drawPipe(ctx, x, y, w, h, isTop) {
     if (h <= 0) return;
     const grad = ctx.createLinearGradient(x, 0, x + w, 0);
-    grad.addColorStop(0, "#7ea92d");
-    grad.addColorStop(0.28, "#d7ef86");
-    grad.addColorStop(0.58, "#8cc43e");
-    grad.addColorStop(1, "#5c8822");
+    grad.addColorStop(0, "#5c8822");
+    grad.addColorStop(0.24, "#9bd644");
+    grad.addColorStop(0.5, "#e6f99d");
+    grad.addColorStop(0.76, "#78b531");
+    grad.addColorStop(1, "#456b17");
 
     ctx.fillStyle = grad;
     ctx.fillRect(x, y, w, h);
+
+    // Gold accent stripe + rivets along pipe shaft
+    ctx.fillStyle = "rgba(245, 211, 136, 0.72)";
+    ctx.fillRect(x + w * 0.5 - 2.5, y, 5, h);
+
+    ctx.fillStyle = "#1f350b";
+    for (let ry = y + 18; ry < y + h - 22; ry += 34) {
+      ctx.beginPath();
+      ctx.arc(x + 7, ry, 1.8, 0, Math.PI * 2);
+      ctx.arc(x + w - 7, ry, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     ctx.strokeStyle = "#111611";
     ctx.lineWidth = 2.4;
     ctx.strokeRect(x, y, w, h);
@@ -417,10 +429,11 @@
     const capW = w + 8;
     const capY = isTop ? y + h - capH : y;
     const capGrad = ctx.createLinearGradient(capX, 0, capX + capW, 0);
-    capGrad.addColorStop(0, "#6f9926");
-    capGrad.addColorStop(0.3, "#e4f6a1");
-    capGrad.addColorStop(0.65, "#8cc43e");
-    capGrad.addColorStop(1, "#4f771c");
+    capGrad.addColorStop(0, "#4f771c");
+    capGrad.addColorStop(0.25, "#a6e04b");
+    capGrad.addColorStop(0.52, "#f5d388");
+    capGrad.addColorStop(0.8, "#6aa829");
+    capGrad.addColorStop(1, "#3c5e13");
 
     ctx.fillStyle = capGrad;
     ctx.fillRect(capX, capY, capW, capH);
@@ -430,16 +443,20 @@
   }
 
   function drawCartoonHelicopter(ctx, s) {
-    const tilt = s.over ? 0.45 : Math.max(-0.26, Math.min(0.34, s.vy * 0.042));
+    const tilt = s.over ? 0.45 : Math.max(-0.24, Math.min(0.32, s.vy * 0.04));
     ctx.save();
     ctx.translate(s.heliX, s.heliY);
     ctx.rotate(tilt);
 
-    ctx.fillStyle = "#facc15";
+    // Sleek tail boom
+    const tailGrad = ctx.createLinearGradient(-32, -5, -10, 5);
+    tailGrad.addColorStop(0, "#15803d");
+    tailGrad.addColorStop(1, "#facc15");
+    ctx.fillStyle = tailGrad;
     ctx.beginPath();
-    ctx.moveTo(-10, -2);
-    ctx.lineTo(-30, -5);
-    ctx.lineTo(-30, 3);
+    ctx.moveTo(-10, -3);
+    ctx.lineTo(-32, -6);
+    ctx.lineTo(-32, 3);
     ctx.lineTo(-10, 5);
     ctx.closePath();
     ctx.fill();
@@ -447,61 +464,78 @@
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = "#16a34a";
+    // Stabilizer fin + tail rotor
+    ctx.fillStyle = "#f59e0b";
     ctx.beginPath();
-    ctx.moveTo(-27, -5);
-    ctx.lineTo(-34, -12);
-    ctx.lineTo(-29, -1);
+    ctx.moveTo(-28, -5);
+    ctx.lineTo(-35, -13);
+    ctx.lineTo(-30, -1);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     ctx.save();
-    ctx.translate(-31, -2);
-    ctx.rotate(s.rotorPhase * 1.4);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(-1.5, -8, 3, 16);
-    ctx.strokeRect(-1.5, -8, 3, 16);
+    ctx.translate(-32, -2);
+    ctx.rotate(s.rotorPhase * 1.5);
+    ctx.fillStyle = "#fef08a";
+    ctx.fillRect(-1.6, -9, 3.2, 18);
     ctx.restore();
 
+    // Skids with gold mounts
     ctx.strokeStyle = "#111611";
     ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.moveTo(-12, 15);
-    ctx.lineTo(17, 15);
-    ctx.moveTo(-5, 10);
-    ctx.lineTo(-5, 15);
-    ctx.moveTo(9, 10);
-    ctx.lineTo(9, 15);
+    ctx.moveTo(-14, 15);
+    ctx.lineTo(18, 15);
+    ctx.moveTo(-6, 10);
+    ctx.lineTo(-6, 15);
+    ctx.moveTo(10, 10);
+    ctx.lineTo(10, 15);
     ctx.stroke();
 
-    ctx.fillStyle = "#facc15";
+    // Sculpted body with highlight
+    const bodyGrad = ctx.createLinearGradient(0, -14, 0, 14);
+    bodyGrad.addColorStop(0, "#fef08a");
+    bodyGrad.addColorStop(0.45, "#eab308");
+    bodyGrad.addColorStop(1, "#a16207");
+    ctx.fillStyle = bodyGrad;
     ctx.beginPath();
-    ctx.ellipse(3, 0, 18, 12.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(3, 0, 19.5, 13, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "#111611";
     ctx.lineWidth = 2.4;
     ctx.stroke();
 
+    // Racing stripe
     ctx.fillStyle = "#16a34a";
     ctx.beginPath();
-    ctx.ellipse(2, -7.5, 12, 5.5, 0, Math.PI, 0);
+    ctx.roundRect(-12, -2, 16, 5, 2.5);
     ctx.fill();
-    ctx.stroke();
 
-    ctx.fillStyle = "#a5f3fc";
+    // Glossy cockpit canopy
+    const glassGrad = ctx.createLinearGradient(8, -8, 20, 6);
+    glassGrad.addColorStop(0, "#e0f2fe");
+    glassGrad.addColorStop(0.55, "#38bdf8");
+    glassGrad.addColorStop(1, "#0369a1");
+    ctx.fillStyle = glassGrad;
     ctx.beginPath();
-    ctx.ellipse(11, -1, 7.5, 6.2, 0, -Math.PI * 0.52, Math.PI * 0.52);
+    ctx.ellipse(12, -1, 7.8, 6.4, 0, -Math.PI * 0.54, Math.PI * 0.54);
     ctx.fill();
     ctx.stroke();
 
+    // Rotor mast + rotor blur disc
     ctx.fillStyle = "#111611";
     ctx.fillRect(1, -19, 4, 7);
     if (!s.over) {
-      const span = 26 * Math.abs(Math.cos(s.rotorPhase));
+      const span = 27 * Math.abs(Math.cos(s.rotorPhase));
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      ctx.beginPath();
+      ctx.ellipse(3, -19, 27, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = "#15803d";
-      ctx.fillRect(3 - span, -21, span * 2, 4);
-      ctx.strokeRect(3 - span, -21, span * 2, 4);
+      ctx.fillRect(3 - span, -21, Math.max(4, span * 2), 4);
+      ctx.strokeRect(3 - span, -21, Math.max(4, span * 2), 4);
     }
 
     ctx.restore();
@@ -539,14 +573,13 @@
 
     drawPixelClouds(ctx, w, s.cloudOffset);
     drawCitySilhouette(ctx, w, groundY, s.farBgOffset, s.bgOffset);
-    drawBushesAndField(ctx, w, groundY, s.bgOffset);
 
     for (const p of s.pipes) {
       drawPipe(ctx, p.x, 0, PIPE_W, p.topH, true);
       drawPipe(ctx, p.x, p.topH + p.gap, PIPE_W, groundY - (p.topH + p.gap), false);
     }
 
-    drawGround(ctx, w, h, groundY);
+    drawGround(ctx, w, h, groundY, s.groundOffset);
     drawCartoonHelicopter(ctx, s);
 
     if (s.over) {
