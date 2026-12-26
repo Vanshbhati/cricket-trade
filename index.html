@@ -50,9 +50,17 @@
       background:#ffffff; color:#0c0f15; border:none; border-radius:6px;
       padding:7px 11px; font-weight:800; font-size:11.5px; cursor:pointer; white-space:nowrap;
     }
-    .pill {
-      background:var(--panel2); border:1px solid var(--line); color:#ffffff;
-      padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap;
+    .user-chip {
+      display:inline-flex; align-items:center; gap:7px;
+      background:#161d2b; border:1px solid #354259;
+      padding:3px 9px 3px 4px; border-radius:999px;
+      color:#ffffff; font-size:12px; font-weight:700; white-space:nowrap;
+    }
+    .user-avatar {
+      width:26px; height:26px; border-radius:999px;
+      object-fit:cover; background:#243047; border:1px solid #475569;
+      display:inline-flex; align-items:center; justify-content:center;
+      font-size:11px; font-weight:800; color:#e2e8f0; flex-shrink:0;
     }
 
     .ticker-wrap {
@@ -253,79 +261,79 @@
       padding:6px 12px; border-radius:8px;
     }
 
-    /* Refined Dark-Slate Popups */
+    /* Grounded, flat dark popups (no AI glass/glow aesthetic) */
     .modal-bg {
       position:fixed; inset:0;
-      background:rgba(6,9,15,0.78);
-      backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+      background:rgba(5,7,11,0.82);
       display:none; align-items:center; justify-content:center;
       padding:14px; z-index:50; overscroll-behavior:contain; touch-action:none;
     }
     .modal {
       position:relative; overflow-y:auto;
-      width:100%; max-width:400px; max-height:90vh;
-      background:linear-gradient(180deg,#161c28 0%,#111620 100%);
-      border:1px solid #334155;
-      border-radius:16px; padding:18px;
-      box-shadow:0 24px 54px rgba(0,0,0,0.72);
+      width:100%; max-width:392px; max-height:90vh;
+      background:#12161f;
+      border:1px solid #2b3446;
+      border-radius:10px; padding:16px;
+      box-shadow:0 16px 36px rgba(0,0,0,0.65);
       touch-action:pan-y;
     }
     .modal-sub {
-      display:block; font-size:10.5px; font-weight:800; letter-spacing:0.9px;
-      color:#94a3b8; text-transform:uppercase; margin-bottom:4px;
+      display:block; font-size:10px; font-weight:700; letter-spacing:0.8px;
+      color:#8fa0b8; text-transform:uppercase; margin-bottom:3px;
     }
-    .card-hd { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:12px; }
+    .card-hd {
+      display:flex; justify-content:space-between; align-items:flex-start; gap:8px;
+      margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid #232b3b;
+    }
     .close-btn {
-      background:#1e2636; border:1px solid #364359;
-      color:#e2e8f0; width:30px; height:30px; border-radius:8px; font-size:14px; cursor:pointer;
+      background:#1a202c; border:1px solid #2e384b;
+      color:#cbd5e1; width:28px; height:28px; border-radius:6px; font-size:13px; cursor:pointer;
       flex-shrink:0;
     }
-    .close-btn:hover { background:#273247; color:#ffffff; }
-    .title { font-size:17px; font-weight:800; margin:0; color:#ffffff; }
-    .muted { color:#cbd5e1; font-size:12px; }
+    .close-btn:hover { background:#232b3b; color:#ffffff; }
+    .title { font-size:16px; font-weight:800; margin:0; color:#ffffff; }
+    .muted { color:#b8c4d6; font-size:12px; }
     .err {
-      color:#fecaca; background:rgba(127,29,29,0.45);
-      border:1px solid rgba(248,113,113,0.65);
-      padding:8px 11px; border-radius:8px; font-size:12px; font-weight:700;
+      color:#fecaca; background:#2a1418;
+      border:1px solid #7f1d1d;
+      padding:8px 10px; border-radius:6px; font-size:12px; font-weight:600;
       margin-top:10px; display:none; line-height:1.4;
     }
     .ok {
-      color:#bbf7d0; background:rgba(20,83,45,0.45);
-      border:1px solid rgba(74,222,128,0.55);
-      padding:8px 11px; border-radius:8px; font-size:12px; font-weight:700;
+      color:#bbf7d0; background:#12261b;
+      border:1px solid #166534;
+      padding:8px 10px; border-radius:6px; font-size:12px; font-weight:600;
       margin-top:10px; display:none; line-height:1.4;
     }
 
     .field-wrap { position:relative; margin-top:9px; }
-    input, button.full { width:100%; border-radius:8px; font-size:14px; }
+    input, button.full { width:100%; border-radius:6px; font-size:14px; }
     input {
-      background:#0b0f17; border:1px solid #2e3b52; color:#ffffff;
-      padding:10px 12px; outline:none; transition:border-color 0.14s ease;
+      background:#0c0f16; border:1px solid #2a3345; color:#ffffff;
+      padding:10px 12px; outline:none;
     }
-    input::placeholder { color:#7e90aa; }
-    input:focus { border-color:#64748b; }
-    input.input-err { border-color:#f87171 !important; }
+    input::placeholder { color:#76879f; }
+    input:focus { border-color:#4b5d7a; }
+    input.input-err { border-color:#dc2626 !important; }
     .toggle-pass {
       position:absolute; right:10px; top:50%; transform:translateY(-50%);
-      background:none; border:none; color:#cbd5e1; font-size:10.5px; font-weight:800; cursor:pointer;
+      background:none; border:none; color:#94a3b8; font-size:10.5px; font-weight:700; cursor:pointer;
     }
     .upload-box {
-      margin-top:9px; padding:10px; border-radius:8px;
-      border:1px dashed #37455e; background:#0b0f17;
+      margin-top:9px; padding:10px; border-radius:6px;
+      border:1px dashed #313c52; background:#0c0f16;
     }
-    .avatar-prev { width:64px; height:64px; border-radius:8px; object-fit:cover; display:none; margin-top:9px; border:1px solid #475569; }
+    .avatar-prev { width:60px; height:60px; border-radius:6px; object-fit:cover; display:none; margin-top:8px; border:1px solid #38445c; }
 
-    .tg-pop-body { text-align:center; padding:4px 0 2px; }
-    .tg-pop-heading { font-size:17px; font-weight:900; color:#ffffff; margin:0 0 8px; line-height:1.35; }
-    .tg-pop-desc { font-size:13px; color:#cbd5e1; margin:0 0 16px; line-height:1.5; }
+    .tg-pop-body { text-align:left; padding:2px 0; }
+    .tg-pop-heading { font-size:15px; font-weight:800; color:#ffffff; margin:0 0 6px; line-height:1.35; }
+    .tg-pop-desc { font-size:12.5px; color:#b8c4d6; margin:0 0 14px; line-height:1.5; }
     .tg-cta {
       display:block; text-align:center; text-decoration:none;
-      background:linear-gradient(145deg,#24a1de,#0f78b8);
-      border:1px solid #38bdf8; color:#ffffff;
-      font-weight:800; font-size:14px; padding:12px 16px; border-radius:9px;
-      letter-spacing:0.3px;
+      background:#1d4ed8; border:1px solid #2563eb; color:#ffffff;
+      font-weight:700; font-size:13.5px; padding:10px 14px; border-radius:6px;
     }
-    .tg-pop-foot { margin-top:14px; font-size:11px; font-weight:700; letter-spacing:0.5px; color:#94a3b8; }
+    .tg-pop-foot { margin-top:12px; font-size:11px; color:#8fa0b8; }
   </style>
 </head>
 <body>
@@ -336,7 +344,11 @@
       <button class="btn-register" onclick="openModal('register')">REGISTER</button>
     </div>
     <div class="auth-actions" id="userActions" style="display:none;">
-      <span class="pill" id="balPill">Bal: 0</span>
+      <div class="user-chip">
+        <img id="userAvatarImg" class="user-avatar" alt="Profile" style="display:none;" />
+        <span id="userAvatarFallback" class="user-avatar">U</span>
+        <span id="balPill">Bal: 0</span>
+      </div>
       <button class="btn-register" style="padding:6px 10px;" onclick="logout()">LOGOUT</button>
     </div>
   </header>
@@ -405,7 +417,7 @@
       </div>
       <button class="full btn-login" style="margin-top:12px;padding:11px;" onclick="loginWithMobile()">LOGIN</button>
       <div style="text-align:center;margin-top:10px;">
-        <button type="button" onclick="openTelegramDirect()" style="background:none;border:none;color:#93c5fd;font-size:11.5px;font-weight:700;cursor:pointer;">Need help signing in? Telegram Support</button>
+        <button type="button" onclick="openModal('register')" style="background:none;border:none;color:#cbd5e1;font-size:11.5px;font-weight:600;cursor:pointer;">New user? Create an account</button>
       </div>
       <div id="loginErr" class="err" role="alert" aria-live="polite"></div>
     </div>
@@ -416,7 +428,7 @@
     <div class="modal">
       <div class="card-hd">
         <div>
-          <span class="modal-sub">Win2Earn Account</span>
+          <span class="modal-sub">First-Time Registration</span>
           <h3 class="title">Create Account</h3>
         </div>
         <button class="close-btn" onclick="closeModals()">✕</button>
@@ -433,6 +445,9 @@
         <img id="photoPrev" class="avatar-prev" alt="Preview" />
       </div>
       <button class="full btn-register" style="margin-top:12px;padding:11px;" onclick="registerUser()">CREATE ACCOUNT</button>
+      <div style="text-align:center;margin-top:10px;">
+        <button type="button" onclick="openModal('login')" style="background:none;border:none;color:#94a3b8;font-size:11.5px;font-weight:600;cursor:pointer;">Already registered? Sign In</button>
+      </div>
       <div id="regErr" class="err" role="alert" aria-live="polite"></div>
       <div id="regOk" class="ok" role="status" aria-live="polite"></div>
     </div>
@@ -442,14 +457,17 @@
   <div class="modal-bg" id="supportModal" onclick="if(event.target===this)closeModals()">
     <div class="modal">
       <div class="card-hd">
-        <span class="modal-sub">@win2earnofficial</span>
+        <div>
+          <span class="modal-sub">Support</span>
+          <h3 class="title">@win2earnofficial</h3>
+        </div>
         <button class="close-btn" onclick="closeModals()">✕</button>
       </div>
       <div class="tg-pop-body">
-        <h3 class="tg-pop-heading">Join Our Official Telegram Channel</h3>
-        <p class="tg-pop-desc">Get instant updates, bonuses &amp; 24x7 support.</p>
-        <a id="tgSupportLink" class="tg-cta" href="https://t.me/win2earnofficial" target="_blank" rel="noopener noreferrer">Join Now</a>
-        <div class="tg-pop-foot">18+ Only | Play Responsibly</div>
+        <h4 class="tg-pop-heading">Official Telegram Channel</h4>
+        <p class="tg-pop-desc">For deposit/withdrawal help, account issues, and announcements.</p>
+        <a id="tgSupportLink" class="tg-cta" href="https://t.me/win2earnofficial" target="_blank" rel="noopener noreferrer">Open Telegram</a>
+        <div class="tg-pop-foot">18+ Only | Play responsibly</div>
       </div>
     </div>
   </div>
@@ -459,9 +477,10 @@
     const SUPABASE_ANON_KEY = "sb_publishable_eXHfNWwFz-aJLtskkPJ_DA_-DIixi4o";
     const TG_SUPPORT_URL = "https://t.me/win2earnofficial";
     const SCANNER_URL = "./scanner-qr.png";
-    const REQUIRE_SESSION_FOR_SIGNUP_GATE = true;
+    const REQUIRE_SESSION_FOR_SIGNUP_GATE = false;
     const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000;
     const LOGIN_TS_KEY = "w2e_login_at";
+    const AVATAR_MAP_KEY = "w2e_user_avatars_v1";
     const IMG_FOLDER = "./";
 
     const WALLET_KEYS = {
@@ -539,6 +558,24 @@
       catch { return fallback; }
     }
     function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+    function setUserAvatar(u, fallbackDataUrl = "") {
+      const map = loadJSON(AVATAR_MAP_KEY, {});
+      const mobile = (u?.user_metadata?.mobile || localStorage.getItem("w2e_user_label") || "").replace(/\D/g, "");
+      const src = fallbackDataUrl || map[u?.id] || (mobile ? map[mobile] : "") || "";
+      const img = document.getElementById("userAvatarImg");
+      const fb = document.getElementById("userAvatarFallback");
+      const label = (mobile || u?.email || "U").slice(-2).toUpperCase();
+      if (fb) fb.textContent = label;
+      if (src && img) {
+        img.src = src;
+        img.style.display = "inline-block";
+        if (fb) fb.style.display = "none";
+      } else if (img) {
+        img.style.display = "none";
+        if (fb) fb.style.display = "inline-flex";
+      }
+    }
 
     function getLocalBal() {
       const raw = Number(localStorage.getItem(WALLET_KEYS.bal));
@@ -621,7 +658,7 @@
       window.activeGame = activeGame;
       renderLobby();
       statusToast.style.display = "block";
-      statusToast.textContent = user ? "SESSION ACTIVE" : "PLEASE LOG IN AND SIGN UP";
+      statusToast.textContent = user ? "SESSION ACTIVE" : "PLEASE SIGN UP OR LOG IN";
     }
     window.selectGame = selectGame;
 
@@ -857,6 +894,7 @@
       clearFieldErrors(["regMobile", "regEmail", "regPass", "regPhoto"]);
       hideBox(regErr); hideBox(regOk);
       const mobile = regMobile.value.trim(), email = regEmail.value.trim(), pass = regPass.value, photo = regPhoto.files?.[0];
+      const digits = mobile.replace(/\D/g, "");
       if (REQUIRE_SESSION_FOR_SIGNUP_GATE && !user) return showBox(regErr, "Please log in first before signing up.");
       if (!phoneToSyntheticEmail(mobile)) {
         markFieldError("regMobile");
@@ -874,23 +912,34 @@
         markFieldError("regPhoto");
         return showBox(regErr, "Please upload a gallery photo.");
       }
-      const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { mobile, photo_name: photo.name } } });
+      const photoDataUrl = await fileToDataUrl(photo);
+      const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { mobile: digits, photo_name: photo.name } } });
       if (error) {
         const msg = (error.message || "").toLowerCase();
         if (msg.includes("already")) {
           markFieldError("regEmail");
-          return showBox(regErr, "This email is already registered. Try logging in.");
+          return showBox(regErr, "This email is already registered. Please log in.");
         }
         return showBox(regErr, error.message || "Could not create account. Check your details.");
       }
-      if (data.user) await sb.from("wallets").upsert({ id: data.user.id, username: `${mobile} (${email})`, coins: 0, updated_at: new Date().toISOString() });
-      showBox(regOk, "Registered successfully. Please login.");
+      const avatars = loadJSON(AVATAR_MAP_KEY, {});
+      if (photoDataUrl) {
+        avatars[digits] = photoDataUrl;
+        if (data.user?.id) avatars[data.user.id] = photoDataUrl;
+        saveJSON(AVATAR_MAP_KEY, avatars);
+      }
+      if (data.user) {
+        await sb.from("wallets").upsert({ id: data.user.id, username: `${digits} (${email})`, coins: 0, updated_at: new Date().toISOString() });
+      }
+      localStorage.setItem("w2e_user_label", digits);
+      loginMobile.value = digits;
+      showBox(regOk, "Account created. Now sign in with your mobile number and password.");
     }
 
     async function loginWithMobile() {
       clearFieldErrors(["loginMobile", "loginPass"]);
       hideBox(loginErr);
-      const mobile = loginMobile.value.trim(), pass = loginPass.value, synthEmail = phoneToSyntheticEmail(mobile);
+      const mobile = loginMobile.value.trim(), pass = loginPass.value, digits = mobile.replace(/\D/g, ""), synthEmail = phoneToSyntheticEmail(mobile);
       if (!synthEmail) {
         markFieldError("loginMobile");
         return showBox(loginErr, "Enter a valid 10+ digit mobile number.");
@@ -901,7 +950,7 @@
       }
       let res = await sb.auth.signInWithPassword({ email: synthEmail, password: pass });
       if (res.error) {
-        const { data: w } = await sb.from("wallets").select("username").ilike("username", `%${mobile}%`).maybeSingle();
+        const { data: w } = await sb.from("wallets").select("username").ilike("username", `%${digits}%`).maybeSingle();
         const m = w?.username?.match(/\(([^)]+)\)/);
         if (m?.[1]) res = await sb.auth.signInWithPassword({ email: m[1], password: pass });
       }
@@ -911,7 +960,7 @@
         return showBox(loginErr, res.error.message || "Wrong mobile number or password.");
       }
       localStorage.setItem(LOGIN_TS_KEY, String(Date.now()));
-      localStorage.setItem("w2e_user_label", mobile);
+      localStorage.setItem("w2e_user_label", digits);
       closeModals(); await bootUser(res.data.user);
     }
 
@@ -928,6 +977,7 @@
       user = u; window.user = user;
       syncAuthState(true);
       guestActions.style.display = "none"; userActions.style.display = "flex"; userTag.textContent = "NEW RELEASE";
+      setUserAvatar(u);
       let { data: w } = await sb.from("wallets").select("*").eq("id", u.id).maybeSingle();
       if (!w) { const ins = await sb.from("wallets").insert({ id: u.id, username: u.email, coins: 0 }).select().single(); w = ins.data; }
       const coins = Number(w?.coins ?? 0);
