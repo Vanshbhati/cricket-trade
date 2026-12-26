@@ -53,15 +53,21 @@
     .user-chip {
       display:inline-flex; align-items:center; gap:7px;
       background:#161d2b; border:1px solid #354259;
-      padding:3px 9px 3px 4px; border-radius:999px;
-      color:#ffffff; font-size:12px; font-weight:700; white-space:nowrap;
+      padding:4px 12px 4px 5px; border-radius:999px;
+      color:#ffffff; font-size:13px; font-weight:800; white-space:nowrap;
     }
     .user-avatar {
-      width:26px; height:26px; border-radius:999px;
+      width:27px; height:27px; border-radius:999px;
       object-fit:cover; background:#243047; border:1px solid #475569;
       display:inline-flex; align-items:center; justify-content:center;
       font-size:11px; font-weight:800; color:#e2e8f0; flex-shrink:0;
     }
+    .btn-logout {
+      background:#1a202c; color:#cbd5e1;
+      border:1px solid #2f3b52; border-radius:6px;
+      padding:5px 8px; font-weight:700; font-size:10.5px; cursor:pointer; white-space:nowrap;
+    }
+    .btn-logout:hover { color:#ffffff; border-color:#4b5d7a; }
 
     .ticker-wrap {
       width:100%; overflow:hidden; touch-action:pan-y;
@@ -98,6 +104,38 @@
       padding:9px 12px; font-weight:700; font-size:12px; cursor:pointer;
     }
     .btn-plain:hover { border-color:#4b5e7d; }
+    .btn-deposit {
+      background:rgba(185, 28, 28, 0.22);
+      color:#fecaca;
+      border:1px solid rgba(239, 68, 68, 0.65);
+      border-radius:6px;
+      padding:10px 12px;
+      font-weight:800;
+      font-size:12px;
+      letter-spacing:0.4px;
+      cursor:pointer;
+    }
+    .btn-deposit:hover {
+      background:rgba(185, 28, 28, 0.34);
+      border-color:#f87171;
+      color:#ffffff;
+    }
+    .btn-withdraw {
+      background:rgba(21, 128, 61, 0.22);
+      color:#bbf7d0;
+      border:1px solid rgba(34, 197, 94, 0.65);
+      border-radius:6px;
+      padding:10px 12px;
+      font-weight:800;
+      font-size:12px;
+      letter-spacing:0.4px;
+      cursor:pointer;
+    }
+    .btn-withdraw:hover {
+      background:rgba(21, 128, 61, 0.34);
+      border-color:#4ade80;
+      color:#ffffff;
+    }
 
     .wrap { width:100%; max-width:740px; margin:0 auto; padding:12px 12px 108px; }
     .sec-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:4px 0 10px; }
@@ -261,7 +299,7 @@
       padding:6px 12px; border-radius:8px;
     }
 
-    /* Grounded, flat dark popups (no AI glass/glow aesthetic) */
+    /* Grounded, flat dark popups */
     .modal-bg {
       position:fixed; inset:0;
       background:rgba(5,7,11,0.82);
@@ -293,17 +331,29 @@
     .close-btn:hover { background:#232b3b; color:#ffffff; }
     .title { font-size:16px; font-weight:800; margin:0; color:#ffffff; }
     .muted { color:#b8c4d6; font-size:12px; }
+
+    /* Plain inline text for error/success (no dabba/box) */
     .err {
-      color:#fecaca; background:#2a1418;
-      border:1px solid #7f1d1d;
-      padding:8px 10px; border-radius:6px; font-size:12px; font-weight:600;
-      margin-top:10px; display:none; line-height:1.4;
+      color:#f87171;
+      background:none;
+      border:none;
+      padding:0;
+      font-size:12px;
+      font-weight:600;
+      margin-top:8px;
+      display:none;
+      line-height:1.4;
     }
     .ok {
-      color:#bbf7d0; background:#12261b;
-      border:1px solid #166534;
-      padding:8px 10px; border-radius:6px; font-size:12px; font-weight:600;
-      margin-top:10px; display:none; line-height:1.4;
+      color:#4ade80;
+      background:none;
+      border:none;
+      padding:0;
+      font-size:12px;
+      font-weight:600;
+      margin-top:8px;
+      display:none;
+      line-height:1.4;
     }
 
     .field-wrap { position:relative; margin-top:9px; }
@@ -349,7 +399,7 @@
         <span id="userAvatarFallback" class="user-avatar">U</span>
         <span id="balPill">Bal: 0</span>
       </div>
-      <button class="btn-register" style="padding:6px 10px;" onclick="logout()">LOGOUT</button>
+      <button class="btn-logout" onclick="logout()">LOGOUT</button>
     </div>
   </header>
 
@@ -359,8 +409,8 @@
 
   <main class="wrap" id="lobbyPage">
     <div class="wallet-strip" id="walletStrip">
-      <button type="button" class="btn-plain" onclick="openDepositPage(1)">DEPOSIT</button>
-      <button type="button" class="btn-plain" onclick="openWithdrawPage()">WITHDRAW</button>
+      <button type="button" class="btn-deposit" onclick="openDepositPage(1)">DEPOSIT</button>
+      <button type="button" class="btn-withdraw" onclick="openWithdrawPage()">WITHDRAW</button>
     </div>
 
     <div class="sec-hd">
@@ -729,7 +779,7 @@
                 </button>
               `).join("")}
             </div>
-            <button type="button" class="full btn-plain" style="padding:11px;" onclick="openDepositPage(2)">Continue</button>
+            <button type="button" class="full btn-deposit" style="padding:11px;" onclick="openDepositPage(2)">Continue</button>
           </div>
           <div class="box">
             <div class="hist-title" style="margin-top:0;">Deposits</div>
@@ -751,7 +801,7 @@
             <input id="depProofFile" type="file" accept="image/*" style="margin-top:6px;padding:8px;" />
             <label class="muted" style="display:block;margin-top:10px;">UTR Number</label>
             <input id="depUtrInput" type="text" placeholder="Enter UTR" />
-            <button type="button" class="full btn-plain" style="margin-top:12px;padding:11px;" onclick="submitDepositRequest()">Submit</button>
+            <button type="button" class="full btn-deposit" style="margin-top:12px;padding:11px;" onclick="submitDepositRequest()">Submit</button>
             <div id="depErr" class="err"></div>
           </div>
           <div class="box">
@@ -816,7 +866,7 @@
             <div class="muted">Upload Your Scanner / QR</div>
             <input id="wdQrFile" type="file" accept="image/*" style="margin-top:6px;padding:8px;" />
           </div>
-          <button type="button" class="full btn-plain" style="margin-top:12px;padding:11px;" onclick="submitWithdrawRequest()">Submit</button>
+          <button type="button" class="full btn-withdraw" style="margin-top:12px;padding:11px;" onclick="submitWithdrawRequest()">Submit</button>
           <div id="wdErr" class="err"></div>
         </div>
         <div class="box">
@@ -892,6 +942,7 @@
     async function registerUser() {
       clearFieldErrors(["regMobile", "regPass", "regPhoto"]);
       hideBox(regErr); hideBox(regOk);
+      const btn = document.querySelector("#registerModal .btn-register");
       const mobile = regMobile.value.trim(), pass = regPass.value, photo = regPhoto.files?.[0];
       const digits = mobile.replace(/\D/g, "");
       const synthEmail = phoneToSyntheticEmail(mobile);
@@ -908,28 +959,40 @@
         markFieldError("regPhoto");
         return showBox(regErr, "Please upload a gallery photo.");
       }
-      const photoDataUrl = await fileToDataUrl(photo);
-      const { data, error } = await sb.auth.signUp({ email: synthEmail, password: pass, options: { data: { mobile: digits, photo_name: photo.name } } });
-      if (error) {
-        const msg = (error.message || "").toLowerCase();
-        if (msg.includes("already") || msg.includes("registered")) {
-          markFieldError("regMobile");
-          return showBox(regErr, "This mobile number is already registered. Please log in.");
+      if (btn) { btn.disabled = true; btn.textContent = "CREATING..."; }
+      try {
+        const photoDataUrl = await fileToDataUrl(photo);
+        const { data, error } = await sb.auth.signUp({ email: synthEmail, password: pass, options: { data: { mobile: digits, photo_name: photo.name } } });
+        if (error) {
+          const msg = (error.message || "").toLowerCase();
+          if (msg.includes("rate limit")) {
+            return showBox(regErr, "Rate limit hit. Thodi der baad try karo ya Sign In karo.");
+          }
+          if (msg.includes("already") || msg.includes("registered")) {
+            markFieldError("regMobile");
+            return showBox(regErr, "This mobile number is already registered. Please log in.");
+          }
+          return showBox(regErr, error.message || "Could not create account. Check your details.");
         }
-        return showBox(regErr, error.message || "Could not create account. Check your details.");
+        try {
+          const avatars = loadJSON(AVATAR_MAP_KEY, {});
+          if (photoDataUrl && photoDataUrl.length < 900000) {
+            avatars[digits] = photoDataUrl;
+            if (data.user?.id) avatars[data.user.id] = photoDataUrl;
+            saveJSON(AVATAR_MAP_KEY, avatars);
+          }
+        } catch (_) {}
+        if (data.user) {
+          await sb.from("wallets").upsert({ id: data.user.id, username: digits, coins: 0, updated_at: new Date().toISOString() });
+        }
+        localStorage.setItem("w2e_user_label", digits);
+        loginMobile.value = digits;
+        showBox(regOk, "Account created. Now sign in with your mobile number and password.");
+      } catch (err) {
+        showBox(regErr, err?.message || "Network error. Please try again.");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "CREATE ACCOUNT"; }
       }
-      const avatars = loadJSON(AVATAR_MAP_KEY, {});
-      if (photoDataUrl) {
-        avatars[digits] = photoDataUrl;
-        if (data.user?.id) avatars[data.user.id] = photoDataUrl;
-        saveJSON(AVATAR_MAP_KEY, avatars);
-      }
-      if (data.user) {
-        await sb.from("wallets").upsert({ id: data.user.id, username: digits, coins: 0, updated_at: new Date().toISOString() });
-      }
-      localStorage.setItem("w2e_user_label", digits);
-      loginMobile.value = digits;
-      showBox(regOk, "Account created. Now sign in with your mobile number and password.");
     }
 
     async function loginWithMobile() {
