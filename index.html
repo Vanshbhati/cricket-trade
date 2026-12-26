@@ -55,7 +55,6 @@
       padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap;
     }
 
-    /* Top Winners Ticker */
     .ticker-wrap {
       width:100%; overflow:hidden; touch-action:pan-y;
       background:#131924; border-bottom:1px solid var(--line); padding:8px 0;
@@ -76,27 +75,18 @@
       100% { transform:translate3d(-50%,0,0); }
     }
 
-    /* Deposit / Withdraw Action Strip */
     .wallet-strip {
       display:grid;
-      grid-template-columns:1fr 1fr auto;
+      grid-template-columns:1fr 1fr;
       gap:8px;
       margin:0 0 12px;
     }
-    .btn-deposit {
-      background:linear-gradient(180deg,#22c55e,#15803d);
-      color:#ffffff; border:1px solid #86efac; border-radius:8px;
-      padding:9px 10px; font-weight:900; font-size:12px; letter-spacing:0.6px; cursor:pointer;
+    .btn-plain {
+      background:#182030; color:#ffffff;
+      border:1px solid var(--line); border-radius:6px;
+      padding:9px 12px; font-weight:700; font-size:12px; cursor:pointer;
     }
-    .btn-withdraw {
-      background:linear-gradient(180deg,var(--gold2),var(--gold));
-      color:#0c0f15; border:1px solid var(--gold2); border-radius:8px;
-      padding:9px 10px; font-weight:900; font-size:12px; letter-spacing:0.6px; cursor:pointer;
-    }
-    .btn-admin {
-      background:#161d2b; color:var(--gold2); border:1px solid #445675;
-      border-radius:8px; padding:9px 10px; font-weight:800; font-size:11px; cursor:pointer; white-space:nowrap;
-    }
+    .btn-plain:hover { border-color:#4b5e7d; }
 
     .wrap { width:100%; max-width:740px; margin:0 auto; padding:12px 12px 108px; }
     .sec-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:4px 0 10px; }
@@ -153,7 +143,61 @@
       display:none;
     }
 
-    /* Legal & Risk Footer */
+    /* Full-Page Deposit / Withdraw View */
+    .page-view {
+      display:none;
+      width:100%;
+      max-width:680px;
+      margin:0 auto;
+      padding:14px 12px 108px;
+    }
+    .page-head {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:14px;
+      padding-bottom:10px;
+      border-bottom:1px solid var(--line);
+    }
+    .page-title { margin:0; font-size:17px; font-weight:800; }
+    .box {
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:8px;
+      padding:14px;
+      margin-bottom:14px;
+    }
+    .tier-grid {
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      gap:8px;
+      margin:10px 0 12px;
+    }
+    .tier-btn {
+      background:#111622;
+      border:1px solid var(--line);
+      border-radius:6px;
+      padding:10px 6px;
+      color:#fff;
+      cursor:pointer;
+      text-align:center;
+    }
+    .tier-btn.active { border-color:#94a3b8; background:#222c40; }
+    .tier-btn b { display:block; font-size:14px; }
+    .tier-btn span { display:block; font-size:11px; color:#cbd5e1; margin-top:2px; }
+    .qr-box { text-align:center; margin:10px 0 12px; }
+    .qr-box img { width:190px; height:190px; border-radius:6px; border:1px solid var(--line); object-fit:cover; background:#0d121c; }
+    .hist-title { font-size:12px; font-weight:800; color:var(--muted); margin:12px 0 8px; text-transform:uppercase; }
+    .hist-list { display:flex; flex-direction:column; gap:8px; }
+    .hist-item {
+      background:#111622; border:1px solid var(--line); border-radius:6px;
+      padding:9px 11px; font-size:12px; display:flex; justify-content:space-between; align-items:center; gap:8px;
+    }
+    .st-PENDING { color:#eab308; font-weight:700; }
+    .st-APPROVED { color:#22c55e; font-weight:700; }
+    .st-REJECTED { color:#ef4444; font-weight:700; }
+
     .legal-footer {
       margin-top:16px; padding:15px; border-radius:12px;
       background:var(--panel); border:1px solid var(--line);
@@ -169,7 +213,6 @@
     .legal-footer p { margin:0 0 8px; }
     .legal-footer p:last-child { margin-bottom:0; }
 
-    /* Permanent Bottom-Right Floating Telegram Button (Blue Symbol + Gold Frame) */
     .tg-fab {
       position:fixed; right:16px; bottom:88px; z-index:40;
       width:58px; height:58px; border-radius:999px;
@@ -182,7 +225,6 @@
     .tg-fab:active { transform:scale(0.94); }
     .tg-fab svg { width:28px; height:28px; fill:#ffffff; transform:translateX(-1px); }
 
-    /* Bottom Dock */
     .bottom-dock {
       position:fixed; left:0; right:0; bottom:0; z-index:30;
       height:54px; padding:0 14px;
@@ -205,7 +247,6 @@
       padding:6px 12px; border-radius:8px;
     }
 
-    /* Sharp Blurred Modal Overlay */
     .modal-bg {
       position:fixed; inset:0;
       background:rgba(7,10,16,0.74);
@@ -215,7 +256,7 @@
     }
     .modal {
       position:relative; overflow-y:auto;
-      width:100%; max-width:420px; max-height:90vh;
+      width:100%; max-width:400px; max-height:90vh;
       background:var(--panel); border:1px solid var(--gold);
       border-radius:14px; padding:18px;
       box-shadow:0 22px 48px rgba(0,0,0,0.68);
@@ -237,45 +278,22 @@
     .ok { color:#f5d388; background:rgba(220,169,67,0.16); border:1px solid var(--gold); padding:7px 10px; border-radius:7px; font-size:11.5px; font-weight:700; margin-top:9px; display:none; }
 
     .field-wrap { position:relative; margin-top:9px; }
-    input, button.full { width:100%; border-radius:8px; font-size:14px; }
+    input, button.full { width:100%; border-radius:6px; font-size:14px; }
     input {
       background:#0d121c; border:1px solid #364359; color:#ffffff;
-      padding:11px 12px; outline:none;
+      padding:10px 12px; outline:none;
     }
     input::placeholder { color:#8fa0b8; }
-    input:focus { border-color:var(--gold2); }
+    input:focus { border-color:#94a3b8; }
     .toggle-pass {
       position:absolute; right:10px; top:50%; transform:translateY(-50%);
       background:none; border:none; color:var(--gold2); font-size:10.5px; font-weight:800; cursor:pointer;
     }
     .upload-box {
-      margin-top:9px; padding:11px; border-radius:10px;
-      border:1px dashed var(--gold); background:#0d121c;
+      margin-top:9px; padding:10px; border-radius:6px;
+      border:1px dashed var(--line); background:#0d121c;
     }
     .avatar-prev { width:64px; height:64px; border-radius:8px; object-fit:cover; display:none; margin-top:9px; border:1px solid var(--gold2); }
-
-    /* Deposit / Withdraw Modal Helpers */
-    .tier-grid {
-      display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0 12px;
-    }
-    .tier-btn {
-      background:#0d121c; border:1px solid #364359; border-radius:10px;
-      padding:9px 6px; color:#fff; cursor:pointer; text-align:center;
-    }
-    .tier-btn.active { border-color:var(--gold2); background:rgba(245,211,136,0.14); }
-    .tier-btn b { display:block; font-size:14px; }
-    .tier-btn span { display:block; font-size:10px; color:#4ade80; margin-top:2px; font-weight:700; }
-    .hist-title { font-size:11.5px; font-weight:800; color:var(--gold2); margin:14px 0 8px; text-transform:uppercase; }
-    .hist-list { display:flex; flex-direction:column; gap:7px; max-height:190px; overflow-y:auto; }
-    .hist-item {
-      background:#0d121c; border:1px solid #2e3a4f; border-radius:9px;
-      padding:8px 10px; font-size:11.5px; display:flex; justify-content:space-between; align-items:center; gap:8px;
-    }
-    .st-PENDING { color:#fde047; font-weight:800; }
-    .st-APPROVED { color:#4ade80; font-weight:800; }
-    .st-REJECTED { color:#f87171; font-weight:800; }
-    .qr-box { text-align:center; margin:8px 0 12px; }
-    .qr-box img { width:190px; height:190px; border-radius:12px; border:2px solid var(--gold2); object-fit:cover; background:#0d121c; }
 
     .tg-pop-body { text-align:center; padding:4px 0 2px; }
     .tg-pop-heading { font-size:17px; font-weight:900; color:#ffffff; margin:0 0 8px; line-height:1.35; }
@@ -292,7 +310,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">WIN<span class="brand-num">2</span>EARN</div>
+    <div class="brand" onclick="showLobbyPage()" style="cursor:pointer;">WIN<span class="brand-num">2</span>EARN</div>
     <div class="auth-actions" id="guestActions">
       <button class="btn-login" onclick="openModal('login')">LOGIN</button>
       <button class="btn-register" onclick="openModal('register')">REGISTER</button>
@@ -307,11 +325,10 @@
     <div class="ticker-track" id="tickerTrack"></div>
   </div>
 
-  <main class="wrap">
-    <div class="wallet-strip" id="walletStrip">
-      <button type="button" class="btn-deposit" onclick="openDepositModal(1)">DEPOSIT</button>
-      <button type="button" class="btn-withdraw" onclick="openWithdrawModal()">WITHDRAW</button>
-      <button type="button" class="btn-admin" onclick="openAdminModal()">ADMIN</button>
+  <main class="wrap" id="lobbyPage">
+    <div class="wallet-strip">
+      <button type="button" class="btn-plain" onclick="openDepositPage(1)">DEPOSIT</button>
+      <button type="button" class="btn-plain" onclick="openWithdrawPage()">WITHDRAW</button>
     </div>
 
     <div class="sec-hd">
@@ -333,6 +350,12 @@
       <p><b>Privacy & Support Policy:</b> Account details and uploaded images are used solely for basic access checks. For support, queries, or account assistance, reach out exclusively via our official Telegram support channel.</p>
     </footer>
   </main>
+
+  <!-- Full-Page Deposit View -->
+  <section class="page-view" id="depositPage"></section>
+
+  <!-- Full-Page Withdraw View -->
+  <section class="page-view" id="withdrawPage"></section>
 
   <button class="tg-fab" onclick="openModal('support')" aria-label="Telegram Customer Support" title="Telegram Support">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -395,21 +418,6 @@
     </div>
   </div>
 
-  <!-- Deposit Modal -->
-  <div class="modal-bg" id="depositModal" onclick="if(event.target===this)closeModals()">
-    <div class="modal" id="depositModalBody"></div>
-  </div>
-
-  <!-- Withdraw Modal -->
-  <div class="modal-bg" id="withdrawModal" onclick="if(event.target===this)closeModals()">
-    <div class="modal" id="withdrawModalBody"></div>
-  </div>
-
-  <!-- Local Admin Approval Modal -->
-  <div class="modal-bg" id="adminModal" onclick="if(event.target===this)closeModals()">
-    <div class="modal" id="adminModalBody"></div>
-  </div>
-
   <!-- Support Modal -->
   <div class="modal-bg" id="supportModal" onclick="if(event.target===this)closeModals()">
     <div class="modal">
@@ -430,9 +438,9 @@
     const SUPABASE_URL = "https://djtlsagnookrciqhruiw.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_eXHfNWwFz-aJLtskkPJ_DA_-DIixi4o";
     const TG_SUPPORT_URL = "https://t.me/win2earnofficial";
-    const SCANNER_URL = "./scanner-qr.png"; // Apna scanner image yahan rakhein
+    const SCANNER_URL = "./scanner-qr.png";
     const REQUIRE_SESSION_FOR_SIGNUP_GATE = true;
-    const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000; // 12 hours
+    const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000;
     const LOGIN_TS_KEY = "w2e_login_at";
     const IMG_FOLDER = "./";
 
@@ -452,7 +460,7 @@
       { amount: 5000,  bonus: 2000 },
       { amount: 10000, bonus: 4000 }
     ];
-    let selectedDepositTier = DEPOSIT_TIERS[1]; // default 500
+    let selectedDepositTier = DEPOSIT_TIERS[1];
 
     const WINNERS = [
       "Aditi earned 15000 yesterday", "Nidhi earned 5000 yesterday", "Vivek earned 9880 yesterday",
@@ -596,11 +604,15 @@
     function closeModals() {
       loginModal.style.display = "none";
       registerModal.style.display = "none";
-      depositModal.style.display = "none";
-      withdrawModal.style.display = "none";
-      adminModal.style.display = "none";
       supportModal.style.display = "none";
       setBgScrollLock(false);
+    }
+
+    function showLobbyPage() {
+      document.getElementById("depositPage").style.display = "none";
+      document.getElementById("withdrawPage").style.display = "none";
+      document.getElementById("lobbyPage").style.display = "block";
+      window.scrollTo(0, 0);
     }
 
     function renderHistoryHtml(kind) {
@@ -609,206 +621,156 @@
       return `<div class="hist-list">${list.map(it => `
         <div class="hist-item">
           <div>
-            <div><b>₹${it.amount}</b> ${it.bonus ? `<span style="color:#4ade80;">(+₹${it.bonus} bonus)</span>` : ""}</div>
-            <div class="muted" style="font-size:10.5px;">${it.utr ? `UTR: ${it.utr}` : "Scanner Withdraw"} • ${it.time}</div>
+            <div><b>₹${it.amount}</b> ${it.bonus ? `(+₹${it.bonus} bonus)` : ""}</div>
+            <div class="muted" style="font-size:11px;">${it.utr ? `UTR: ${it.utr}` : "Scanner Withdraw"} • ${it.time}</div>
           </div>
           <span class="st-${it.status}">${it.status}</span>
         </div>
       `).join("")}</div>`;
     }
 
-    function openDepositModal(step = 1) {
-      closeModals();
-      const body = document.getElementById("depositModalBody");
+    function openDepositPage(step = 1) {
+      document.getElementById("lobbyPage").style.display = "none";
+      document.getElementById("withdrawPage").style.display = "none";
+      const page = document.getElementById("depositPage");
+      page.style.display = "block";
+      window.scrollTo(0, 0);
+
       if (step === 1) {
-        body.innerHTML = `
-          <div class="card-hd">
-            <div>
-              <span class="modal-sub">Wallet Deposit</span>
-              <h3 class="title">Select Amount</h3>
+        page.innerHTML = `
+          <div class="page-head">
+            <h2 class="page-title">Deposit</h2>
+            <button type="button" class="btn-plain" onclick="showLobbyPage()">Back</button>
+          </div>
+          <div class="box">
+            <div class="muted">Select amount</div>
+            <div class="tier-grid">
+              ${DEPOSIT_TIERS.map((t, i) => `
+                <button type="button" class="tier-btn ${selectedDepositTier.amount === t.amount ? "active" : ""}" onclick="pickDepositTier(${i})">
+                  <b>₹${t.amount}</b>
+                  <span>${t.bonus ? `Bonus ₹${t.bonus}` : "No Bonus"}</span>
+                </button>
+              `).join("")}
             </div>
-            <button class="close-btn" onclick="closeModals()">✕</button>
+            <button type="button" class="full btn-plain" style="padding:11px;" onclick="openDepositPage(2)">Continue</button>
           </div>
-          <div class="tier-grid">
-            ${DEPOSIT_TIERS.map((t, i) => `
-              <button type="button" class="tier-btn ${selectedDepositTier.amount === t.amount ? "active" : ""}" onclick="pickDepositTier(${i})">
-                <b>₹${t.amount}</b>
-                <span>${t.bonus ? `Bonus ₹${t.bonus}` : "No Bonus"}</span>
-              </button>
-            `).join("")}
+          <div class="box">
+            <div class="hist-title" style="margin-top:0;">Deposits</div>
+            ${renderHistoryHtml("deposit")}
           </div>
-          <button type="button" class="full btn-deposit" style="padding:11px;" onclick="openDepositModal(2)">CONTINUE (₹${selectedDepositTier.amount})</button>
-          <div class="hist-title">Deposit History</div>
-          ${renderHistoryHtml("deposit")}
         `;
       } else {
-        body.innerHTML = `
-          <div class="card-hd">
-            <div>
-              <span class="modal-sub">Deposit ₹${selectedDepositTier.amount}</span>
-              <h3 class="title">Scan &amp; Upload UTR</h3>
+        page.innerHTML = `
+          <div class="page-head">
+            <h2 class="page-title">Deposit ₹${selectedDepositTier.amount}</h2>
+            <button type="button" class="btn-plain" onclick="openDepositPage(1)">Back</button>
+          </div>
+          <div class="box">
+            <div class="qr-box">
+              <img src="${SCANNER_URL}" alt="Scanner" />
+              <div class="muted" style="margin-top:6px;">Bonus: ₹${selectedDepositTier.bonus}</div>
             </div>
-            <button class="close-btn" onclick="closeModals()">✕</button>
+            <label class="muted">Payment Screenshot</label>
+            <input id="depProofFile" type="file" accept="image/*" style="margin-top:6px;padding:8px;" />
+            <label class="muted" style="display:block;margin-top:10px;">UTR Number</label>
+            <input id="depUtrInput" type="text" placeholder="Enter UTR" />
+            <button type="button" class="full btn-plain" style="margin-top:12px;padding:11px;" onclick="submitDepositRequest()">Submit</button>
+            <div id="depErr" class="err"></div>
           </div>
-          <div class="qr-box">
-            <img src="${SCANNER_URL}" alt="Payment Scanner" />
-            <div class="muted" style="margin-top:6px;">Bonus on approval: <b style="color:#4ade80;">₹${selectedDepositTier.bonus}</b></div>
+          <div class="box">
+            <div class="hist-title" style="margin-top:0;">Deposits</div>
+            ${renderHistoryHtml("deposit")}
           </div>
-          <label class="muted">Upload Payment Screenshot</label>
-          <input id="depProofFile" type="file" accept="image/*" style="margin-top:6px;padding:8px;" />
-          <label class="muted" style="display:block;margin-top:10px;">UTR Number</label>
-          <input id="depUtrInput" type="text" placeholder="Enter UTR / Ref No." />
-          <button type="button" class="full btn-deposit" style="margin-top:12px;padding:11px;" onclick="submitDepositRequest()">SUBMIT DEPOSIT</button>
-          <button type="button" class="full btn-admin" style="margin-top:8px;padding:10px;" onclick="openDepositModal(1)">BACK</button>
-          <div id="depErr" class="err"></div>
         `;
       }
-      depositModal.style.display = "flex";
-      setBgScrollLock(true);
     }
+
     function pickDepositTier(idx) {
       selectedDepositTier = DEPOSIT_TIERS[idx] || DEPOSIT_TIERS[1];
-      openDepositModal(1);
+      openDepositPage(1);
     }
+
     async function submitDepositRequest() {
       const err = document.getElementById("depErr");
       hideBox(err);
       const utr = (document.getElementById("depUtrInput")?.value || "").trim();
       const file = document.getElementById("depProofFile")?.files?.[0];
-      if (!utr) return showBox(err, "Please enter UTR number.");
+      if (!utr) return showBox(err, "Enter UTR number.");
       const proofDataUrl = await fileToDataUrl(file);
       const list = loadJSON(WALLET_KEYS.deposits, []);
       list.unshift({
         id: "DEP-" + Date.now(),
+        user: user?.email || localStorage.getItem("w2e_user_label") || "Guest User",
         amount: selectedDepositTier.amount,
         bonus: selectedDepositTier.bonus,
         utr,
         proofDataUrl,
         status: "PENDING",
-        time: new Date().toLocaleTimeString()
+        time: new Date().toLocaleString()
       });
       saveJSON(WALLET_KEYS.deposits, list);
-      openDepositModal(1);
+      openDepositPage(1);
     }
 
-    function openWithdrawModal() {
-      closeModals();
+    function openWithdrawPage() {
+      document.getElementById("lobbyPage").style.display = "none";
+      document.getElementById("depositPage").style.display = "none";
+      const page = document.getElementById("withdrawPage");
+      page.style.display = "block";
+      window.scrollTo(0, 0);
+
       const locked = Number(localStorage.getItem(WALLET_KEYS.lockedDeposit) || 0);
       const wagered = Number(localStorage.getItem(WALLET_KEYS.wagered) || 0);
       const bal = getLocalBal();
       const ruleOk = wagered >= locked;
 
-      document.getElementById("withdrawModalBody").innerHTML = `
-        <div class="card-hd">
-          <div>
-            <span class="modal-sub">Wallet Withdraw</span>
-            <h3 class="title">Minimum ₹500</h3>
+      page.innerHTML = `
+        <div class="page-head">
+          <h2 class="page-title">Withdraw</h2>
+          <button type="button" class="btn-plain" onclick="showLobbyPage()">Back</button>
+        </div>
+        <div class="box">
+          <div class="muted">Balance: ₹${bal} • Minimum: ₹500 • Played: ₹${wagered} / Required: ₹${locked}</div>
+          ${!ruleOk ? `<div class="err" style="display:block;">Deposited money must be played in games before withdrawal.</div>` : ""}
+          <input id="wdAmtInput" type="number" min="500" placeholder="Amount (min 500)" />
+          <div class="upload-box">
+            <div class="muted">Upload Your Scanner / QR</div>
+            <input id="wdQrFile" type="file" accept="image/*" style="margin-top:6px;padding:8px;" />
           </div>
-          <button class="close-btn" onclick="closeModals()">✕</button>
+          <button type="button" class="full btn-plain" style="margin-top:12px;padding:11px;" onclick="submitWithdrawRequest()">Submit</button>
+          <div id="wdErr" class="err"></div>
         </div>
-        <div class="muted">Balance: <b>₹${bal}</b> • Played: <b>₹${wagered}</b> / Required: <b>₹${locked}</b></div>
-        ${!ruleOk ? `<div class="err" style="display:block;">Rule alert: Deposited funds must be played in games before withdrawal.</div>` : ""}
-        <input id="wdAmtInput" type="number" min="500" placeholder="Withdraw Amount (min 500)" />
-        <div class="upload-box">
-          <div class="muted" style="font-weight:700;">Upload Your Scanner / QR</div>
-          <input id="wdQrFile" type="file" accept="image/*" style="margin-top:6px;padding:8px;" />
+        <div class="box">
+          <div class="hist-title" style="margin-top:0;">Withdrawals</div>
+          ${renderHistoryHtml("withdraw")}
         </div>
-        <button type="button" class="full btn-withdraw" style="margin-top:12px;padding:11px;" onclick="submitWithdrawRequest()">SUBMIT WITHDRAW</button>
-        <div id="wdErr" class="err"></div>
-        <div class="hist-title">Withdraw History</div>
-        ${renderHistoryHtml("withdraw")}
       `;
-      withdrawModal.style.display = "flex";
-      setBgScrollLock(true);
     }
+
     async function submitWithdrawRequest() {
       const err = document.getElementById("wdErr");
       hideBox(err);
       const locked = Number(localStorage.getItem(WALLET_KEYS.lockedDeposit) || 0);
       const wagered = Number(localStorage.getItem(WALLET_KEYS.wagered) || 0);
-      if (wagered < locked) return showBox(err, "Rule ke khilaf hai: pehle deposit amount game mein lagayein.");
+      if (wagered < locked) return showBox(err, "Rule violation: play deposited amount in game first.");
       const amt = Number(document.getElementById("wdAmtInput")?.value || 0);
       const file = document.getElementById("wdQrFile")?.files?.[0];
-      if (amt < 500) return showBox(err, "Minimum withdrawal ₹500 hai.");
+      if (amt < 500) return showBox(err, "Minimum withdrawal is 500.");
       if (amt > getLocalBal()) return showBox(err, "Insufficient balance.");
-      if (!file) return showBox(err, "Please upload your scanner/QR.");
+      if (!file) return showBox(err, "Upload your scanner/QR.");
       const qrDataUrl = await fileToDataUrl(file);
       setLocalBal(getLocalBal() - amt);
       const list = loadJSON(WALLET_KEYS.withdrawals, []);
       list.unshift({
         id: "WD-" + Date.now(),
+        user: user?.email || localStorage.getItem("w2e_user_label") || "Guest User",
         amount: amt,
         qrDataUrl,
         status: "PENDING",
-        time: new Date().toLocaleTimeString()
+        time: new Date().toLocaleString()
       });
       saveJSON(WALLET_KEYS.withdrawals, list);
-      openWithdrawModal();
-    }
-
-    function openAdminModal() {
-      closeModals();
-      const deps = loadJSON(WALLET_KEYS.deposits, []);
-      const wds = loadJSON(WALLET_KEYS.withdrawals, []);
-      document.getElementById("adminModalBody").innerHTML = `
-        <div class="card-hd">
-          <div>
-            <span class="modal-sub">Local Review</span>
-            <h3 class="title">Approve / Reject</h3>
-          </div>
-          <button class="close-btn" onclick="closeModals()">✕</button>
-        </div>
-        <div class="hist-title" style="margin-top:0;">Deposits</div>
-        <div class="hist-list">
-          ${deps.map((d, i) => `
-            <div class="hist-item">
-              <div><b>₹${d.amount}</b> (+₹${d.bonus}) • ${d.utr} <span class="st-${d.status}">${d.status}</span></div>
-              <div style="display:flex;gap:5px;">
-                <button type="button" onclick="reviewDeposit(${i},'APPROVED')" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:4px 7px;cursor:pointer;">OK</button>
-                <button type="button" onclick="reviewDeposit(${i},'REJECTED')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:4px 7px;cursor:pointer;">NO</button>
-              </div>
-            </div>
-          `).join("") || `<div class="muted">No deposits.</div>`}
-        </div>
-        <div class="hist-title">Withdrawals</div>
-        <div class="hist-list">
-          ${wds.map((w, i) => `
-            <div class="hist-item">
-              <div><b>₹${w.amount}</b> <span class="st-${w.status}">${w.status}</span></div>
-              <div style="display:flex;gap:5px;">
-                <button type="button" onclick="reviewWithdraw(${i},'APPROVED')" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:4px 7px;cursor:pointer;">OK</button>
-                <button type="button" onclick="reviewWithdraw(${i},'REJECTED')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:4px 7px;cursor:pointer;">NO</button>
-              </div>
-            </div>
-          `).join("") || `<div class="muted">No withdrawals.</div>`}
-        </div>
-      `;
-      adminModal.style.display = "flex";
-      setBgScrollLock(true);
-    }
-    function reviewDeposit(i, status) {
-      const list = loadJSON(WALLET_KEYS.deposits, []);
-      const item = list[i];
-      if (!item || item.status !== "PENDING") return;
-      item.status = status;
-      if (status === "APPROVED") {
-        setLocalBal(getLocalBal() + item.amount + item.bonus);
-        const locked = Number(localStorage.getItem(WALLET_KEYS.lockedDeposit) || 0);
-        localStorage.setItem(WALLET_KEYS.lockedDeposit, String(locked + item.amount));
-      }
-      saveJSON(WALLET_KEYS.deposits, list);
-      openAdminModal();
-    }
-    function reviewWithdraw(i, status) {
-      const list = loadJSON(WALLET_KEYS.withdrawals, []);
-      const item = list[i];
-      if (!item || item.status !== "PENDING") return;
-      item.status = status;
-      if (status === "REJECTED") {
-        setLocalBal(getLocalBal() + item.amount);
-      }
-      saveJSON(WALLET_KEYS.withdrawals, list);
-      openAdminModal();
+      openWithdrawPage();
     }
 
     function phoneToSyntheticEmail(p) { const d = (p || "").replace(/\D/g, ""); return d.length < 10 ? null : `u${d}@win2earn.local`; }
@@ -865,6 +827,7 @@
       }
       if (res.error) return showBox(loginErr, "Wrong mobile or password.");
       localStorage.setItem(LOGIN_TS_KEY, String(Date.now()));
+      localStorage.setItem("w2e_user_label", mobile);
       closeModals(); await bootUser(res.data.user);
     }
 
@@ -894,6 +857,6 @@
     });
     setInterval(() => { if (user) armTwelveHourLogout(); }, 60000);
   </script>
-  <script src="./sky-multiplier.js?v=118"></script>
+  <script src="./sky-multiplier.js?v=119"></script>
 </body>
 </html>
