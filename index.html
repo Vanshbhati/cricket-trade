@@ -434,7 +434,6 @@
         <button class="close-btn" onclick="closeModals()">✕</button>
       </div>
       <input id="regMobile" type="tel" maxlength="15" placeholder="Mobile Number" />
-      <input id="regEmail" type="email" placeholder="Email Address" style="margin-top:9px;" />
       <div class="field-wrap">
         <input id="regPass" type="password" placeholder="Create Password (min 6 chars)" style="margin-top:0;padding-right:54px;" />
         <button type="button" class="toggle-pass" onclick="togglePass('regPass', this)">SHOW</button>
@@ -672,7 +671,7 @@
 
     function openModal(t) {
       closeModals();
-      clearFieldErrors(["loginMobile", "loginPass", "regMobile", "regEmail", "regPass", "regPhoto"]);
+      clearFieldErrors(["loginMobile", "loginPass", "regMobile", "regPass", "regPhoto"]);
       hideBox(loginErr); hideBox(regErr); hideBox(regOk);
       const map = { login: "loginModal", register: "registerModal", support: "supportModal" };
       document.getElementById(map[t]).style.display = "flex";
@@ -779,7 +778,7 @@
       const list = loadJSON(WALLET_KEYS.deposits, []);
       list.unshift({
         id: "DEP-" + Date.now(),
-        user: user?.email || localStorage.getItem("w2e_user_label") || "Guest User",
+        user: localStorage.getItem("w2e_user_label") || user?.email || "Guest User",
         amount: selectedDepositTier.amount,
         bonus: selectedDepositTier.bonus,
         utr,
@@ -844,7 +843,7 @@
       const list = loadJSON(WALLET_KEYS.withdrawals, []);
       list.unshift({
         id: "WD-" + Date.now(),
-        user: user?.email || localStorage.getItem("w2e_user_label") || "Guest User",
+        user: localStorage.getItem("w2e_user_label") || user?.email || "Guest User",
         amount: amt,
         qrDataUrl,
         status: "PENDING",
@@ -891,18 +890,15 @@
     }
 
     async function registerUser() {
-      clearFieldErrors(["regMobile", "regEmail", "regPass", "regPhoto"]);
+      clearFieldErrors(["regMobile", "regPass", "regPhoto"]);
       hideBox(regErr); hideBox(regOk);
-      const mobile = regMobile.value.trim(), email = regEmail.value.trim(), pass = regPass.value, photo = regPhoto.files?.[0];
+      const mobile = regMobile.value.trim(), pass = regPass.value, photo = regPhoto.files?.[0];
       const digits = mobile.replace(/\D/g, "");
+      const synthEmail = phoneToSyntheticEmail(mobile);
       if (REQUIRE_SESSION_FOR_SIGNUP_GATE && !user) return showBox(regErr, "Please log in first before signing up.");
-      if (!phoneToSyntheticEmail(mobile)) {
+      if (!synthEmail) {
         markFieldError("regMobile");
         return showBox(regErr, "Enter a valid 10+ digit mobile number.");
-      }
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        markFieldError("regEmail");
-        return showBox(regErr, "Enter a valid email address.");
       }
       if (!pass || pass.length < 6) {
         markFieldError("regPass");
@@ -913,12 +909,12 @@
         return showBox(regErr, "Please upload a gallery photo.");
       }
       const photoDataUrl = await fileToDataUrl(photo);
-      const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { mobile: digits, photo_name: photo.name } } });
+      const { data, error } = await sb.auth.signUp({ email: synthEmail, password: pass, options: { data: { mobile: digits, photo_name: photo.name } } });
       if (error) {
         const msg = (error.message || "").toLowerCase();
-        if (msg.includes("already")) {
-          markFieldError("regEmail");
-          return showBox(regErr, "This email is already registered. Please log in.");
+        if (msg.includes("already") || msg.includes("registered")) {
+          markFieldError("regMobile");
+          return showBox(regErr, "This mobile number is already registered. Please log in.");
         }
         return showBox(regErr, error.message || "Could not create account. Check your details.");
       }
@@ -929,7 +925,7 @@
         saveJSON(AVATAR_MAP_KEY, avatars);
       }
       if (data.user) {
-        await sb.from("wallets").upsert({ id: data.user.id, username: `${digits} (${email})`, coins: 0, updated_at: new Date().toISOString() });
+        await sb.from("wallets").upsert({ id: data.user.id, username: digits, coins: 0, updated_at: new Date().toISOString() });
       }
       localStorage.setItem("w2e_user_label", digits);
       loginMobile.value = digits;
@@ -979,7 +975,7 @@
       guestActions.style.display = "none"; userActions.style.display = "flex"; userTag.textContent = "NEW RELEASE";
       setUserAvatar(u);
       let { data: w } = await sb.from("wallets").select("*").eq("id", u.id).maybeSingle();
-      if (!w) { const ins = await sb.from("wallets").insert({ id: u.id, username: u.email, coins: 0 }).select().single(); w = ins.data; }
+      if (!w) { const ins = await sb.from("wallets").insert({ id: u.id, username: u.user_metadata?.mobile || u.email, coins: 0 }).select().single(); w = ins.data; }
       const coins = Number(w?.coins ?? 0);
       localStorage.setItem(WALLET_KEYS.bal, String(coins));
       balPill.textContent = `Bal: ${coins}`;
@@ -990,7 +986,7 @@
         if (e.key === "Enter") loginWithMobile();
       });
     });
-    ["regMobile", "regEmail", "regPass"].forEach((id) => {
+    ["regMobile", "regPass"].forEach((id) => {
       document.getElementById(id)?.addEventListener("keydown", (e) => {
         if (e.key === "Enter") registerUser();
       });
