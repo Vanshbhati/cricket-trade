@@ -104,38 +104,49 @@
       padding:9px 12px; font-weight:700; font-size:12px; cursor:pointer;
     }
     .btn-plain:hover { border-color:#4b5e7d; }
+
+    /* Deposit = dark glossy green | Withdraw = dark glossy red */
     .btn-deposit {
-      background:rgba(185, 28, 28, 0.22);
-      color:#fecaca;
-      border:1px solid rgba(239, 68, 68, 0.65);
+      position:relative; overflow:hidden;
+      background:linear-gradient(180deg, #1b6b3c 0%, #0d3b20 58%, #082614 100%);
+      color:#dcfce7;
+      border:1px solid rgba(74, 222, 128, 0.55);
+      box-shadow:inset 0 1px 0 rgba(187, 247, 208, 0.34), 0 6px 16px rgba(5, 30, 15, 0.55);
       border-radius:6px;
       padding:10px 12px;
       font-weight:800;
       font-size:12px;
-      letter-spacing:0.4px;
+      letter-spacing:0.5px;
       cursor:pointer;
+      transition:transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .btn-deposit:hover {
-      background:rgba(185, 28, 28, 0.34);
-      border-color:#f87171;
+      border-color:#86efac;
       color:#ffffff;
+      box-shadow:inset 0 1px 0 rgba(220, 252, 231, 0.5), 0 8px 20px rgba(22, 163, 74, 0.32);
     }
+    .btn-deposit:active { transform:translateY(1px); }
+
     .btn-withdraw {
-      background:rgba(21, 128, 61, 0.22);
-      color:#bbf7d0;
-      border:1px solid rgba(34, 197, 94, 0.65);
+      position:relative; overflow:hidden;
+      background:linear-gradient(180deg, #7c1d24 0%, #440d13 58%, #29070b 100%);
+      color:#fee2e2;
+      border:1px solid rgba(248, 113, 113, 0.55);
+      box-shadow:inset 0 1px 0 rgba(254, 202, 202, 0.3), 0 6px 16px rgba(38, 5, 9, 0.58);
       border-radius:6px;
       padding:10px 12px;
       font-weight:800;
       font-size:12px;
-      letter-spacing:0.4px;
+      letter-spacing:0.5px;
       cursor:pointer;
+      transition:transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .btn-withdraw:hover {
-      background:rgba(21, 128, 61, 0.34);
-      border-color:#4ade80;
+      border-color:#fca5a5;
       color:#ffffff;
+      box-shadow:inset 0 1px 0 rgba(254, 226, 226, 0.46), 0 8px 20px rgba(220, 38, 38, 0.32);
     }
+    .btn-withdraw:active { transform:translateY(1px); }
 
     .wrap { width:100%; max-width:740px; margin:0 auto; padding:12px 12px 108px; }
     .sec-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:4px 0 10px; }
@@ -236,7 +247,7 @@
     .tier-btn b { display:block; font-size:14px; }
     .tier-btn span { display:block; font-size:11px; color:#cbd5e1; margin-top:2px; }
     .qr-box { text-align:center; margin:10px 0 12px; }
-    .qr-box img { width:190px; height:190px; border-radius:6px; border:1px solid var(--line); object-fit:cover; background:#0d121c; }
+    .qr-box img { width:200px; height:200px; border-radius:8px; border:1px solid var(--line); object-fit:cover; background:#0d121c; }
     .hist-title { font-size:12px; font-weight:800; color:var(--muted); margin:12px 0 8px; text-transform:uppercase; }
     .hist-list { display:flex; flex-direction:column; gap:8px; }
     .hist-item {
@@ -525,7 +536,7 @@
     const SUPABASE_URL = "https://djtlsagnookrciqhruiw.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_eXHfNWwFz-aJLtskkPJ_DA_-DIixi4o";
     const TG_SUPPORT_URL = "https://t.me/win2earnofficial";
-    const SCANNER_URL = "./scanner-qr.png";
+    const SCANNER_URL = "./scanner.jpg";
     const REQUIRE_SESSION_FOR_SIGNUP_GATE = false;
     const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000;
     const LOGIN_TS_KEY = "w2e_login_at";
@@ -794,7 +805,7 @@
           </div>
           <div class="box">
             <div class="qr-box">
-              <img src="${SCANNER_URL}" alt="Scanner" />
+              <img src="${SCANNER_URL}" alt="Deposit Scanner" />
               <div class="muted" style="margin-top:6px;">Bonus: ₹${selectedDepositTier.bonus}</div>
             </div>
             <label class="muted">Payment Screenshot</label>
