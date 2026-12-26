@@ -32,13 +32,14 @@
     }
     .brand {
       display:inline-flex; align-items:center; gap:2px;
-      font-weight:900; letter-spacing:0.6px; font-size:14px; white-space:nowrap; color:#ffffff; flex-shrink:0;
+      font-weight:900; letter-spacing:0.6px; font-size:14.5px; white-space:nowrap; color:#ffffff; flex-shrink:0;
     }
     .brand-num {
       display:inline-flex; align-items:center; justify-content:center;
-      background:#ffffff; color:#0c0f15;
-      border:1px solid var(--gold2); border-radius:5px;
-      padding:0 5px; margin:0 1px; font-size:12.5px; font-weight:900; line-height:1.25;
+      background:transparent; color:var(--gold2);
+      border:none; padding:0 1px; margin:0;
+      font-size:15px; font-weight:900; line-height:1;
+      text-shadow:0 0 10px rgba(245,211,136,0.35);
     }
     .auth-actions { display:flex; gap:6px; align-items:center; flex-wrap:nowrap; flex-shrink:0; }
     .btn-login {
@@ -76,10 +77,13 @@
     }
 
     .wallet-strip {
-      display:grid;
+      display:none;
       grid-template-columns:1fr 1fr;
       gap:8px;
       margin:0 0 12px;
+    }
+    body.is-authenticated .wallet-strip {
+      display:grid;
     }
     .btn-plain {
       background:#182030; color:#ffffff;
@@ -205,7 +209,7 @@
     }
     .legal-top { display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
     .badge-18 {
-      background:#0c0f15; color:var(--gold2); border:1px solid var(--gold);
+      background:rgba(220,38,38,0.18); color:#ff5a5a; border:1px solid rgba(239,68,68,0.7);
       font-weight:800; font-size:10.5px; padding:3px 8px; border-radius:5px; letter-spacing:0.6px;
     }
     .legal-title { font-weight:800; color:#ffffff; font-size:12px; letter-spacing:0.6px; text-transform:uppercase; }
@@ -239,11 +243,14 @@
       font-weight:800; letter-spacing:0.6px; color:#ffffff;
       font-variant-numeric:tabular-nums;
     }
-    .dock-dot { width:8px; height:8px; border-radius:999px; background:var(--gold2); }
+    .dock-dot {
+      width:8px; height:8px; border-radius:999px;
+      background:#22c55e; box-shadow:0 0 8px rgba(34,197,94,0.75);
+    }
     .dock-18 {
-      font-weight:900; letter-spacing:0.9px; color:#0c0f15;
-      background:linear-gradient(180deg,var(--gold2),var(--gold));
-      border:1px solid var(--gold2);
+      font-weight:900; letter-spacing:0.9px; color:#ff5a5a;
+      background:rgba(220,38,38,0.18);
+      border:1px solid rgba(239,68,68,0.7);
       padding:6px 12px; border-radius:8px;
     }
 
@@ -326,7 +333,7 @@
   </div>
 
   <main class="wrap" id="lobbyPage">
-    <div class="wallet-strip">
+    <div class="wallet-strip" id="walletStrip">
       <button type="button" class="btn-plain" onclick="openDepositPage(1)">DEPOSIT</button>
       <button type="button" class="btn-plain" onclick="openWithdrawPage()">WITHDRAW</button>
     </div>
@@ -495,6 +502,13 @@
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     tgSupportLink.href = TG_SUPPORT_URL;
 
+    function syncAuthState(isLoggedIn) {
+      document.body.classList.toggle("is-authenticated", Boolean(isLoggedIn));
+      if (!isLoggedIn) {
+        showLobbyPage();
+      }
+    }
+
     function loadJSON(key, fallback) {
       try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
       catch { return fallback; }
@@ -630,6 +644,7 @@
     }
 
     function openDepositPage(step = 1) {
+      if (!user) return openModal("login");
       document.getElementById("lobbyPage").style.display = "none";
       document.getElementById("withdrawPage").style.display = "none";
       const page = document.getElementById("depositPage");
@@ -691,6 +706,7 @@
     }
 
     async function submitDepositRequest() {
+      if (!user) return openModal("login");
       const err = document.getElementById("depErr");
       hideBox(err);
       const utr = (document.getElementById("depUtrInput")?.value || "").trim();
@@ -713,6 +729,7 @@
     }
 
     function openWithdrawPage() {
+      if (!user) return openModal("login");
       document.getElementById("lobbyPage").style.display = "none";
       document.getElementById("depositPage").style.display = "none";
       const page = document.getElementById("withdrawPage");
@@ -748,6 +765,7 @@
     }
 
     async function submitWithdrawRequest() {
+      if (!user) return openModal("login");
       const err = document.getElementById("wdErr");
       hideBox(err);
       const locked = Number(localStorage.getItem(WALLET_KEYS.lockedDeposit) || 0);
@@ -783,6 +801,7 @@
     async function forceAutoLogout() {
       clearSessionTimers();
       localStorage.removeItem(LOGIN_TS_KEY);
+      syncAuthState(false);
       await sb.auth.signOut();
       location.reload();
     }
@@ -834,13 +853,16 @@
     async function logout() {
       clearSessionTimers();
       localStorage.removeItem(LOGIN_TS_KEY);
+      syncAuthState(false);
       await sb.auth.signOut();
       location.reload();
     }
 
     async function bootUser(u) {
       if (armTwelveHourLogout()) return;
-      user = u; window.user = user; guestActions.style.display = "none"; userActions.style.display = "flex"; userTag.textContent = "NEW RELEASE";
+      user = u; window.user = user;
+      syncAuthState(true);
+      guestActions.style.display = "none"; userActions.style.display = "flex"; userTag.textContent = "NEW RELEASE";
       let { data: w } = await sb.from("wallets").select("*").eq("id", u.id).maybeSingle();
       if (!w) { const ins = await sb.from("wallets").insert({ id: u.id, username: u.email, coins: 0 }).select().single(); w = ins.data; }
       const coins = Number(w?.coins ?? 0);
@@ -848,12 +870,16 @@
       balPill.textContent = `Bal: ${coins}`;
     }
 
+    syncAuthState(false);
     renderTicker();
     renderLobby();
     tickLivePlayers();
     sb.auth.getSession().then(({ data }) => {
       if (data.session?.user) bootUser(data.session.user);
-      else localStorage.removeItem(LOGIN_TS_KEY);
+      else {
+        syncAuthState(false);
+        localStorage.removeItem(LOGIN_TS_KEY);
+      }
     });
     setInterval(() => { if (user) armTwelveHourLogout(); }, 60000);
   </script>
