@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Win2Earn Admin</title>
+  <style>
+    body{margin:0;background:#0c0f15;color:#fff;font-family:system-ui,sans-serif;padding:16px;}
+    .wrap{max-width:860px;margin:0 auto;}
+    h2{margin:0 0 14px;font-size:20px;}
+    .card{background:#171d2a;border:1px solid #2e3a4f;border-radius:8px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+    .meta{font-size:13px;line-height:1.45;}
+    .muted{color:#94a3b8;font-size:12px;}
+    .btns{display:flex;gap:8px;}
+    button{padding:7px 12px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#fff;cursor:pointer;font-weight:700;}
+    .ok{background:#166534;border-color:#22c55e;}
+    .no{background:#7f1d1d;border-color:#ef4444;}
+    .thumb{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid #334155;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h2>Admin Panel — Deposits &amp; Withdrawals</h2>
+    <h3>Deposits</h3>
+    <div id="depList"></div>
+    <h3 style="margin-top:22px;">Withdrawals</h3>
+    <div id="wdList"></div>
+  </div>
+  <script>
+    const K = {
+      bal: "w2e_demo_bal",
+      deposits: "w2e_deposits_v1",
+      withdrawals: "w2e_withdrawals_v1",
+      locked: "w2e_locked_deposit_v1"
+    };
+    const load = (k) => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } };
+    const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    function render() {
+      const deps = load(K.deposits);
+      const wds = load(K.withdrawals);
+
+      document.getElementById("depList").innerHTML = deps.length ? deps.map((d, i) => `
+        <div class="card">
+          <div style="display:flex;gap:10px;align-items:center;">
+            ${d.proofDataUrl ? `<img class="thumb" src="${d.proofDataUrl}" />` : ""}
+            <div class="meta">
+              <b>${d.user || "User"}</b> • ₹${d.amount} (+₹${d.bonus || 0} bonus)<br>
+              <span class="muted">UTR: ${d.utr} • ${d.time} • Status: ${d.status}</span>
+            </div>
+          </div>
+          <div class="btns">
+            <button class="ok" onclick="actDep(${i},'APPROVED')">Approve</button>
+            <button class="no" onclick="actDep(${i},'REJECTED')">Reject</button>
+          </div>
+        </div>
+      `).join("") : `<div class="muted">No deposits.</div>`;
+
+      document.getElementById("wdList").innerHTML = wds.length ? wds.map((w, i) => `
+        <div class="card">
+          <div style="display:flex;gap:10px;align-items:center;">
+            ${w.qrDataUrl ? `<img class="thumb" src="${w.qrDataUrl}" />` : ""}
+            <div class="meta">
+              <b>${w.user || "User"}</b> • ₹${w.amount}<br>
+              <span class="muted">${w.time} • Status: ${w.status}</span>
+            </div>
+          </div>
+          <div class="btns">
+            <button class="ok" onclick="actWd(${i},'APPROVED')">Approve</button>
+            <button class="no" onclick="actWd(${i},'REJECTED')">Reject</button>
+          </div>
+        </div>
+      `).join("") : `<div class="muted">No withdrawals.</div>`;
+    }
+
+    function actDep(i, st) {
+      const deps = load(K.deposits);
+      const item = deps[i];
+      if (!item || item.status !== "PENDING") return;
+      item.status = st;
+      if (st === "APPROVED") {
+        const bal = Number(localStorage.getItem(K.bal) || 0);
+        localStorage.setItem(K.bal, String(bal + Number(item.amount || 0) + Number(item.bonus || 0)));
+        const locked = Number(localStorage.getItem(K.locked) || 0);
+        localStorage.setItem(K.locked, String(locked + Number(item.amount || 0)));
+      }
+      save(K.deposits, deps);
+      render();
+    }
+
+    function actWd(i, st) {
+      const wds = load(K.withdrawals);
+      const item = wds[i];
+      if (!item || item.status !== "PENDING") return;
+      item.status = st;
+      if (st === "REJECTED") {
+        const bal = Number(localStorage.getItem(K.bal) || 0);
+        localStorage.setItem(K.bal, String(bal + Number(item.amount || 0)));
+      }
+      save(K.withdrawals, wds);
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
