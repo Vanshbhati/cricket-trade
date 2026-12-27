@@ -293,9 +293,10 @@
     .legal-footer p { margin:0 0 8px; }
     .legal-footer p:last-child { margin-bottom:0; }
 
+    /* Shifted up slightly so it does not collide with bottom dock / host chip */
     .tg-fab {
-      position:fixed; right:16px; bottom:88px; z-index:40;
-      width:58px; height:58px; border-radius:999px;
+      position:fixed; right:14px; bottom:78px; z-index:40;
+      width:52px; height:52px; border-radius:999px;
       border:2px solid #38bdf8;
       background:linear-gradient(145deg,#24a1de,#0f78b8);
       box-shadow:0 12px 26px rgba(0,0,0,0.62);
@@ -303,31 +304,29 @@
       cursor:pointer; transition:transform 0.15s ease;
     }
     .tg-fab:active { transform:scale(0.94); }
-    .tg-fab svg { width:28px; height:28px; fill:#ffffff; transform:translateX(-1px); }
+    .tg-fab svg { width:25px; height:25px; fill:#ffffff; transform:translateX(-1px); }
 
+    /* Compact bottom dock with 18+ removed */
     .bottom-dock {
-      position:fixed; left:0; right:0; bottom:0; z-index:30;
-      height:54px; padding:0 14px;
-      background:#0f131b; border-top:1px solid var(--line);
-      display:flex; align-items:center; justify-content:space-between; gap:10px;
-      font-size:11.5px; color:var(--muted);
+      position:fixed; left:10px; bottom:10px; z-index:30;
+      height:auto; padding:0;
+      background:transparent; border:none;
+      display:inline-flex; align-items:center;
+      pointer-events:none;
     }
     .dock-live {
-      display:inline-flex; align-items:center; gap:7px;
-      background:#161d2b; border:1px solid #354259;
-      padding:6px 12px; border-radius:999px;
-      font-weight:800; letter-spacing:0.6px; color:#ffffff;
+      pointer-events:auto;
+      display:inline-flex; align-items:center; gap:5px;
+      background:rgba(15,19,27,0.94); border:1px solid #354259;
+      padding:4px 9px; border-radius:999px;
+      font-size:10px; line-height:1.1;
+      font-weight:800; letter-spacing:0.4px; color:#ffffff;
       font-variant-numeric:tabular-nums;
+      box-shadow:0 6px 16px rgba(0,0,0,0.5);
     }
     .dock-dot {
-      width:8px; height:8px; border-radius:999px;
-      background:#22c55e; box-shadow:0 0 8px rgba(34,197,94,0.75);
-    }
-    .dock-18 {
-      font-weight:900; letter-spacing:0.9px; color:#ff5a5a;
-      background:rgba(220,38,38,0.18);
-      border:1px solid rgba(239,68,68,0.7);
-      padding:6px 12px; border-radius:8px;
+      width:6px; height:6px; border-radius:999px;
+      background:#22c55e; box-shadow:0 0 6px rgba(34,197,94,0.75);
     }
 
     .modal-bg {
@@ -486,8 +485,7 @@
   </button>
 
   <div class="bottom-dock">
-    <span class="dock-live"><span class="dock-dot"></span><span id="livePlayersTxt">4,180 LIVE PLAYERS</span></span>
-    <span class="dock-18">18+ ONLY</span>
+    <span class="dock-live"><span class="dock-dot"></span><span id="livePlayersTxt">4,180 LIVE</span></span>
   </div>
 
   <div class="modal-bg" id="skyBetModal" onclick="if(event.target===this)closeSkyBetModal()">
@@ -588,7 +586,6 @@
     const AVATAR_MAP_KEY = "w2e_user_avatars_v1";
     const IMG_FOLDER = "./";
 
-    // Purge legacy demo balance key so 1000 never leaks back
     localStorage.removeItem("w2e_demo_bal");
 
     const WALLET_KEYS = {
@@ -762,7 +759,7 @@
     function tickLivePlayers() {
       const delta = Math.floor(Math.random() * 41) - 20;
       liveCount = Math.min(4690, Math.max(3480, liveCount + delta));
-      livePlayersTxt.textContent = `${liveCount.toLocaleString("en-US")} LIVE PLAYERS`;
+      livePlayersTxt.textContent = `${liveCount.toLocaleString("en-US")} LIVE`;
       setTimeout(tickLivePlayers, 3000 + Math.floor(Math.random() * 1200));
     }
 
