@@ -1,6 +1,5 @@
 (() => {
-  const DEMO_BAL_KEY = "w2e_demo_bal";
-  const TEST_DEFAULT_BAL = 1000;
+  const MIN_DEPOSIT_REQUIRED = 200;
   const PIPE_W = 38;
   const DOCK_H = 112;
   const GROUND_OFFSET = 122;
@@ -222,26 +221,39 @@
     noise.start(now);
   }
 
-  function readBalance() {
-    const pill = document.getElementById("balPill");
-    if (pill && pill.offsetParent !== null) {
-      const num = Number(String(pill.textContent || "").replace(/[^\d.]/g, ""));
-      if (!Number.isNaN(num) && num > 0) return Math.floor(num);
+  function readRealBalance() {
+    if (window.W2EWallet && typeof window.W2EWallet.getBalance === "function") {
+      const val = Number(window.W2EWallet.getBalance());
+      return Number.isFinite(val) ? Math.max(0, Math.floor(val)) : 0;
     }
-    const saved = Number(localStorage.getItem(DEMO_BAL_KEY) || 0);
-    if (saved <= 0) {
-      localStorage.setItem(DEMO_BAL_KEY, String(TEST_DEFAULT_BAL));
-      return TEST_DEFAULT_BAL;
-    }
-    return Math.floor(saved);
+    return 0;
   }
 
-  function writeBalance(val) {
-    const clean = Math.max(0, Math.floor(val));
-    localStorage.setItem(DEMO_BAL_KEY, String(clean));
+  function writeRealBalance(val) {
+    const clean = Math.max(0, Math.floor(Number(val) || 0));
+    if (window.W2EWallet && typeof window.W2EWallet.setBalance === "function") {
+      window.W2EWallet.setBalance(clean);
+    }
     const pill = document.getElementById("balPill");
     if (pill) pill.textContent = `Bal: ${clean}`;
     if (balEl) balEl.textContent = `BAL ${clean}`;
+  }
+
+  function syncBetButtonsUI(bal) {
+    const half = Math.floor(bal / 2);
+    if (halfBtn) halfBtn.textContent = `HALF BET (₹${half})`;
+    if (allBtn) allBtn.textContent = `ALL IN (₹${bal})`;
+  }
+
+  function redirectToDeposit(msg) {
+    closeSkyGame();
+    if (window.statusToast) {
+      window.statusToast.style.display = "block";
+      window.statusToast.textContent = msg;
+    }
+    if (typeof window.openDepositPage === "function") {
+      window.openDepositPage(1);
+    }
   }
 
   function ensureOverlay() {
@@ -261,15 +273,15 @@
         <button id="skyExitBtn" type="button" style="pointer-events:auto;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#ffffff;border:2px solid #0c0f15;border-radius:12px;padding:9px 16px;font-weight:900;font-size:12.5px;letter-spacing:0.8px;box-shadow:0 4px 0 rgba(0,0,0,0.28);cursor:pointer;">EXIT</button>
 
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
-          <div id="skyBalHud" style="background:#0c0f15;color:#f5d388;border:2px solid #dca943;border-radius:12px;padding:6px 13px;font-weight:900;font-size:12.5px;letter-spacing:0.6px;font-variant-numeric:tabular-nums;">BAL 1000</div>
+          <div id="skyBalHud" style="background:#0c0f15;color:#f5d388;border:2px solid #dca943;border-radius:12px;padding:6px 13px;font-weight:900;font-size:12.5px;letter-spacing:0.6px;font-variant-numeric:tabular-nums;">BAL 0</div>
           <div id="skyScoreHud" style="background:rgba(12,15,21,0.85);color:#ffffff;border:2px solid rgba(255,255,255,0.28);border-radius:10px;padding:4px 11px;font-weight:800;font-size:12.5px;letter-spacing:0.6px;font-variant-numeric:tabular-nums;">SCORE 0</div>
           <div id="skyMinWinHud" style="background:rgba(12,15,21,0.9);color:#fde68a;border:1.5px solid rgba(245,211,136,0.75);border-radius:8px;padding:3px 9px;font-weight:800;font-size:10px;letter-spacing:0.5px;white-space:nowrap;">MINIMUM WIN 10K SCORE</div>
         </div>
       </div>
 
       <div id="skyDockLayer" style="position:absolute;left:0;right:0;bottom:0;height:calc(${DOCK_H}px + env(safe-area-inset-bottom));padding:8px 10px calc(10px + env(safe-area-inset-bottom));z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#0c0f15;border-top:2px solid rgba(245,211,136,0.45);">
-        <button id="skyHalfBetBtn" type="button" style="width:100%;height:100%;border-radius:15px;border:2px solid #fde68a;background:linear-gradient(180deg,#fbbf24,#b45309);color:#0c0f15;font-weight:900;font-size:17px;letter-spacing:1px;box-shadow:0 5px 0 rgba(120,53,15,0.55);cursor:pointer;">HALF BET</button>
-        <button id="skyAllInBtn" type="button" style="width:100%;height:100%;border-radius:15px;border:2px solid #fecaca;background:linear-gradient(180deg,#f43f5e,#881337);color:#ffffff;font-weight:900;font-size:17px;letter-spacing:1px;box-shadow:0 5px 0 rgba(136,19,55,0.55);cursor:pointer;">ALL IN</button>
+        <button id="skyHalfBetBtn" type="button" style="width:100%;height:100%;border-radius:15px;border:2px solid #fde68a;background:linear-gradient(180deg,#fbbf24,#b45309);color:#0c0f15;font-weight:900;font-size:15px;letter-spacing:0.8px;box-shadow:0 5px 0 rgba(120,53,15,0.55);cursor:pointer;">HALF BET</button>
+        <button id="skyAllInBtn" type="button" style="width:100%;height:100%;border-radius:15px;border:2px solid #fecaca;background:linear-gradient(180deg,#f43f5e,#881337);color:#ffffff;font-weight:900;font-size:15px;letter-spacing:0.8px;box-shadow:0 5px 0 rgba(136,19,55,0.55);cursor:pointer;">ALL IN</button>
       </div>
 
       <div id="skyUnavailableBox" style="display:none;position:absolute;inset:0;z-index:25;background:#0c0f15;color:#ffffff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:14px;">
@@ -301,12 +313,12 @@
 
     halfBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      startTestRound("half");
+      startBetRound("half");
     });
 
     allBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      startTestRound("all");
+      startBetRound("all");
     });
 
     canvasEl.addEventListener("pointerdown", (e) => {
@@ -387,16 +399,35 @@
     document.body.style.overflow = locked ? "hidden" : "";
   }
 
-  function startTestRound(mode) {
+  function startBetRound(mode) {
     if (!skyState || !isMobileDevice()) return;
     ensureAudio();
-    if (skyState.over) {
-      openSkyGame(true);
+
+    const freshBal = readRealBalance();
+    if (freshBal < MIN_DEPOSIT_REQUIRED) {
+      redirectToDeposit(`MIN DEPOSIT ₹${MIN_DEPOSIT_REQUIRED} REQUIRED`);
       return;
     }
-    skyState.bet = mode === "half" ? Math.max(100, Math.floor(skyState.balance / 2)) : Math.max(100, skyState.balance);
+
+    if (skyState.over) {
+      openSkyGame(false);
+      return;
+    }
+
+    const stake = mode === "all" ? freshBal : Math.floor(freshBal / 2);
+    if (stake <= 0) return;
+
+    const nextBal = freshBal - stake;
+    writeRealBalance(nextBal);
+    if (window.W2EWallet && typeof window.W2EWallet.recordBet === "function") {
+      window.W2EWallet.recordBet(stake);
+    }
+
+    skyState.balance = nextBal;
+    skyState.bet = stake;
     skyState.running = true;
     skyState.vy = -4.1;
+    syncBetButtonsUI(nextBal);
     startRotorSound();
   }
 
@@ -408,7 +439,22 @@
     ];
   }
 
-  function openSkyGame(autoStart = true) {
+  function openSkyGame(autoStart = false) {
+    if (!window.user) {
+      if (typeof window.openModal === "function") window.openModal("login");
+      return;
+    }
+
+    const bal = readRealBalance();
+    if (bal < MIN_DEPOSIT_REQUIRED) {
+      if (window.statusToast) {
+        window.statusToast.style.display = "block";
+        window.statusToast.textContent = `MIN DEPOSIT ₹${MIN_DEPOSIT_REQUIRED} REQUIRED`;
+      }
+      if (typeof window.openDepositPage === "function") window.openDepositPage(1);
+      return;
+    }
+
     ensureOverlay();
     if (skyRaf) cancelAnimationFrame(skyRaf);
     skyRaf = null;
@@ -423,11 +469,9 @@
     if (!isMobileDevice()) return;
 
     const groundY = viewH - GROUND_OFFSET;
-    const bal = readBalance();
-    writeBalance(bal);
 
     skyState = {
-      running: autoStart,
+      running: false,
       over: false,
       balance: bal,
       bet: 0,
@@ -435,7 +479,7 @@
       score: 0,
       heliX: Math.min(108, viewW * 0.25),
       heliY: groundY * 0.46,
-      vy: autoStart ? -2.0 : 0,
+      vy: 0,
       rotorPhase: 0,
       worldTime: 0,
       debris: [],
@@ -452,7 +496,9 @@
 
     balEl.textContent = `BAL ${bal}`;
     scoreEl.textContent = "SCORE 0";
-    if (autoStart) startRotorSound();
+    syncBetButtonsUI(bal);
+
+    if (autoStart) startBetRound("half");
     skyRaf = requestAnimationFrame(drawSky);
   }
 
@@ -468,10 +514,10 @@
     if (!skyState || !isMobileDevice()) return;
     ensureAudio();
     if (skyState.over) {
-      openSkyGame(true);
+      openSkyGame(false);
       return;
     }
-    if (!skyState.running) skyState.running = true;
+    if (!skyState.running) return;
     startRotorSound();
     skyState.vy = Math.max(-6.6, skyState.vy * 0.4 - 4.2);
   }
@@ -480,8 +526,16 @@
     const s = skyState;
     if (!s || s.over) return;
     s.over = true;
+    s.running = false;
     s.debris = spawnDebris(s.heliX, s.heliY);
     playCrashSound();
+    if (window.W2ESkyChallenge && typeof window.W2ESkyChallenge.finish === "function") {
+      window.W2ESkyChallenge.finish(s.score >= 10000, s.score);
+    }
+    const latestBal = readRealBalance();
+    s.balance = latestBal;
+    if (balEl) balEl.textContent = `BAL ${latestBal}`;
+    syncBetButtonsUI(latestBal);
   }
 
   function heliHitPipe(y, r, topH, gap) {
@@ -534,7 +588,6 @@
     s.vy = Math.max(-7.0, Math.min(6.4, s.vy));
     s.heliY += s.vy;
 
-    // 3000-tier progression + explicit double speed at 8000 score
     const tier = Math.floor(s.score / 3000);
     const tierStart = tier * 3000;
     const progressInTier = Math.min(1, (s.score - tierStart) / 600);
@@ -556,6 +609,9 @@
     if (nextScore !== s.score) {
       s.score = nextScore;
       scoreEl.textContent = `SCORE ${s.score}`;
+      if (window.W2ESkyChallenge && typeof window.W2ESkyChallenge.onScore === "function") {
+        window.W2ESkyChallenge.onScore(s.score);
+      }
     }
 
     const hardMode = s.score >= 6000;
@@ -595,6 +651,9 @@
         s.scoreFloat += 35;
         s.score = Math.floor(s.scoreFloat);
         scoreEl.textContent = `SCORE ${s.score}`;
+        if (window.W2ESkyChallenge && typeof window.W2ESkyChallenge.onScore === "function") {
+          window.W2ESkyChallenge.onScore(s.score);
+        }
       }
       const inX = s.heliX + r + 8 > p.x && s.heliX - r - 10 < p.x + PIPE_W;
       if (inX && heliHitPipe(s.heliY, r, topH, p.gap)) {
@@ -862,7 +921,7 @@
     skyRaf = requestAnimationFrame(drawSky);
   }
 
-  window.SkyMultiplierGame = { open: () => openSkyGame(true), close: closeSkyGame };
+  window.SkyMultiplierGame = { open: () => openSkyGame(false), close: closeSkyGame };
 
   const origSelectGame = window.selectGame;
   window.selectGame = function (id) {
@@ -871,7 +930,7 @@
         window.activeGame = window.GAMES[0];
         window.renderLobby();
       }
-      openSkyGame(true);
+      openSkyGame(false);
       return;
     }
     if (typeof origSelectGame === "function") origSelectGame(id);
