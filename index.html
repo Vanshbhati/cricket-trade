@@ -169,6 +169,14 @@
       cursor:pointer; transition:border-color 0.14s ease;
     }
     .game-tile.active { border-color:var(--gold2); }
+    .game-tile.locked-soon { opacity:0.82; }
+    .soon-tag {
+      position:absolute; top:8px; right:8px; z-index:3;
+      background:rgba(12,15,21,0.88); color:#cbd5e1;
+      border:1px solid #475569; border-radius:999px;
+      padding:3px 8px; font-size:9.5px; font-weight:800; letter-spacing:0.5px;
+      line-height:1.1;
+    }
 
     .tile-art {
       position:absolute; inset:-1px; width:calc(100% + 2px); height:calc(100% + 2px);
@@ -363,7 +371,6 @@
     .title { font-size:16px; font-weight:800; margin:0; color:#ffffff; }
     .muted { color:#b8c4d6; font-size:12px; }
 
-    /* Plain inline text for error/success (no dabba/box) */
     .err {
       color:#f87171;
       background:none;
@@ -415,6 +422,16 @@
       font-weight:700; font-size:13.5px; padding:10px 14px; border-radius:6px;
     }
     .tg-pop-foot { margin-top:12px; font-size:11px; color:#8fa0b8; }
+
+    /* Sky Multiplier Bet & Challenge HUD */
+    .bet-choice-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+    .sky-hud-bar {
+      position:fixed; left:12px; right:12px; top:60px; z-index:45;
+      display:none; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+      background:#101520; border:1px solid #384863; border-radius:8px;
+      padding:8px 12px; font-size:12px; font-weight:800;
+    }
+    .sky-hud-bar b { color:var(--gold2); }
   </style>
 </head>
 <body>
@@ -433,6 +450,12 @@
       <button class="btn-logout" onclick="logout()">LOGOUT</button>
     </div>
   </header>
+
+  <div class="sky-hud-bar" id="skyRunBar">
+    <span>STAKE: <b id="skyStakeTxt">₹0</b></span>
+    <span>SCORE: <b id="skyScoreTxt">0</b> / 10000</span>
+    <span>BAL: <b id="skyBalHud">BAL 0</b></span>
+  </div>
 
   <div class="ticker-wrap" aria-label="Recent Winners">
     <div class="ticker-track" id="tickerTrack"></div>
@@ -479,6 +502,25 @@
   <div class="bottom-dock">
     <span class="dock-live"><span class="dock-dot"></span><span id="livePlayersTxt">4,180 LIVE PLAYERS</span></span>
     <span class="dock-18">18+ ONLY</span>
+  </div>
+
+  <!-- Sky Multiplier Bet Modal -->
+  <div class="modal-bg" id="skyBetModal" onclick="if(event.target===this)closeSkyBetModal()">
+    <div class="modal">
+      <div class="card-hd">
+        <div>
+          <span class="modal-sub">Sky Multiplier</span>
+          <h3 class="title">Choose Your Bet</h3>
+        </div>
+        <button class="close-btn" onclick="closeSkyBetModal()">✕</button>
+      </div>
+      <div class="muted" id="skyBetInfo">Balance: ₹0 • Har 2000 score par bet double • 10,000 score par WIN</div>
+      <div class="bet-choice-grid">
+        <button type="button" class="btn-deposit" onclick="startSkyBet('HALF')">HALF BET (<span id="halfBetAmt">₹0</span>)</button>
+        <button type="button" class="btn-withdraw" onclick="startSkyBet('ALL')">ALL IN (<span id="allBetAmt">₹0</span>)</button>
+      </div>
+      <div id="skyBetErr" class="err" role="alert" aria-live="polite"></div>
+    </div>
   </div>
 
   <!-- Login Modal -->
@@ -617,11 +659,14 @@
     let reqChannel = null;
     let walletChannel = null;
 
+    let skyRun = { active: false, baseStake: 0, currentStake: 0, lastDoubleStep: 0, settled: false };
+
     function syncAuthState(isLoggedIn) {
       document.body.classList.toggle("is-authenticated", Boolean(isLoggedIn));
       if (!isLoggedIn) {
         showLobbyPage();
       }
+      renderLobby();
     }
 
     function clearFieldErrors(ids) {
@@ -664,12 +709,26 @@
       const raw = Number(localStorage.getItem(WALLET_KEYS.bal));
       return Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
     }
-    function setLocalBal(val) {
+
+    async function syncWalletToServer(coins) {
+      if (!user) return;
+      try {
+        await sb.from("wallets").upsert({
+          id: user.id,
+          username: localStorage.getItem("w2e_user_label") || user.user_metadata?.mobile || user.email,
+          coins: Math.max(0, Math.floor(Number(coins) || 0)),
+          updated_at: new Date().toISOString()
+        });
+      } catch (_) {}
+    }
+
+    function setLocalBal(val, pushServer = false) {
       const clean = Math.max(0, Math.floor(Number(val) || 0));
       localStorage.setItem(WALLET_KEYS.bal, String(clean));
       balPill.textContent = `Bal: ${clean}`;
       const skyHud = document.getElementById("skyBalHud");
       if (skyHud) skyHud.textContent = `BAL ${clean}`;
+      if (pushServer) syncWalletToServer(clean);
     }
 
     window.W2EWallet = {
@@ -679,7 +738,7 @@
         localStorage.setItem(WALLET_KEYS.wagered, String(cur + amt));
       },
       getBalance: getLocalBal,
-      setBalance: setLocalBal
+      setBalance: (v) => setLocalBal(v, true)
     };
 
     function fileToDataUrl(file) {
@@ -727,23 +786,19 @@
     window.statusToast = statusToast;
 
     function renderLobby() {
-      lobbyGrid.innerHTML = GAMES.map(g => `
-        <div class="game-tile ${g.id === activeGame.id ? "active" : ""}" onclick="selectGame('${g.id}')">
-          <div class="tile-art"><img src="${IMG_FOLDER}${g.file}" alt="${g.name}" loading="lazy" /></div>
-          <div class="tile-foot"><span class="tile-name">${g.name}</span><span class="tile-play">PLAY</span></div>
-        </div>
-      `).join("");
+      lobbyGrid.innerHTML = GAMES.map(g => {
+        const isPlayable = Boolean(user) && g.id === "flappy";
+        const isSoon = Boolean(user) && g.id !== "flappy";
+        return `
+          <div class="game-tile ${g.id === activeGame.id ? "active" : ""} ${isSoon ? "locked-soon" : ""}" onclick="selectGame('${g.id}')">
+            ${isSoon ? `<span class="soon-tag">COMING SOON</span>` : ""}
+            <div class="tile-art"><img src="${IMG_FOLDER}${g.file}" alt="${g.name}" loading="lazy" /></div>
+            <div class="tile-foot"><span class="tile-name">${g.name}</span><span class="tile-play">${isPlayable ? "PLAY" : (isSoon ? "SOON" : "PLAY")}</span></div>
+          </div>
+        `;
+      }).join("");
     }
     window.renderLobby = renderLobby;
-
-    function selectGame(id) {
-      activeGame = GAMES.find(g => g.id === id) || GAMES[0];
-      window.activeGame = activeGame;
-      renderLobby();
-      statusToast.style.display = "block";
-      statusToast.textContent = user ? "SESSION ACTIVE" : "PLEASE SIGN UP OR LOG IN";
-    }
-    window.selectGame = selectGame;
 
     function showBox(el, msg) { el.textContent = msg; el.style.display = "block"; }
     function hideBox(el) { el.style.display = "none"; }
@@ -752,6 +807,96 @@
       document.body.style.overflow = locked ? "hidden" : "";
     }
     window.setBgScrollLock = setBgScrollLock;
+
+    function openSkyBetModal() {
+      if (!user) return openModal("login");
+      const bal = getLocalBal();
+      const half = Math.max(1, Math.floor(bal / 2));
+      document.getElementById("skyBetInfo").textContent = `Balance: ₹${bal} • Har 2000 score par bet double • 10,000 score par WIN`;
+      document.getElementById("halfBetAmt").textContent = `₹${half}`;
+      document.getElementById("allBetAmt").textContent = `₹${bal}`;
+      hideBox(document.getElementById("skyBetErr"));
+      document.getElementById("skyBetModal").style.display = "flex";
+      setBgScrollLock(true);
+    }
+    function closeSkyBetModal() {
+      document.getElementById("skyBetModal").style.display = "none";
+      setBgScrollLock(false);
+    }
+
+    function startSkyBet(mode) {
+      const bal = getLocalBal();
+      const err = document.getElementById("skyBetErr");
+      if (bal <= 0) return showBox(err, "Balance 0 hai. Pehle Deposit karo.");
+
+      const stake = mode === "ALL" ? bal : Math.max(1, Math.floor(bal / 2));
+      if (stake > bal) return showBox(err, "Insufficient balance.");
+
+      setLocalBal(bal - stake, true);
+      window.W2EWallet.recordBet(stake);
+
+      skyRun = { active: true, baseStake: stake, currentStake: stake, lastDoubleStep: 0, settled: false };
+      closeSkyBetModal();
+
+      document.getElementById("skyRunBar").style.display = "flex";
+      document.getElementById("skyStakeTxt").textContent = `₹${stake}`;
+      document.getElementById("skyScoreTxt").textContent = "0";
+      document.getElementById("skyBalHud").textContent = `BAL ${getLocalBal()}`;
+
+      statusToast.style.display = "block";
+      statusToast.textContent = `STAKE ₹${stake} DEDUCTED • 10000 SCORE TO WIN`;
+
+      window.dispatchEvent(new CustomEvent("w2e:sky-bet-started", { detail: { stake } }));
+    }
+
+    window.W2ESkyChallenge = {
+      onScore(score) {
+        if (!skyRun.active || skyRun.settled) return;
+        const pts = Math.max(0, Math.floor(Number(score || 0)));
+        const step = Math.floor(pts / 2000);
+        if (step > skyRun.lastDoubleStep) {
+          skyRun.lastDoubleStep = step;
+          skyRun.currentStake = skyRun.baseStake * Math.pow(2, step);
+          statusToast.style.display = "block";
+          statusToast.textContent = `SCORE ${pts} • BET DOUBLED TO ₹${skyRun.currentStake}`;
+        }
+        document.getElementById("skyStakeTxt").textContent = `₹${skyRun.currentStake}`;
+        document.getElementById("skyScoreTxt").textContent = `${pts}`;
+        if (pts >= 10000) this.finish(true, pts);
+      },
+      finish(won, finalScore = 0) {
+        if (!skyRun.active || skyRun.settled) return;
+        skyRun.settled = true;
+        skyRun.active = false;
+        const payout = won ? skyRun.currentStake : 0;
+        if (won && payout > 0) {
+          setLocalBal(getLocalBal() + payout, true);
+        }
+        statusToast.style.display = "block";
+        statusToast.textContent = won
+          ? `WIN! 10000+ SCORE • +₹${payout} ADDED`
+          : `LOSE! SCORE ${finalScore} (10000 REQUIRED)`;
+        setTimeout(() => { document.getElementById("skyRunBar").style.display = "none"; }, 3500);
+      }
+    };
+
+    function selectGame(id) {
+      activeGame = GAMES.find(g => g.id === id) || GAMES[0];
+      window.activeGame = activeGame;
+      renderLobby();
+      statusToast.style.display = "block";
+
+      if (!user) {
+        statusToast.textContent = "PLEASE SIGN UP OR LOG IN";
+        return;
+      }
+      if (id !== "flappy") {
+        statusToast.textContent = `${activeGame.name} — COMING SOON`;
+        return;
+      }
+      openSkyBetModal();
+    }
+    window.selectGame = selectGame;
 
     function openModal(t) {
       closeModals();
@@ -826,7 +971,7 @@
 
         const { data: w } = await sb.from("wallets").select("coins").eq("id", user.id).maybeSingle();
         if (w && typeof w.coins !== "undefined") {
-          setLocalBal(Number(w.coins || 0));
+          setLocalBal(Number(w.coins || 0), false);
         }
       } catch (_) {}
     }
@@ -889,7 +1034,7 @@
           { event: "*", schema: "public", table: "wallets", filter: `id=eq.${u.id}` },
           (payload) => {
             if (payload?.new && typeof payload.new.coins !== "undefined") {
-              setLocalBal(Number(payload.new.coins || 0));
+              setLocalBal(Number(payload.new.coins || 0), false);
             }
           }
         )
@@ -1062,10 +1207,7 @@
       if (!file) return showBox(err, "Upload your scanner/QR.");
       const qrDataUrl = await fileToDataUrl(file);
       const nextBal = getLocalBal() - amt;
-      setLocalBal(nextBal);
-      try {
-        await sb.from("wallets").update({ coins: nextBal, updated_at: new Date().toISOString() }).eq("id", user.id);
-      } catch (_) {}
+      setLocalBal(nextBal, true);
       const req = {
         id: "WD-" + Date.now(),
         user: localStorage.getItem("w2e_user_label") || user?.email || "Guest User",
@@ -1226,7 +1368,7 @@
       let { data: w } = await sb.from("wallets").select("*").eq("id", u.id).maybeSingle();
       if (!w) { const ins = await sb.from("wallets").insert({ id: u.id, username: u.user_metadata?.mobile || u.email, coins: 0 }).select().single(); w = ins.data; }
       const coins = Number(w?.coins ?? 0);
-      setLocalBal(coins);
+      setLocalBal(coins, false);
       await syncRequestsFromServer();
       subscribeUserLiveUpdates(u);
     }
