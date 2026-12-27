@@ -34,12 +34,7 @@
       display:inline-flex; align-items:center; gap:0;
       font-weight:900; letter-spacing:0.2px; font-size:15px; white-space:nowrap; color:#ffffff; flex-shrink:0;
     }
-    .brand-num {
-      display:inline-flex; align-items:center; justify-content:center;
-      background:transparent; color:var(--gold2);
-      border:none; padding:0; margin:0;
-      font-size:15.5px; font-weight:900; line-height:1;
-    }
+    .brand-num { color:var(--gold2); font-size:15.5px; font-weight:900; line-height:1; }
     .auth-actions { display:flex; gap:6px; align-items:center; flex-wrap:nowrap; flex-shrink:0; }
     .btn-login {
       background:linear-gradient(180deg,var(--gold2),var(--gold));
@@ -67,7 +62,6 @@
       border:1px solid #2f3b52; border-radius:6px;
       padding:5px 8px; font-weight:700; font-size:10.5px; cursor:pointer; white-space:nowrap;
     }
-    .btn-logout:hover { color:#ffffff; border-color:#4b5d7a; }
 
     .ticker-wrap {
       width:100%; overflow:hidden; touch-action:pan-y;
@@ -90,63 +84,24 @@
     }
 
     .wallet-strip {
-      display:none;
-      grid-template-columns:1fr 1fr;
-      gap:8px;
-      margin:0 0 12px;
+      display:none; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 12px;
     }
-    body.is-authenticated .wallet-strip {
-      display:grid;
-    }
+    body.is-authenticated .wallet-strip { display:grid; }
     .btn-plain {
       background:#182030; color:#ffffff;
       border:1px solid var(--line); border-radius:6px;
       padding:9px 12px; font-weight:700; font-size:12px; cursor:pointer;
     }
-    .btn-plain:hover { border-color:#4b5e7d; }
-
-    /* Deposit = dark glossy green | Withdraw = dark glossy red */
     .btn-deposit {
-      position:relative; overflow:hidden;
       background:linear-gradient(180deg, #1b6b3c 0%, #0d3b20 58%, #082614 100%);
-      color:#dcfce7;
-      border:1px solid rgba(74, 222, 128, 0.55);
-      box-shadow:inset 0 1px 0 rgba(187, 247, 208, 0.34), 0 6px 16px rgba(5, 30, 15, 0.55);
-      border-radius:6px;
-      padding:10px 12px;
-      font-weight:800;
-      font-size:12px;
-      letter-spacing:0.5px;
-      cursor:pointer;
-      transition:transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      color:#dcfce7; border:1px solid rgba(74, 222, 128, 0.55);
+      border-radius:6px; padding:10px 12px; font-weight:800; font-size:12px; cursor:pointer;
     }
-    .btn-deposit:hover {
-      border-color:#86efac;
-      color:#ffffff;
-      box-shadow:inset 0 1px 0 rgba(220, 252, 231, 0.5), 0 8px 20px rgba(22, 163, 74, 0.32);
-    }
-    .btn-deposit:active { transform:translateY(1px); }
-
     .btn-withdraw {
-      position:relative; overflow:hidden;
       background:linear-gradient(180deg, #7c1d24 0%, #440d13 58%, #29070b 100%);
-      color:#fee2e2;
-      border:1px solid rgba(248, 113, 113, 0.55);
-      box-shadow:inset 0 1px 0 rgba(254, 202, 202, 0.3), 0 6px 16px rgba(38, 5, 9, 0.58);
-      border-radius:6px;
-      padding:10px 12px;
-      font-weight:800;
-      font-size:12px;
-      letter-spacing:0.5px;
-      cursor:pointer;
-      transition:transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      color:#fee2e2; border:1px solid rgba(248, 113, 113, 0.55);
+      border-radius:6px; padding:10px 12px; font-weight:800; font-size:12px; cursor:pointer;
     }
-    .btn-withdraw:hover {
-      border-color:#fca5a5;
-      color:#ffffff;
-      box-shadow:inset 0 1px 0 rgba(254, 226, 226, 0.46), 0 8px 20px rgba(220, 38, 38, 0.32);
-    }
-    .btn-withdraw:active { transform:translateY(1px); }
 
     .wrap { width:100%; max-width:740px; margin:0 auto; padding:12px 12px 108px; }
     .sec-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:4px 0 10px; }
@@ -157,120 +112,48 @@
       padding:4px 9px; border-radius:999px; white-space:nowrap;
     }
 
-    .lobby-grid {
-      display:grid; grid-template-columns:repeat(2, minmax(0, 1fr));
-      gap:10px; width:100%;
-    }
+    .lobby-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; width:100%; }
     .game-tile {
       position:relative; display:block; line-height:0;
       width:100%; min-width:0; aspect-ratio:4 / 3;
       border-radius:12px; overflow:hidden;
-      border:1px solid #364359; background:var(--panel);
-      cursor:pointer; transition:border-color 0.14s ease;
+      border:1px solid #364359; background:var(--panel); cursor:pointer;
     }
     .game-tile.active { border-color:var(--gold2); }
     .game-tile.locked-soon { opacity:0.82; }
-    .soon-tag {
-      position:absolute; top:8px; right:8px; z-index:3;
-      background:rgba(12,15,21,0.88); color:#cbd5e1;
-      border:1px solid #475569; border-radius:999px;
-      padding:3px 8px; font-size:9.5px; font-weight:800; letter-spacing:0.5px;
-      line-height:1.1;
-    }
-
-    .tile-art {
-      position:absolute; inset:-1px; width:calc(100% + 2px); height:calc(100% + 2px);
-      overflow:hidden; background:#141a26;
-    }
-    .tile-art img {
-      width:100%; height:100%; object-fit:cover; object-position:center;
-      transform:scale(1.03); filter:contrast(1.06) saturate(1.08); display:block;
-    }
+    .tile-art { position:absolute; inset:-1px; width:calc(100% + 2px); height:calc(100% + 2px); overflow:hidden; background:#141a26; }
+    .tile-art img { width:100%; height:100%; object-fit:cover; display:block; }
     .tile-foot {
       position:absolute; left:0; right:0; bottom:0; z-index:2; line-height:1.2;
       background:linear-gradient(180deg, rgba(12,15,21,0) 0%, rgba(12,15,21,0.84) 52%, rgba(12,15,21,0.98) 100%);
-      padding:20px 8px 8px; display:flex; justify-content:space-between; align-items:center; gap:6px; min-width:0;
+      padding:20px 8px 8px; display:flex; justify-content:space-between; align-items:center; gap:6px;
     }
     .tile-name {
       flex:1 1 auto; min-width:0; font-size:10.5px; font-weight:800; letter-spacing:0.6px;
-      text-transform:uppercase; color:#ffffff;
-      text-shadow:0 1px 4px rgba(0,0,0,0.95);
-      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      text-transform:uppercase; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     }
     .tile-play {
       flex:0 0 auto; background:linear-gradient(180deg,var(--gold2),var(--gold));
-      color:#0c0f15; font-size:9.5px; font-weight:900; padding:4px 8px; border-radius:5px; letter-spacing:0.4px;
+      color:#0c0f15; font-size:9.5px; font-weight:900; padding:4px 8px; border-radius:5px;
     }
+    .tile-play.soon { background:#1e2636; color:#cbd5e1; border:1px solid #475569; }
 
     .toast {
       margin:12px auto 0; width:fit-content; max-width:100%;
       padding:8px 14px; border-radius:999px;
       background:#151b27; border:1px solid var(--gold);
       font-size:11px; font-weight:800; letter-spacing:0.7px; text-transform:uppercase;
-      color:var(--gold2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-      display:none;
+      color:var(--gold2); display:none;
     }
 
-    /* Full-Page Deposit / Withdraw View */
-    .page-view {
-      display:none;
-      width:100%;
-      max-width:680px;
-      margin:0 auto;
-      padding:14px 12px 108px;
-    }
-    .page-head {
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      margin-bottom:14px;
-      padding-bottom:10px;
-      border-bottom:1px solid var(--line);
-    }
+    .page-view { display:none; width:100%; max-width:680px; margin:0 auto; padding:14px 12px 108px; }
+    .page-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--line); }
     .page-title { margin:0; font-size:17px; font-weight:800; }
-    .box {
-      background:var(--panel);
-      border:1px solid var(--line);
-      border-radius:8px;
-      padding:14px;
-      margin-bottom:14px;
-    }
-    .hist-head {
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:8px;
-      margin-bottom:8px;
-    }
-    .btn-refresh {
-      background:#182030;
-      color:var(--gold2);
-      border:1px solid #3c4d6a;
-      border-radius:6px;
-      padding:5px 10px;
-      font-size:11px;
-      font-weight:800;
-      cursor:pointer;
-      white-space:nowrap;
-    }
-    .btn-refresh:hover { border-color:var(--gold2); color:#ffffff; }
-    .btn-refresh:disabled { opacity:0.65; cursor:not-allowed; }
-    .tier-grid {
-      display:grid;
-      grid-template-columns:repeat(3, minmax(0, 1fr));
-      gap:8px;
-      margin:10px 0 12px;
-    }
-    .tier-btn {
-      background:#111622;
-      border:1px solid var(--line);
-      border-radius:6px;
-      padding:10px 6px;
-      color:#fff;
-      cursor:pointer;
-      text-align:center;
-    }
+    .box { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px; margin-bottom:14px; }
+    .hist-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+    .btn-refresh { background:#182030; color:var(--gold2); border:1px solid #3c4d6a; border-radius:6px; padding:5px 10px; font-size:11px; font-weight:800; cursor:pointer; }
+    .tier-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin:10px 0 12px; }
+    .tier-btn { background:#111622; border:1px solid var(--line); border-radius:6px; padding:10px 6px; color:#fff; cursor:pointer; text-align:center; }
     .tier-btn.active { border-color:#94a3b8; background:#222c40; }
     .tier-btn b { display:block; font-size:14px; }
     .tier-btn span { display:block; font-size:11px; color:#cbd5e1; margin-top:2px; }
@@ -278,152 +161,40 @@
     .qr-box img { width:200px; height:200px; border-radius:8px; border:1px solid var(--line); object-fit:cover; background:#0d121c; }
     .hist-title { font-size:12px; font-weight:800; color:var(--muted); margin:0; text-transform:uppercase; }
     .hist-list { display:flex; flex-direction:column; gap:8px; }
-    .hist-item {
-      background:#111622; border:1px solid var(--line); border-radius:6px;
-      padding:9px 11px; font-size:12px; display:flex; justify-content:space-between; align-items:center; gap:8px;
-    }
+    .hist-item { background:#111622; border:1px solid var(--line); border-radius:6px; padding:9px 11px; font-size:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .st-PENDING { color:#eab308; font-weight:700; }
     .st-APPROVED { color:#22c55e; font-weight:700; }
     .st-REJECTED { color:#ef4444; font-weight:700; }
 
-    .legal-footer {
-      margin-top:16px; padding:15px; border-radius:12px;
-      background:var(--panel); border:1px solid var(--line);
-      font-size:11.5px; line-height:1.6; color:#cbd5e1;
-    }
+    .legal-footer { margin-top:16px; padding:15px; border-radius:12px; background:var(--panel); border:1px solid var(--line); font-size:11.5px; line-height:1.6; color:#cbd5e1; }
     .legal-top { display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
-    .badge-18 {
-      background:rgba(220,38,38,0.18); color:#ff5a5a; border:1px solid rgba(239,68,68,0.7);
-      font-weight:800; font-size:10.5px; padding:3px 8px; border-radius:5px; letter-spacing:0.6px;
-    }
-    .legal-title { font-weight:800; color:#ffffff; font-size:12px; letter-spacing:0.6px; text-transform:uppercase; }
-    .legal-footer b { color:#f1f5f9; }
-    .legal-footer p { margin:0 0 8px; }
-    .legal-footer p:last-child { margin-bottom:0; }
+    .badge-18 { background:rgba(220,38,38,0.18); color:#ff5a5a; border:1px solid rgba(239,68,68,0.7); font-weight:800; font-size:10.5px; padding:3px 8px; border-radius:5px; }
+    .legal-title { font-weight:800; color:#ffffff; font-size:12px; text-transform:uppercase; }
 
-    .tg-fab {
-      position:fixed; right:16px; bottom:88px; z-index:40;
-      width:58px; height:58px; border-radius:999px;
-      border:2px solid #38bdf8;
-      background:linear-gradient(145deg,#24a1de,#0f78b8);
-      box-shadow:0 12px 26px rgba(0,0,0,0.62);
-      display:flex; align-items:center; justify-content:center;
-      cursor:pointer; transition:transform 0.15s ease;
-    }
-    .tg-fab:active { transform:scale(0.94); }
-    .tg-fab svg { width:28px; height:28px; fill:#ffffff; transform:translateX(-1px); }
+    .tg-fab { position:fixed; right:16px; bottom:88px; z-index:40; width:58px; height:58px; border-radius:999px; border:2px solid #38bdf8; background:linear-gradient(145deg,#24a1de,#0f78b8); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+    .tg-fab svg { width:28px; height:28px; fill:#ffffff; }
 
-    .bottom-dock {
-      position:fixed; left:0; right:0; bottom:0; z-index:30;
-      height:54px; padding:0 14px;
-      background:#0f131b; border-top:1px solid var(--line);
-      display:flex; align-items:center; justify-content:space-between; gap:10px;
-      font-size:11.5px; color:var(--muted);
-    }
-    .dock-live {
-      display:inline-flex; align-items:center; gap:7px;
-      background:#161d2b; border:1px solid #354259;
-      padding:6px 12px; border-radius:999px;
-      font-weight:800; letter-spacing:0.6px; color:#ffffff;
-      font-variant-numeric:tabular-nums;
-    }
-    .dock-dot {
-      width:8px; height:8px; border-radius:999px;
-      background:#22c55e; box-shadow:0 0 8px rgba(34,197,94,0.75);
-    }
-    .dock-18 {
-      font-weight:900; letter-spacing:0.9px; color:#ff5a5a;
-      background:rgba(220,38,38,0.18);
-      border:1px solid rgba(239,68,68,0.7);
-      padding:6px 12px; border-radius:8px;
-    }
+    .bottom-dock { position:fixed; left:0; right:0; bottom:0; z-index:30; height:54px; padding:0 14px; background:#0f131b; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; font-size:11.5px; color:var(--muted); }
+    .dock-live { display:inline-flex; align-items:center; gap:7px; background:#161d2b; border:1px solid #354259; padding:6px 12px; border-radius:999px; font-weight:800; color:#ffffff; }
+    .dock-dot { width:8px; height:8px; border-radius:999px; background:#22c55e; }
+    .dock-18 { font-weight:900; color:#ff5a5a; background:rgba(220,38,38,0.18); border:1px solid rgba(239,68,68,0.7); padding:6px 12px; border-radius:8px; }
 
-    /* Grounded, flat dark popups */
-    .modal-bg {
-      position:fixed; inset:0;
-      background:rgba(5,7,11,0.82);
-      display:none; align-items:center; justify-content:center;
-      padding:14px; z-index:50; overscroll-behavior:contain; touch-action:none;
-    }
-    .modal {
-      position:relative; overflow-y:auto;
-      width:100%; max-width:392px; max-height:90vh;
-      background:#12161f;
-      border:1px solid #2b3446;
-      border-radius:10px; padding:16px;
-      box-shadow:0 16px 36px rgba(0,0,0,0.65);
-      touch-action:pan-y;
-    }
-    .modal-sub {
-      display:block; font-size:10px; font-weight:700; letter-spacing:0.8px;
-      color:#8fa0b8; text-transform:uppercase; margin-bottom:3px;
-    }
-    .card-hd {
-      display:flex; justify-content:space-between; align-items:flex-start; gap:8px;
-      margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid #232b3b;
-    }
-    .close-btn {
-      background:#1a202c; border:1px solid #2e384b;
-      color:#cbd5e1; width:28px; height:28px; border-radius:6px; font-size:13px; cursor:pointer;
-      flex-shrink:0;
-    }
-    .close-btn:hover { background:#232b3b; color:#ffffff; }
+    .modal-bg { position:fixed; inset:0; background:rgba(5,7,11,0.82); display:none; align-items:center; justify-content:center; padding:14px; z-index:50; }
+    .modal { width:100%; max-width:392px; max-height:90vh; overflow-y:auto; background:#12161f; border:1px solid #2b3446; border-radius:10px; padding:16px; }
+    .card-hd { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid #232b3b; }
+    .close-btn { background:#1a202c; border:1px solid #2e384b; color:#cbd5e1; width:28px; height:28px; border-radius:6px; cursor:pointer; }
     .title { font-size:16px; font-weight:800; margin:0; color:#ffffff; }
     .muted { color:#b8c4d6; font-size:12px; }
-
-    .err {
-      color:#f87171;
-      background:none;
-      border:none;
-      padding:0;
-      font-size:12px;
-      font-weight:600;
-      margin-top:8px;
-      display:none;
-      line-height:1.4;
-    }
-    .ok {
-      color:#4ade80;
-      background:none;
-      border:none;
-      padding:0;
-      font-size:12px;
-      font-weight:600;
-      margin-top:8px;
-      display:none;
-      line-height:1.4;
-    }
-
+    .err { color:#f87171; font-size:12px; font-weight:600; margin-top:8px; display:none; }
+    .ok { color:#4ade80; font-size:12px; font-weight:600; margin-top:8px; display:none; }
     .field-wrap { position:relative; margin-top:9px; }
     input, button.full { width:100%; border-radius:6px; font-size:14px; }
-    input {
-      background:#0c0f16; border:1px solid #2a3345; color:#ffffff;
-      padding:10px 12px; outline:none;
-    }
-    input::placeholder { color:#76879f; }
-    input:focus { border-color:#4b5d7a; }
-    input.input-err { border-color:#dc2626 !important; }
-    .toggle-pass {
-      position:absolute; right:10px; top:50%; transform:translateY(-50%);
-      background:none; border:none; color:#94a3b8; font-size:10.5px; font-weight:700; cursor:pointer;
-    }
-    .upload-box {
-      margin-top:9px; padding:10px; border-radius:6px;
-      border:1px dashed #313c52; background:#0c0f16;
-    }
+    input { background:#0c0f16; border:1px solid #2a3345; color:#ffffff; padding:10px 12px; outline:none; }
+    .toggle-pass { position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:#94a3b8; font-size:10.5px; font-weight:700; cursor:pointer; }
+    .upload-box { margin-top:9px; padding:10px; border-radius:6px; border:1px dashed #313c52; background:#0c0f16; }
     .avatar-prev { width:60px; height:60px; border-radius:6px; object-fit:cover; display:none; margin-top:8px; border:1px solid #38445c; }
+    .tg-cta { display:block; text-align:center; text-decoration:none; background:#1d4ed8; color:#ffffff; font-weight:700; font-size:13.5px; padding:10px 14px; border-radius:6px; margin-top:12px; }
 
-    .tg-pop-body { text-align:left; padding:2px 0; }
-    .tg-pop-heading { font-size:15px; font-weight:800; color:#ffffff; margin:0 0 6px; line-height:1.35; }
-    .tg-pop-desc { font-size:12.5px; color:#b8c4d6; margin:0 0 14px; line-height:1.5; }
-    .tg-cta {
-      display:block; text-align:center; text-decoration:none;
-      background:#1d4ed8; border:1px solid #2563eb; color:#ffffff;
-      font-weight:700; font-size:13.5px; padding:10px 14px; border-radius:6px;
-    }
-    .tg-pop-foot { margin-top:12px; font-size:11px; color:#8fa0b8; }
-
-    /* Sky Multiplier Bet & Challenge HUD */
     .bet-choice-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
     .sky-hud-bar {
       position:fixed; left:12px; right:12px; top:60px; z-index:45;
@@ -457,7 +228,7 @@
     <span>BAL: <b id="skyBalHud">BAL 0</b></span>
   </div>
 
-  <div class="ticker-wrap" aria-label="Recent Winners">
+  <div class="ticker-wrap">
     <div class="ticker-track" id="tickerTrack"></div>
   </div>
 
@@ -472,7 +243,6 @@
       <span class="new-release" id="userTag">NEW RELEASE</span>
     </div>
     <div class="lobby-grid" id="lobbyGrid"></div>
-
     <div class="toast" id="statusToast"></div>
 
     <footer class="legal-footer" id="legalFooter">
@@ -480,23 +250,17 @@
         <span class="badge-18">18+ ONLY</span>
         <span class="legal-title">Win2Earn Terms, Conditions & Risk Disclosure</span>
       </div>
-      <p><b>Age Restriction (18+):</b> Win2Earn is strictly intended for individuals aged 18 years and older. By accessing or using Win2Earn, you confirm that you meet the legal age requirement in your jurisdiction.</p>
-      <p><b>Financial & Money Risk:</b> All games, multipliers, and virtual/credit balances carry high risk. Outcomes can be unpredictable and may result in partial or total loss of funds. Never deposit or stake money you cannot afford to lose.</p>
-      <p><b>No Liability / Disclaimer:</b> Win2Earn, its owners, operators, and affiliates are not responsible or liable for any financial losses, missed multipliers, technical interruptions, network delays, or third-party payment/Telegram issues. All participation is entirely at your own sole risk and discretion.</p>
-      <p><b>Privacy & Support Policy:</b> Account details and uploaded images are used solely for basic access checks. For support, queries, or account assistance, reach out exclusively via our official Telegram support channel.</p>
+      <p><b>Age Restriction (18+):</b> Strictly for 18+ users.</p>
+      <p><b>Financial Risk:</b> Games carry risk of loss. Play responsibly.</p>
+      <p><b>Support:</b> Official Telegram @win2earnofficial.</p>
     </footer>
   </main>
 
-  <!-- Full-Page Deposit View -->
   <section class="page-view" id="depositPage"></section>
-
-  <!-- Full-Page Withdraw View -->
   <section class="page-view" id="withdrawPage"></section>
 
-  <button class="tg-fab" onclick="openModal('support')" aria-label="Telegram Customer Support" title="Telegram Support">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M21.8 4.4c.3-1.2-.8-2.2-2-1.7L2.9 9.5c-1.2.5-1.1 2.2.1 2.6l4.1 1.3 1.6 5.1c.3 1 1.6 1.3 2.3.5l2.3-2.5 4.5 3.3c.9.7 2.2.2 2.5-.9L21.8 4.4zM8.4 13.1l9.5-6-6.9 7.6-.3 3-2.3-4.6z"/>
-    </svg>
+  <button class="tg-fab" onclick="openModal('support')" aria-label="Telegram Support">
+    <svg viewBox="0 0 24 24"><path d="M21.8 4.4c.3-1.2-.8-2.2-2-1.7L2.9 9.5c-1.2.5-1.1 2.2.1 2.6l4.1 1.3 1.6 5.1c.3 1 1.6 1.3 2.3.5l2.3-2.5 4.5 3.3c.9.7 2.2.2 2.5-.9L21.8 4.4zM8.4 13.1l9.5-6-6.9 7.6-.3 3-2.3-4.6z"/></svg>
   </button>
 
   <div class="bottom-dock">
@@ -504,93 +268,58 @@
     <span class="dock-18">18+ ONLY</span>
   </div>
 
-  <!-- Sky Multiplier Bet Modal -->
   <div class="modal-bg" id="skyBetModal" onclick="if(event.target===this)closeSkyBetModal()">
     <div class="modal">
       <div class="card-hd">
-        <div>
-          <span class="modal-sub">Sky Multiplier</span>
-          <h3 class="title">Choose Your Bet</h3>
-        </div>
+        <div><h3 class="title">Sky Multiplier Bet</h3></div>
         <button class="close-btn" onclick="closeSkyBetModal()">✕</button>
       </div>
-      <div class="muted" id="skyBetInfo">Balance: ₹0 • Har 2000 score par bet double • 10,000 score par WIN</div>
+      <div class="muted" id="skyBetInfo">Balance: ₹0 • Min Deposit: ₹200 • Har 2000 score par double • 10,000 par WIN</div>
       <div class="bet-choice-grid">
         <button type="button" class="btn-deposit" onclick="startSkyBet('HALF')">HALF BET (<span id="halfBetAmt">₹0</span>)</button>
         <button type="button" class="btn-withdraw" onclick="startSkyBet('ALL')">ALL IN (<span id="allBetAmt">₹0</span>)</button>
       </div>
-      <div id="skyBetErr" class="err" role="alert" aria-live="polite"></div>
+      <div id="skyBetErr" class="err"></div>
     </div>
   </div>
 
-  <!-- Login Modal -->
   <div class="modal-bg" id="loginModal" onclick="if(event.target===this)closeModals()">
     <div class="modal">
-      <div class="card-hd">
-        <div>
-          <span class="modal-sub">Win2Earn Account</span>
-          <h3 class="title">Sign In</h3>
-        </div>
-        <button class="close-btn" onclick="closeModals()">✕</button>
-      </div>
+      <div class="card-hd"><div><h3 class="title">Sign In</h3></div><button class="close-btn" onclick="closeModals()">✕</button></div>
       <input id="loginMobile" type="tel" maxlength="15" placeholder="Mobile Number" />
       <div class="field-wrap">
         <input id="loginPass" type="password" placeholder="Password" style="margin-top:0;padding-right:54px;" />
         <button type="button" class="toggle-pass" onclick="togglePass('loginPass', this)">SHOW</button>
       </div>
       <button class="full btn-login" style="margin-top:12px;padding:11px;" onclick="loginWithMobile()">LOGIN</button>
-      <div style="text-align:center;margin-top:10px;">
-        <button type="button" onclick="openModal('register')" style="background:none;border:none;color:#cbd5e1;font-size:11.5px;font-weight:600;cursor:pointer;">New user? Create an account</button>
-      </div>
-      <div id="loginErr" class="err" role="alert" aria-live="polite"></div>
+      <div id="loginErr" class="err"></div>
     </div>
   </div>
 
-  <!-- Register Modal -->
   <div class="modal-bg" id="registerModal" onclick="if(event.target===this)closeModals()">
     <div class="modal">
-      <div class="card-hd">
-        <div>
-          <span class="modal-sub">First-Time Registration</span>
-          <h3 class="title">Create Account</h3>
-        </div>
-        <button class="close-btn" onclick="closeModals()">✕</button>
-      </div>
+      <div class="card-hd"><div><h3 class="title">Create Account</h3></div><button class="close-btn" onclick="closeModals()">✕</button></div>
       <input id="regMobile" type="tel" maxlength="15" placeholder="Mobile Number" />
       <div class="field-wrap">
-        <input id="regPass" type="password" placeholder="Create Password (min 6 chars)" style="margin-top:0;padding-right:54px;" />
+        <input id="regPass" type="password" placeholder="Password (min 6 chars)" style="margin-top:0;padding-right:54px;" />
         <button type="button" class="toggle-pass" onclick="togglePass('regPass', this)">SHOW</button>
       </div>
       <div class="upload-box">
-        <div class="muted" style="font-weight:700;">Gallery Photo Required</div>
+        <div class="muted">Gallery Photo Required</div>
         <input id="regPhoto" type="file" accept="image/*" onchange="previewPhoto()" style="margin-top:6px;padding:8px;" />
         <img id="photoPrev" class="avatar-prev" alt="Preview" />
       </div>
       <button class="full btn-register" style="margin-top:12px;padding:11px;" onclick="registerUser()">CREATE ACCOUNT</button>
-      <div style="text-align:center;margin-top:10px;">
-        <button type="button" onclick="openModal('login')" style="background:none;border:none;color:#94a3b8;font-size:11.5px;font-weight:600;cursor:pointer;">Already registered? Sign In</button>
-      </div>
-      <div id="regErr" class="err" role="alert" aria-live="polite"></div>
-      <div id="regOk" class="ok" role="status" aria-live="polite"></div>
+      <div id="regErr" class="err"></div>
+      <div id="regOk" class="ok"></div>
     </div>
   </div>
 
-  <!-- Support Modal -->
   <div class="modal-bg" id="supportModal" onclick="if(event.target===this)closeModals()">
     <div class="modal">
-      <div class="card-hd">
-        <div>
-          <span class="modal-sub">Support</span>
-          <h3 class="title">@win2earnofficial</h3>
-        </div>
-        <button class="close-btn" onclick="closeModals()">✕</button>
-      </div>
-      <div class="tg-pop-body">
-        <h4 class="tg-pop-heading">Official Telegram Channel</h4>
-        <p class="tg-pop-desc">For deposit/withdrawal help, account issues, and announcements.</p>
-        <a id="tgSupportLink" class="tg-cta" href="https://t.me/win2earnofficial" target="_blank" rel="noopener noreferrer">Open Telegram</a>
-        <div class="tg-pop-foot">18+ Only | Play responsibly</div>
-      </div>
+      <div class="card-hd"><div><h3 class="title">@win2earnofficial</h3></div><button class="close-btn" onclick="closeModals()">✕</button></div>
+      <div class="muted">Official Telegram support channel.</div>
+      <a id="tgSupportLink" class="tg-cta" href="https://t.me/win2earnofficial" target="_blank" rel="noopener noreferrer">Open Telegram</a>
     </div>
   </div>
 
@@ -599,40 +328,25 @@
     const SUPABASE_ANON_KEY = "sb_publishable_eXHfNWwFz-aJLtskkPJ_DA_-DIixi4o";
     const TG_SUPPORT_URL = "https://t.me/win2earnofficial";
     const SCANNER_URL = "./scanner.jpg";
-    const REQUIRE_SESSION_FOR_SIGNUP_GATE = false;
-    const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000;
-    const LOGIN_TS_KEY = "w2e_login_at";
-    const AVATAR_MAP_KEY = "w2e_user_avatars_v1";
+    const MIN_DEPOSIT_REQUIRED = 200;
     const IMG_FOLDER = "./";
 
     const WALLET_KEYS = {
       bal: "w2e_demo_bal",
       deposits: "w2e_deposits_v1",
       withdrawals: "w2e_withdrawals_v1",
-      lockedDeposit: "w2e_locked_deposit_v1",
       wagered: "w2e_wagered_v1"
     };
-
     const DEPOSIT_TIERS = [
-      { amount: 200,   bonus: 0 },
-      { amount: 500,   bonus: 200 },
-      { amount: 1000,  bonus: 350 },
-      { amount: 2000,  bonus: 700 },
-      { amount: 5000,  bonus: 2000 },
-      { amount: 10000, bonus: 4000 }
+      { amount: 200, bonus: 0 }, { amount: 500, bonus: 200 }, { amount: 1000, bonus: 350 },
+      { amount: 2000, bonus: 700 }, { amount: 5000, bonus: 2000 }, { amount: 10000, bonus: 4000 }
     ];
-    let selectedDepositTier = DEPOSIT_TIERS[1];
+    let selectedDepositTier = DEPOSIT_TIERS[0];
 
     const WINNERS = [
       "Aditi earned 15000 yesterday", "Nidhi earned 5000 yesterday", "Vivek earned 9880 yesterday",
-      "Rohan earned 4200 yesterday", "Pooja earned 7650 yesterday", "Aman earned 3100 yesterday",
-      "Sneha earned 12400 yesterday", "Karan earned 6400 yesterday", "Anjali earned 8900 yesterday",
-      "Siddharth earned 15200 yesterday", "Priya earned 4750 yesterday", "Harsh earned 5900 yesterday",
-      "Divya earned 11300 yesterday", "Nikhil earned 2850 yesterday", "Ritu earned 9400 yesterday",
-      "Arjun earned 6800 yesterday", "Megha earned 7300 yesterday", "Tushar earned 10500 yesterday",
-      "Kavita earned 3950 yesterday", "Yash earned 8120 yesterday"
+      "Rohan earned 4200 yesterday", "Pooja earned 7650 yesterday", "Aman earned 3100 yesterday"
     ];
-
     const GAMES = [
       { id:"flappy",  name:"SKY MULTIPLIER", file:"01_Sky_Multiplier.png" },
       { id:"dragon",  name:"DRAGON RUSH",    file:"02_Dragon_Rush.png" },
@@ -656,58 +370,15 @@
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     tgSupportLink.href = TG_SUPPORT_URL;
 
-    let reqChannel = null;
-    let walletChannel = null;
-
+    let user = null, activeGame = GAMES[0], reqChannel = null, walletChannel = null;
     let skyRun = { active: false, baseStake: 0, currentStake: 0, lastDoubleStep: 0, settled: false };
 
-    function syncAuthState(isLoggedIn) {
-      document.body.classList.toggle("is-authenticated", Boolean(isLoggedIn));
-      if (!isLoggedIn) {
-        showLobbyPage();
-      }
-      renderLobby();
-    }
-
-    function clearFieldErrors(ids) {
-      ids.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.classList.remove("input-err");
-      });
-    }
-
-    function markFieldError(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add("input-err");
-    }
-
-    function loadJSON(key, fallback) {
-      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
-      catch { return fallback; }
-    }
-    function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
-
-    function setUserAvatar(u, fallbackDataUrl = "") {
-      const map = loadJSON(AVATAR_MAP_KEY, {});
-      const mobile = (u?.user_metadata?.mobile || localStorage.getItem("w2e_user_label") || "").replace(/\D/g, "");
-      const src = fallbackDataUrl || map[u?.id] || (mobile ? map[mobile] : "") || "";
-      const img = document.getElementById("userAvatarImg");
-      const fb = document.getElementById("userAvatarFallback");
-      const label = (mobile || u?.email || "U").slice(-2).toUpperCase();
-      if (fb) fb.textContent = label;
-      if (src && img) {
-        img.src = src;
-        img.style.display = "inline-block";
-        if (fb) fb.style.display = "none";
-      } else if (img) {
-        img.style.display = "none";
-        if (fb) fb.style.display = "inline-flex";
-      }
-    }
+    function loadJSON(k, f) { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(f)); } catch { return f; } }
+    function saveJSON(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
 
     function getLocalBal() {
-      const raw = Number(localStorage.getItem(WALLET_KEYS.bal));
-      return Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
+      const n = Number(localStorage.getItem(WALLET_KEYS.bal));
+      return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
     }
 
     async function syncWalletToServer(coins) {
@@ -732,58 +403,24 @@
     }
 
     window.W2EWallet = {
-      recordBet(amount) {
-        const amt = Math.max(0, Number(amount || 0));
+      getBalance: () => (user ? getLocalBal() : 0),
+      setBalance: (v) => setLocalBal(v, true),
+      recordBet(amt) {
         const cur = Number(localStorage.getItem(WALLET_KEYS.wagered) || 0);
-        localStorage.setItem(WALLET_KEYS.wagered, String(cur + amt));
-      },
-      getBalance: getLocalBal,
-      setBalance: (v) => setLocalBal(v, true)
+        localStorage.setItem(WALLET_KEYS.wagered, String(cur + Math.max(0, Number(amt || 0))));
+      }
     };
 
-    function fileToDataUrl(file) {
-      return new Promise((resolve) => {
-        if (!file) return resolve("");
-        const r = new FileReader();
-        r.onload = () => resolve(String(r.result || ""));
-        r.onerror = () => resolve("");
-        r.readAsDataURL(file);
-      });
-    }
-
-    function openTelegramDirect() {
-      window.open(TG_SUPPORT_URL, "_blank", "noopener,noreferrer");
-    }
-
-    let liveCount = 4180;
-    function tickLivePlayers() {
-      const delta = Math.floor(Math.random() * 41) - 20;
-      liveCount = Math.min(4690, Math.max(3480, liveCount + delta));
-      livePlayersTxt.textContent = `${liveCount.toLocaleString("en-US")} LIVE PLAYERS`;
-      const nextMs = 3000 + Math.floor(Math.random() * 1200);
-      setTimeout(tickLivePlayers, nextMs);
-    }
-
-    function togglePass(id, btn) {
-      const inp = document.getElementById(id);
-      const isPwd = inp.type === "password";
-      inp.type = isPwd ? "text" : "password";
-      btn.textContent = isPwd ? "HIDE" : "SHOW";
+    function syncAuthState(isLoggedIn) {
+      document.body.classList.toggle("is-authenticated", Boolean(isLoggedIn));
+      if (!isLoggedIn) { setLocalBal(0, false); showLobbyPage(); }
+      renderLobby();
     }
 
     function renderTicker() {
-      const items = WINNERS.map(w => {
-        const m = w.match(/^(.+?) earned (\d+) (.+)$/);
-        if (!m) return `<span class="ticker-item">${w}</span>`;
-        return `<span class="ticker-item">${m[1]} earned <b>₹${m[2]}</b> ${m[3]}</span>`;
-      }).join("");
+      const items = WINNERS.map(w => `<span class="ticker-item">${w}</span>`).join("");
       tickerTrack.innerHTML = items + items;
     }
-
-    let activeGame = GAMES[0], user = null, autoLogoutTimer = null;
-    window.activeGame = activeGame;
-    window.user = user;
-    window.statusToast = statusToast;
 
     function renderLobby() {
       lobbyGrid.innerHTML = GAMES.map(g => {
@@ -791,61 +428,56 @@
         const isSoon = Boolean(user) && g.id !== "flappy";
         return `
           <div class="game-tile ${g.id === activeGame.id ? "active" : ""} ${isSoon ? "locked-soon" : ""}" onclick="selectGame('${g.id}')">
-            ${isSoon ? `<span class="soon-tag">COMING SOON</span>` : ""}
             <div class="tile-art"><img src="${IMG_FOLDER}${g.file}" alt="${g.name}" loading="lazy" /></div>
-            <div class="tile-foot"><span class="tile-name">${g.name}</span><span class="tile-play">${isPlayable ? "PLAY" : (isSoon ? "SOON" : "PLAY")}</span></div>
+            <div class="tile-foot">
+              <span class="tile-name">${g.name}</span>
+              <span class="tile-play ${isSoon ? "soon" : ""}">${isSoon ? "SOON" : "PLAY"}</span>
+            </div>
           </div>
         `;
       }).join("");
     }
-    window.renderLobby = renderLobby;
-
-    function showBox(el, msg) { el.textContent = msg; el.style.display = "block"; }
-    function hideBox(el) { el.style.display = "none"; }
-    function setBgScrollLock(locked) {
-      document.documentElement.style.overflow = locked ? "hidden" : "";
-      document.body.style.overflow = locked ? "hidden" : "";
-    }
-    window.setBgScrollLock = setBgScrollLock;
 
     function openSkyBetModal() {
       if (!user) return openModal("login");
       const bal = getLocalBal();
-      const half = Math.max(1, Math.floor(bal / 2));
-      document.getElementById("skyBetInfo").textContent = `Balance: ₹${bal} • Har 2000 score par bet double • 10,000 score par WIN`;
-      document.getElementById("halfBetAmt").textContent = `₹${half}`;
-      document.getElementById("allBetAmt").textContent = `₹${bal}`;
-      hideBox(document.getElementById("skyBetErr"));
-      document.getElementById("skyBetModal").style.display = "flex";
-      setBgScrollLock(true);
+      if (bal < MIN_DEPOSIT_REQUIRED) {
+        statusToast.style.display = "block";
+        statusToast.textContent = `MIN DEPOSIT ₹${MIN_DEPOSIT_REQUIRED} REQUIRED`;
+        openDepositPage(1);
+        return;
+      }
+      const half = Math.floor(bal / 2);
+      skyBetInfo.textContent = `Balance: ₹${bal} • Har 2000 score par double • 10,000 par WIN`;
+      halfBetAmt.textContent = `₹${half}`;
+      allBetAmt.textContent = `₹${bal}`;
+      skyBetErr.style.display = "none";
+      skyBetModal.style.display = "flex";
     }
-    function closeSkyBetModal() {
-      document.getElementById("skyBetModal").style.display = "none";
-      setBgScrollLock(false);
-    }
+    function closeSkyBetModal() { skyBetModal.style.display = "none"; }
 
     function startSkyBet(mode) {
       const bal = getLocalBal();
-      const err = document.getElementById("skyBetErr");
-      if (bal <= 0) return showBox(err, "Balance 0 hai. Pehle Deposit karo.");
-
-      const stake = mode === "ALL" ? bal : Math.max(1, Math.floor(bal / 2));
-      if (stake > bal) return showBox(err, "Insufficient balance.");
+      if (bal < MIN_DEPOSIT_REQUIRED) {
+        skyBetErr.textContent = `Minimum deposit ₹${MIN_DEPOSIT_REQUIRED} required.`;
+        skyBetErr.style.display = "block";
+        return;
+      }
+      const stake = mode === "ALL" ? bal : Math.floor(bal / 2);
+      if (stake <= 0) return;
 
       setLocalBal(bal - stake, true);
       window.W2EWallet.recordBet(stake);
 
       skyRun = { active: true, baseStake: stake, currentStake: stake, lastDoubleStep: 0, settled: false };
       closeSkyBetModal();
-
-      document.getElementById("skyRunBar").style.display = "flex";
-      document.getElementById("skyStakeTxt").textContent = `₹${stake}`;
-      document.getElementById("skyScoreTxt").textContent = "0";
-      document.getElementById("skyBalHud").textContent = `BAL ${getLocalBal()}`;
+      skyRunBar.style.display = "flex";
+      skyStakeTxt.textContent = `₹${stake}`;
+      skyScoreTxt.textContent = "0";
+      skyBalHud.textContent = `BAL ${getLocalBal()}`;
 
       statusToast.style.display = "block";
-      statusToast.textContent = `STAKE ₹${stake} DEDUCTED • 10000 SCORE TO WIN`;
-
+      statusToast.textContent = `BET ₹${stake} PLACED • 10000 SCORE TO WIN`;
       window.dispatchEvent(new CustomEvent("w2e:sky-bet-started", { detail: { stake } }));
     }
 
@@ -860,8 +492,8 @@
           statusToast.style.display = "block";
           statusToast.textContent = `SCORE ${pts} • BET DOUBLED TO ₹${skyRun.currentStake}`;
         }
-        document.getElementById("skyStakeTxt").textContent = `₹${skyRun.currentStake}`;
-        document.getElementById("skyScoreTxt").textContent = `${pts}`;
+        skyStakeTxt.textContent = `₹${skyRun.currentStake}`;
+        skyScoreTxt.textContent = `${pts}`;
         if (pts >= 10000) this.finish(true, pts);
       },
       finish(won, finalScore = 0) {
@@ -869,534 +501,161 @@
         skyRun.settled = true;
         skyRun.active = false;
         const payout = won ? skyRun.currentStake : 0;
-        if (won && payout > 0) {
-          setLocalBal(getLocalBal() + payout, true);
-        }
+        if (won && payout > 0) setLocalBal(getLocalBal() + payout, true);
         statusToast.style.display = "block";
-        statusToast.textContent = won
-          ? `WIN! 10000+ SCORE • +₹${payout} ADDED`
-          : `LOSE! SCORE ${finalScore} (10000 REQUIRED)`;
-        setTimeout(() => { document.getElementById("skyRunBar").style.display = "none"; }, 3500);
+        statusToast.textContent = won ? `WIN! +₹${payout} ADDED` : `LOSE! SCORE ${finalScore}`;
+        setTimeout(() => { skyRunBar.style.display = "none"; }, 3000);
       }
     };
 
     function selectGame(id) {
       activeGame = GAMES.find(g => g.id === id) || GAMES[0];
-      window.activeGame = activeGame;
       renderLobby();
       statusToast.style.display = "block";
-
-      if (!user) {
-        statusToast.textContent = "PLEASE SIGN UP OR LOG IN";
-        return;
-      }
-      if (id !== "flappy") {
-        statusToast.textContent = `${activeGame.name} — COMING SOON`;
-        return;
-      }
+      if (!user) { statusToast.textContent = "PLEASE SIGN UP OR LOG IN"; return; }
+      if (id !== "flappy") { statusToast.textContent = `${activeGame.name} — COMING SOON`; return; }
       openSkyBetModal();
     }
-    window.selectGame = selectGame;
 
-    function openModal(t) {
-      closeModals();
-      clearFieldErrors(["loginMobile", "loginPass", "regMobile", "regPass", "regPhoto"]);
-      hideBox(loginErr); hideBox(regErr); hideBox(regOk);
-      const map = { login: "loginModal", register: "registerModal", support: "supportModal" };
-      document.getElementById(map[t]).style.display = "flex";
-      setBgScrollLock(true);
-    }
-    function closeModals() {
-      loginModal.style.display = "none";
-      registerModal.style.display = "none";
-      supportModal.style.display = "none";
-      setBgScrollLock(false);
-    }
-
-    function showLobbyPage() {
-      document.getElementById("depositPage").style.display = "none";
-      document.getElementById("withdrawPage").style.display = "none";
-      document.getElementById("lobbyPage").style.display = "block";
-      window.scrollTo(0, 0);
-    }
+    function openModal(t) { closeModals(); document.getElementById({ login:"loginModal", register:"registerModal", support:"supportModal" }[t]).style.display = "flex"; }
+    function closeModals() { loginModal.style.display = "none"; registerModal.style.display = "none"; supportModal.style.display = "none"; }
+    function togglePass(id, btn) { const i = document.getElementById(id); const p = i.type === "password"; i.type = p ? "text" : "password"; btn.textContent = p ? "HIDE" : "SHOW"; }
+    function previewPhoto() { const f = regPhoto.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { photoPrev.src = r.result; photoPrev.style.display = "block"; }; r.readAsDataURL(f); }
+    function showLobbyPage() { depositPage.style.display = "none"; withdrawPage.style.display = "none"; lobbyPage.style.display = "block"; }
+    function fileToDataUrl(file) { return new Promise(r => { if (!file) return r(""); const fr = new FileReader(); fr.onload = () => r(String(fr.result || "")); fr.onerror = () => r(""); fr.readAsDataURL(file); }); }
+    function phoneToSyntheticEmail(p) { const d = (p || "").replace(/\D/g, ""); return d.length < 10 ? null : `u${d}@win2earn.local`; }
 
     function renderHistoryHtml(kind) {
       const list = loadJSON(kind === "deposit" ? WALLET_KEYS.deposits : WALLET_KEYS.withdrawals, []);
       if (!list.length) return `<div class="muted">No ${kind} records yet.</div>`;
-      return `<div class="hist-list">${list.map(it => `
-        <div class="hist-item">
-          <div>
-            <div><b>₹${it.amount}</b> ${it.bonus ? `(+₹${it.bonus} bonus)` : ""}</div>
-            <div class="muted" style="font-size:11px;">${it.utr ? `UTR: ${it.utr}` : "Scanner Withdraw"} • ${it.time}</div>
-          </div>
-          <span class="st-${it.status}">${it.status}</span>
-        </div>
-      `).join("")}</div>`;
+      return `<div class="hist-list">${list.map(it => `<div class="hist-item"><div><div><b>₹${it.amount}</b> ${it.bonus ? `(+₹${it.bonus})` : ""}</div><div class="muted">${it.utr ? `UTR: ${it.utr}` : "Withdraw"} • ${it.time}</div></div><span class="st-${it.status}">${it.status}</span></div>`).join("")}</div>`;
     }
 
     async function syncRequestsFromServer(kind = null) {
       if (!user) return;
       try {
-        let q = sb
-          .from("admin_requests")
-          .select("id,kind,amount,bonus,utr,status,created_at")
-          .eq("user_id", user.id)
-          .order("created_at", { ascending: false })
-          .limit(50);
-
+        let q = sb.from("admin_requests").select("id,kind,amount,bonus,utr,status,created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(50);
         if (kind) q = q.eq("kind", kind);
-
         const { data, error } = await q;
-        if (error || !Array.isArray(data)) return;
-
-        const mapRows = (rows, targetKind) =>
-          rows
-            .filter((r) => r.kind === targetKind)
-            .map((r) => ({
-              id: r.id,
-              user: localStorage.getItem("w2e_user_label") || user?.email || "User",
-              amount: Number(r.amount || 0),
-              bonus: Number(r.bonus || 0),
-              utr: r.utr || "",
-              status: r.status || "PENDING",
-              time: r.created_at ? new Date(r.created_at).toLocaleString() : ""
-            }));
-
-        if (!kind || kind === "deposit") {
-          saveJSON(WALLET_KEYS.deposits, mapRows(data, "deposit"));
+        if (!error && Array.isArray(data)) {
+          const mapRows = (k) => data.filter(r => r.kind === k).map(r => ({ id: r.id, amount: Number(r.amount || 0), bonus: Number(r.bonus || 0), utr: r.utr || "", status: r.status || "PENDING", time: r.created_at ? new Date(r.created_at).toLocaleString() : "" }));
+          if (!kind || kind === "deposit") saveJSON(WALLET_KEYS.deposits, mapRows("deposit"));
+          if (!kind || kind === "withdrawal") saveJSON(WALLET_KEYS.withdrawals, mapRows("withdrawal"));
         }
-        if (!kind || kind === "withdrawal") {
-          saveJSON(WALLET_KEYS.withdrawals, mapRows(data, "withdrawal"));
-        }
-
         const { data: w } = await sb.from("wallets").select("coins").eq("id", user.id).maybeSingle();
-        if (w && typeof w.coins !== "undefined") {
-          setLocalBal(Number(w.coins || 0), false);
-        }
+        setLocalBal(Number(w?.coins ?? 0), false);
       } catch (_) {}
     }
 
     async function refreshHistoryView(kind) {
-      const btnId = kind === "deposit" ? "depRefreshBtn" : "wdRefreshBtn";
-      const btn = document.getElementById(btnId);
+      const btn = document.getElementById(kind === "deposit" ? "depRefreshBtn" : "wdRefreshBtn");
       if (btn) { btn.disabled = true; btn.textContent = "SYNCING..."; }
-
       await syncRequestsFromServer(kind);
-
-      const depBox = document.getElementById("depHistBox");
-      if (depBox) depBox.innerHTML = renderHistoryHtml("deposit");
-
-      const wdBox = document.getElementById("wdHistBox");
-      if (wdBox) wdBox.innerHTML = renderHistoryHtml("withdraw");
-
-      const wdMeta = document.getElementById("wdMetaTxt");
-      if (wdMeta) {
-        const locked = Number(localStorage.getItem(WALLET_KEYS.lockedDeposit) || 0);
-        const wagered = Number(localStorage.getItem(WALLET_KEYS.wagered) || 0);
-        wdMeta.textContent = `Balance: ₹${getLocalBal()} • Minimum: ₹500 • Played: ₹${wagered} / Required: ₹${locked}`;
-      }
-
+      const depBox = document.getElementById("depHistBox"); if (depBox) depBox.innerHTML = renderHistoryHtml("deposit");
+      const wdBox = document.getElementById("wdHistBox"); if (wdBox) wdBox.innerHTML = renderHistoryHtml("withdraw");
       if (btn) { btn.disabled = false; btn.textContent = "Refresh"; }
     }
 
     function subscribeUserLiveUpdates(u) {
-      try {
-        if (reqChannel) sb.removeChannel(reqChannel);
-        if (walletChannel) sb.removeChannel(walletChannel);
-      } catch (_) {}
-
-      reqChannel = sb
-        .channel("w2e-req-" + u.id)
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "admin_requests", filter: `user_id=eq.${u.id}` },
-          async (payload) => {
-            await syncRequestsFromServer();
-            const depBox = document.getElementById("depHistBox");
-            if (depBox) depBox.innerHTML = renderHistoryHtml("deposit");
-            const wdBox = document.getElementById("wdHistBox");
-            if (wdBox) wdBox.innerHTML = renderHistoryHtml("withdraw");
-
-            const st = payload?.new?.status;
-            const kind = payload?.new?.kind;
-            if (st === "APPROVED" || st === "REJECTED") {
-              statusToast.style.display = "block";
-              statusToast.textContent = `${(kind || "REQUEST").toUpperCase()} ${st}`;
-            }
-          }
-        )
-        .subscribe();
-
-      walletChannel = sb
-        .channel("w2e-wal-" + u.id)
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "wallets", filter: `id=eq.${u.id}` },
-          (payload) => {
-            if (payload?.new && typeof payload.new.coins !== "undefined") {
-              setLocalBal(Number(payload.new.coins || 0), false);
-            }
-          }
-        )
-        .subscribe();
+      try { if (reqChannel) sb.removeChannel(reqChannel); if (walletChannel) sb.removeChannel(walletChannel); } catch (_) {}
+      reqChannel = sb.channel("w2e-req-" + u.id).on("postgres_changes", { event: "*", schema: "public", table: "admin_requests", filter: `user_id=eq.${u.id}` }, async () => {
+        await syncRequestsFromServer();
+        const depBox = document.getElementById("depHistBox"); if (depBox) depBox.innerHTML = renderHistoryHtml("deposit");
+        const wdBox = document.getElementById("wdHistBox"); if (wdBox) wdBox.innerHTML = renderHistoryHtml("withdraw");
+      }).subscribe();
+      walletChannel = sb.channel("w2e-wal-" + u.id).on("postgres_changes", { event: "*", schema: "public", table: "wallets", filter: `id=eq.${u.id}` }, (p) => {
+        if (p?.new && typeof p.new.coins !== "undefined") setLocalBal(Number(p.new.coins || 0), false);
+      }).subscribe();
     }
 
     function openDepositPage(step = 1) {
       if (!user) return openModal("login");
-      document.getElementById("lobbyPage").style.display = "none";
-      document.getElementById("withdrawPage").style.display = "none";
-      const page = document.getElementById("depositPage");
-      page.style.display = "block";
-      window.scrollTo(0, 0);
-
-      if (step === 1) {
-        page.innerHTML = `
-          <div class="page-head">
-            <h2 class="page-title">Deposit</h2>
-            <button type="button" class="btn-plain" onclick="showLobbyPage()">Back</button>
-          </div>
-          <div class="box">
-            <div class="muted">Select amount</div>
-            <div class="tier-grid">
-              ${DEPOSIT_TIERS.map((t, i) => `
-                <button type="button" class="tier-btn ${selectedDepositTier.amount === t.amount ? "active" : ""}" onclick="pickDepositTier(${i})">
-                  <b>₹${t.amount}</b>
-                  <span>${t.bonus ? `Bonus ₹${t.bonus}` : "No Bonus"}</span>
-                </button>
-              `).join("")}
-            </div>
-            <button type="button" class="full btn-deposit" style="padding:11px;" onclick="openDepositPage(2)">Continue</button>
-          </div>
-          <div class="box">
-            <div class="hist-head">
-              <div class="hist-title">Deposits</div>
-              <button type="button" id="depRefreshBtn" class="btn-refresh" onclick="refreshHistoryView('deposit')">Refresh</button>
-            </div>
-            <div id="depHistBox">${renderHistoryHtml("deposit")}</div>
-          </div>
-        `;
-      } else {
-        page.innerHTML = `
-          <div class="page-head">
-            <h2 class="page-title">Deposit ₹${selectedDepositTier.amount}</h2>
-            <button type="button" class="btn-plain" onclick="openDepositPage(1)">Back</button>
-          </div>
-          <div class="box">
-            <div class="qr-box">
-              <img src="${SCANNER_URL}" alt="Deposit Scanner" />
-              <div class="muted" style="margin-top:6px;">Bonus: ₹${selectedDepositTier.bonus}</div>
-            </div>
-            <label class="muted">Payment Screenshot</label>
-            <input id="depProofFile" type="file" accept="image/*" style="margin-top:6px;padding:8px;" />
-            <label class="muted" style="display:block;margin-top:10px;">UTR Number</label>
-            <input id="depUtrInput" type="text" placeholder="Enter UTR" />
-            <button type="button" class="full btn-deposit" style="margin-top:12px;padding:11px;" onclick="submitDepositRequest()">Submit</button>
-            <div id="depErr" class="err"></div>
-          </div>
-          <div class="box">
-            <div class="hist-head">
-              <div class="hist-title">Deposits</div>
-              <button type="button" id="depRefreshBtn" class="btn-refresh" onclick="refreshHistoryView('deposit')">Refresh</button>
-            </div>
-            <div id="depHistBox">${renderHistoryHtml("deposit")}</div>
-          </div>
-        `;
-      }
-
+      lobbyPage.style.display = "none"; withdrawPage.style.display = "none"; depositPage.style.display = "block";
+      depositPage.innerHTML = step === 1 ? `
+        <div class="page-head"><h2 class="page-title">Deposit (Min ₹${MIN_DEPOSIT_REQUIRED})</h2><button type="button" class="btn-plain" onclick="showLobbyPage()">Back</button></div>
+        <div class="box"><div class="tier-grid">${DEPOSIT_TIERS.map((t,i)=>`<button type="button" class="tier-btn ${selectedDepositTier.amount===t.amount?"active":""}" onclick="selectedDepositTier=DEPOSIT_TIERS[${i}];openDepositPage(1)"><b>₹${t.amount}</b><span>${t.bonus?`Bonus ₹${t.bonus}`:"No Bonus"}</span></button>`).join("")}</div><button type="button" class="full btn-deposit" style="padding:11px;" onclick="openDepositPage(2)">Continue</button></div>
+        <div class="box"><div class="hist-head"><div class="hist-title">Deposits</div><button type="button" id="depRefreshBtn" class="btn-refresh" onclick="refreshHistoryView('deposit')">Refresh</button></div><div id="depHistBox">${renderHistoryHtml("deposit")}</div></div>
+      ` : `
+        <div class="page-head"><h2 class="page-title">Deposit ₹${selectedDepositTier.amount}</h2><button type="button" class="btn-plain" onclick="openDepositPage(1)">Back</button></div>
+        <div class="box"><div class="qr-box"><img src="${SCANNER_URL}" alt="Scanner" /></div><label class="muted">Screenshot</label><input id="depProofFile" type="file" accept="image/*" style="margin-top:6px;padding:8px;" /><label class="muted" style="display:block;margin-top:10px;">UTR</label><input id="depUtrInput" type="text" placeholder="Enter UTR" /><button type="button" class="full btn-deposit" style="margin-top:12px;padding:11px;" onclick="submitDepositRequest()">Submit</button><div id="depErr" class="err"></div></div>
+        <div class="box"><div class="hist-head"><div class="hist-title">Deposits</div><button type="button" id="depRefreshBtn" class="btn-refresh" onclick="refreshHistoryView('deposit')">Refresh</button></div><div id="depHistBox">${renderHistoryHtml("deposit")}</div></div>
+      `;
       refreshHistoryView("deposit");
     }
 
-    function pickDepositTier(idx) {
-      selectedDepositTier = DEPOSIT_TIERS[idx] || DEPOSIT_TIERS[1];
-      openDepositPage(1);
-    }
-
-    async function pushAdminRequest(payload) {
-      try {
-        await sb.from("admin_requests").insert({
-          id: payload.id,
-          kind: payload.kind,
-          user_id: user?.id || null,
-          user_label: payload.user,
-          amount: Number(payload.amount || 0),
-          bonus: Number(payload.bonus || 0),
-          utr: payload.utr || null,
-          proof_url: payload.proof_url || "",
-          status: "PENDING"
-        });
-      } catch (_) {}
-    }
-
     async function submitDepositRequest() {
-      if (!user) return openModal("login");
-      const err = document.getElementById("depErr");
-      hideBox(err);
-      const utr = (document.getElementById("depUtrInput")?.value || "").trim();
-      const file = document.getElementById("depProofFile")?.files?.[0];
-      if (!utr) return showBox(err, "Enter UTR number.");
-      const proofDataUrl = await fileToDataUrl(file);
-      const req = {
-        id: "DEP-" + Date.now(),
-        user: localStorage.getItem("w2e_user_label") || user?.email || "Guest User",
-        amount: selectedDepositTier.amount,
-        bonus: selectedDepositTier.bonus,
-        utr,
-        proofDataUrl,
-        status: "PENDING",
-        time: new Date().toLocaleString()
-      };
-      const list = loadJSON(WALLET_KEYS.deposits, []);
-      list.unshift(req);
-      saveJSON(WALLET_KEYS.deposits, list);
-      await pushAdminRequest({ ...req, kind: "deposit", proof_url: proofDataUrl });
+      const utr = (depUtrInput?.value || "").trim();
+      if (!utr) { depErr.textContent = "Enter UTR number."; depErr.style.display = "block"; return; }
+      const proof = await fileToDataUrl(depProofFile?.files?.[0]);
+      const req = { id: "DEP-" + Date.now(), amount: selectedDepositTier.amount, bonus: selectedDepositTier.bonus, utr, status: "PENDING", time: new Date().toLocaleString() };
+      const list = loadJSON(WALLET_KEYS.deposits, []); list.unshift(req); saveJSON(WALLET_KEYS.deposits, list);
+      try { await sb.from("admin_requests").insert({ id: req.id, kind: "deposit", user_id: user.id, user_label: localStorage.getItem("w2e_user_label") || user.email, amount: req.amount, bonus: req.bonus, utr: req.utr, proof_url: proof, status: "PENDING" }); } catch (_) {}
       openDepositPage(1);
     }
 
     function openWithdrawPage() {
       if (!user) return openModal("login");
-      document.getElementById("lobbyPage").style.display = "none";
-      document.getElementById("depositPage").style.display = "none";
-      const page = document.getElementById("withdrawPage");
-      page.style.display = "block";
-      window.scrollTo(0, 0);
-
-      const locked = Number(localStorage.getItem(WALLET_KEYS.lockedDeposit) || 0);
-      const wagered = Number(localStorage.getItem(WALLET_KEYS.wagered) || 0);
-      const bal = getLocalBal();
-      const ruleOk = wagered >= locked;
-
-      page.innerHTML = `
-        <div class="page-head">
-          <h2 class="page-title">Withdraw</h2>
-          <button type="button" class="btn-plain" onclick="showLobbyPage()">Back</button>
-        </div>
-        <div class="box">
-          <div class="muted" id="wdMetaTxt">Balance: ₹${bal} • Minimum: ₹500 • Played: ₹${wagered} / Required: ₹${locked}</div>
-          ${!ruleOk ? `<div class="err" style="display:block;">Deposited money must be played in games before withdrawal.</div>` : ""}
-          <input id="wdAmtInput" type="number" min="500" placeholder="Amount (min 500)" />
-          <div class="upload-box">
-            <div class="muted">Upload Your Scanner / QR</div>
-            <input id="wdQrFile" type="file" accept="image/*" style="margin-top:6px;padding:8px;" />
-          </div>
-          <button type="button" class="full btn-withdraw" style="margin-top:12px;padding:11px;" onclick="submitWithdrawRequest()">Submit</button>
-          <div id="wdErr" class="err"></div>
-        </div>
-        <div class="box">
-          <div class="hist-head">
-            <div class="hist-title">Withdrawals</div>
-            <button type="button" id="wdRefreshBtn" class="btn-refresh" onclick="refreshHistoryView('withdrawal')">Refresh</button>
-          </div>
-          <div id="wdHistBox">${renderHistoryHtml("withdraw")}</div>
-        </div>
+      lobbyPage.style.display = "none"; depositPage.style.display = "none"; withdrawPage.style.display = "block";
+      withdrawPage.innerHTML = `
+        <div class="page-head"><h2 class="page-title">Withdraw</h2><button type="button" class="btn-plain" onclick="showLobbyPage()">Back</button></div>
+        <div class="box"><div class="muted">Balance: ₹${getLocalBal()} • Min: ₹500</div><input id="wdAmtInput" type="number" min="500" placeholder="Amount (min 500)" /><div class="upload-box"><div class="muted">Scanner / QR</div><input id="wdQrFile" type="file" accept="image/*" style="margin-top:6px;padding:8px;" /></div><button type="button" class="full btn-withdraw" style="margin-top:12px;padding:11px;" onclick="submitWithdrawRequest()">Submit</button><div id="wdErr" class="err"></div></div>
+        <div class="box"><div class="hist-head"><div class="hist-title">Withdrawals</div><button type="button" id="wdRefreshBtn" class="btn-refresh" onclick="refreshHistoryView('withdrawal')">Refresh</button></div><div id="wdHistBox">${renderHistoryHtml("withdraw")}</div></div>
       `;
-
       refreshHistoryView("withdrawal");
     }
 
     async function submitWithdrawRequest() {
-      if (!user) return openModal("login");
-      const err = document.getElementById("wdErr");
-      hideBox(err);
-      const locked = Number(localStorage.getItem(WALLET_KEYS.lockedDeposit) || 0);
-      const wagered = Number(localStorage.getItem(WALLET_KEYS.wagered) || 0);
-      if (wagered < locked) return showBox(err, "Rule violation: play deposited amount in game first.");
-      const amt = Number(document.getElementById("wdAmtInput")?.value || 0);
-      const file = document.getElementById("wdQrFile")?.files?.[0];
-      if (amt < 500) return showBox(err, "Minimum withdrawal is 500.");
-      if (amt > getLocalBal()) return showBox(err, "Insufficient balance.");
-      if (!file) return showBox(err, "Upload your scanner/QR.");
-      const qrDataUrl = await fileToDataUrl(file);
-      const nextBal = getLocalBal() - amt;
-      setLocalBal(nextBal, true);
-      const req = {
-        id: "WD-" + Date.now(),
-        user: localStorage.getItem("w2e_user_label") || user?.email || "Guest User",
-        amount: amt,
-        qrDataUrl,
-        status: "PENDING",
-        time: new Date().toLocaleString()
-      };
-      const list = loadJSON(WALLET_KEYS.withdrawals, []);
-      list.unshift(req);
-      saveJSON(WALLET_KEYS.withdrawals, list);
-      await pushAdminRequest({ ...req, kind: "withdrawal", bonus: 0, utr: null, proof_url: qrDataUrl });
+      const amt = Number(wdAmtInput?.value || 0);
+      const file = wdQrFile?.files?.[0];
+      if (amt < 500 || amt > getLocalBal() || !file) { wdErr.textContent = "Check amount (min 500), balance, and QR."; wdErr.style.display = "block"; return; }
+      const qr = await fileToDataUrl(file);
+      setLocalBal(getLocalBal() - amt, true);
+      const req = { id: "WD-" + Date.now(), amount: amt, status: "PENDING", time: new Date().toLocaleString() };
+      const list = loadJSON(WALLET_KEYS.withdrawals, []); list.unshift(req); saveJSON(WALLET_KEYS.withdrawals, list);
+      try { await sb.from("admin_requests").insert({ id: req.id, kind: "withdrawal", user_id: user.id, user_label: localStorage.getItem("w2e_user_label") || user.email, amount: req.amount, bonus: 0, utr: null, proof_url: qr, status: "PENDING" }); } catch (_) {}
       openWithdrawPage();
     }
 
-    function phoneToSyntheticEmail(p) { const d = (p || "").replace(/\D/g, ""); return d.length < 10 ? null : `u${d}@win2earn.local`; }
-    function previewPhoto() {
-      const f = regPhoto.files?.[0];
-      if (!f) return;
-      regPhoto.classList.remove("input-err");
-      const r = new FileReader();
-      r.onload = () => { photoPrev.src = r.result; photoPrev.style.display = "block"; };
-      r.readAsDataURL(f);
-    }
-
-    function clearSessionTimers() {
-      if (autoLogoutTimer) { clearTimeout(autoLogoutTimer); autoLogoutTimer = null; }
-    }
-
-    async function forceAutoLogout() {
-      clearSessionTimers();
-      localStorage.removeItem(LOGIN_TS_KEY);
-      syncAuthState(false);
-      await sb.auth.signOut();
-      location.reload();
-    }
-
-    function armTwelveHourLogout() {
-      clearSessionTimers();
-      const raw = Number(localStorage.getItem(LOGIN_TS_KEY) || 0);
-      const loginAt = raw > 0 ? raw : Date.now();
-      if (!raw) localStorage.setItem(LOGIN_TS_KEY, String(loginAt));
-      const elapsed = Date.now() - loginAt;
-      if (elapsed >= SESSION_MAX_AGE_MS) {
-        forceAutoLogout();
-        return true;
-      }
-      autoLogoutTimer = setTimeout(forceAutoLogout, SESSION_MAX_AGE_MS - elapsed);
-      return false;
-    }
-
     async function registerUser() {
-      clearFieldErrors(["regMobile", "regPass", "regPhoto"]);
-      hideBox(regErr); hideBox(regOk);
-      const btn = document.querySelector("#registerModal .btn-register");
-      const mobile = regMobile.value.trim(), pass = regPass.value, photo = regPhoto.files?.[0];
-      const digits = mobile.replace(/\D/g, "");
-      const synthEmail = phoneToSyntheticEmail(mobile);
-      if (REQUIRE_SESSION_FOR_SIGNUP_GATE && !user) return showBox(regErr, "Please log in first before signing up.");
-      if (!synthEmail) {
-        markFieldError("regMobile");
-        return showBox(regErr, "Enter a valid 10+ digit mobile number.");
-      }
-      if (!pass || pass.length < 6) {
-        markFieldError("regPass");
-        return showBox(regErr, "Password must be at least 6 characters.");
-      }
-      if (!photo) {
-        markFieldError("regPhoto");
-        return showBox(regErr, "Please upload a gallery photo.");
-      }
-      if (btn) { btn.disabled = true; btn.textContent = "CREATING..."; }
-      try {
-        const photoDataUrl = await fileToDataUrl(photo);
-        const { data, error } = await sb.auth.signUp({ email: synthEmail, password: pass, options: { data: { mobile: digits, photo_name: photo.name } } });
-        if (error) {
-          const msg = (error.message || "").toLowerCase();
-          if (msg.includes("rate limit")) {
-            return showBox(regErr, "Rate limit hit. Thodi der baad try karo ya Sign In karo.");
-          }
-          if (msg.includes("already") || msg.includes("registered")) {
-            markFieldError("regMobile");
-            return showBox(regErr, "This mobile number is already registered. Please log in.");
-          }
-          return showBox(regErr, error.message || "Could not create account. Check your details.");
-        }
-        try {
-          const avatars = loadJSON(AVATAR_MAP_KEY, {});
-          if (photoDataUrl && photoDataUrl.length < 900000) {
-            avatars[digits] = photoDataUrl;
-            if (data.user?.id) avatars[data.user.id] = photoDataUrl;
-            saveJSON(AVATAR_MAP_KEY, avatars);
-          }
-        } catch (_) {}
-        if (data.user) {
-          await sb.from("wallets").upsert({ id: data.user.id, username: digits, coins: 0, updated_at: new Date().toISOString() });
-        }
-        localStorage.setItem("w2e_user_label", digits);
-        loginMobile.value = digits;
-        showBox(regOk, "Account created. Now sign in with your mobile number and password.");
-      } catch (err) {
-        showBox(regErr, err?.message || "Network error. Please try again.");
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "CREATE ACCOUNT"; }
-      }
+      const digits = regMobile.value.replace(/\D/g, ""), email = phoneToSyntheticEmail(regMobile.value), pass = regPass.value, photo = regPhoto.files?.[0];
+      if (!email || pass.length < 6 || !photo) { regErr.textContent = "Valid mobile, password (6+), and photo required."; regErr.style.display = "block"; return; }
+      const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { mobile: digits } } });
+      if (error) { regErr.textContent = error.message; regErr.style.display = "block"; return; }
+      if (data.user) await sb.from("wallets").upsert({ id: data.user.id, username: digits, coins: 0, updated_at: new Date().toISOString() });
+      localStorage.setItem("w2e_user_label", digits);
+      regOk.textContent = "Account created. Sign in now."; regOk.style.display = "block";
     }
 
     async function loginWithMobile() {
-      clearFieldErrors(["loginMobile", "loginPass"]);
-      hideBox(loginErr);
-      const mobile = loginMobile.value.trim(), pass = loginPass.value, digits = mobile.replace(/\D/g, ""), synthEmail = phoneToSyntheticEmail(mobile);
-      if (!synthEmail) {
-        markFieldError("loginMobile");
-        return showBox(loginErr, "Enter a valid 10+ digit mobile number.");
-      }
-      if (!pass) {
-        markFieldError("loginPass");
-        return showBox(loginErr, "Enter your password.");
-      }
-      let res = await sb.auth.signInWithPassword({ email: synthEmail, password: pass });
-      if (res.error) {
-        const { data: w } = await sb.from("wallets").select("username").ilike("username", `%${digits}%`).maybeSingle();
-        const m = w?.username?.match(/\(([^)]+)\)/);
-        if (m?.[1]) res = await sb.auth.signInWithPassword({ email: m[1], password: pass });
-      }
-      if (res.error) {
-        markFieldError("loginMobile");
-        markFieldError("loginPass");
-        return showBox(loginErr, res.error.message || "Wrong mobile number or password.");
-      }
-      localStorage.setItem(LOGIN_TS_KEY, String(Date.now()));
+      const digits = loginMobile.value.replace(/\D/g, ""), email = phoneToSyntheticEmail(loginMobile.value), pass = loginPass.value;
+      const res = await sb.auth.signInWithPassword({ email, password: pass });
+      if (res.error) { loginErr.textContent = res.error.message; loginErr.style.display = "block"; return; }
       localStorage.setItem("w2e_user_label", digits);
       closeModals(); await bootUser(res.data.user);
     }
 
     async function logout() {
-      clearSessionTimers();
-      try {
-        if (reqChannel) sb.removeChannel(reqChannel);
-        if (walletChannel) sb.removeChannel(walletChannel);
-      } catch (_) {}
-      localStorage.removeItem(LOGIN_TS_KEY);
+      try { if (reqChannel) sb.removeChannel(reqChannel); if (walletChannel) sb.removeChannel(walletChannel); } catch (_) {}
       syncAuthState(false);
       await sb.auth.signOut();
       location.reload();
     }
 
     async function bootUser(u) {
-      if (armTwelveHourLogout()) return;
-      try {
-        const { data: del } = await sb.from("deleted_users").select("user_id").eq("user_id", u.id).maybeSingle();
-        if (del) { await logout(); return; }
-      } catch (_) {}
       user = u; window.user = user;
       syncAuthState(true);
-      guestActions.style.display = "none"; userActions.style.display = "flex"; userTag.textContent = "NEW RELEASE";
-      setUserAvatar(u);
-      let { data: w } = await sb.from("wallets").select("*").eq("id", u.id).maybeSingle();
-      if (!w) { const ins = await sb.from("wallets").insert({ id: u.id, username: u.user_metadata?.mobile || u.email, coins: 0 }).select().single(); w = ins.data; }
-      const coins = Number(w?.coins ?? 0);
-      setLocalBal(coins, false);
+      guestActions.style.display = "none"; userActions.style.display = "flex";
+      let { data: w } = await sb.from("wallets").select("coins").eq("id", u.id).maybeSingle();
+      if (!w) { await sb.from("wallets").insert({ id: u.id, username: u.user_metadata?.mobile || u.email, coins: 0 }); w = { coins: 0 }; }
+      setLocalBal(Number(w?.coins ?? 0), false);
       await syncRequestsFromServer();
       subscribeUserLiveUpdates(u);
     }
 
-    ["loginMobile", "loginPass"].forEach((id) => {
-      document.getElementById(id)?.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") loginWithMobile();
-      });
-    });
-    ["regMobile", "regPass"].forEach((id) => {
-      document.getElementById(id)?.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") registerUser();
-      });
-    });
-
-    syncAuthState(false);
     renderTicker();
-    renderLobby();
-    tickLivePlayers();
-    sb.auth.getSession().then(({ data }) => {
-      if (data.session?.user) bootUser(data.session.user);
-      else {
-        syncAuthState(false);
-        localStorage.removeItem(LOGIN_TS_KEY);
-      }
-    });
-    setInterval(() => { if (user) armTwelveHourLogout(); }, 60000);
+    syncAuthState(false);
+    sb.auth.getSession().then(({ data }) => { if (data.session?.user) bootUser(data.session.user); });
   </script>
-  <script src="./sky-multiplier.js?v=119"></script>
+  <script src="./sky-multiplier.js?v=120"></script>
 </body>
 </html>
