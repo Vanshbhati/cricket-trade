@@ -122,8 +122,15 @@
     const SUPABASE_ANON_KEY = "sb_publishable_eXHfNWwFz-aJLtskkPJ_DA_-DIixi4o";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const CLEAN_FLAG = "w2e_prod_cleaned_v1";
-    const LEGACY_KEYS = ["w2e_demo_bal", "w2e_deposits_v1", "w2e_withdrawals_v1", "w2e_locked_deposit_v1", "w2e_wagered_v1"];
+    const CLEAN_FLAG = "w2e_prod_cleaned_v2";
+    const LEGACY_KEYS = [
+      "w2e_demo_bal",
+      "w2e_wallet_bal_v2",
+      "w2e_deposits_v1",
+      "w2e_withdrawals_v1",
+      "w2e_locked_deposit_v1",
+      "w2e_wagered_v1"
+    ];
 
     let requests = [];
     let wallets = [];
@@ -258,14 +265,14 @@
       const amt = Number(r.amount || 0);
       const bonus = Number(r.bonus || 0);
 
+      const { error } = await sb.from("admin_requests").update({ status }).eq("id", id).eq("status", "PENDING");
+      if (error) { setMsg("Update failed: " + error.message); return; }
+
       if (status === "APPROVED" && r.kind === "deposit") {
         await creditWallet(r.user_id, r.user_label, amt + bonus);
       } else if (status === "REJECTED" && r.kind === "withdrawal") {
         await creditWallet(r.user_id, r.user_label, amt);
       }
-
-      const { error } = await sb.from("admin_requests").update({ status }).eq("id", id);
-      if (error) { setMsg("Update failed: " + error.message); return; }
 
       setMsg(`${r.kind} ${status.toLowerCase()}`);
       loadAll();
@@ -273,11 +280,24 @@
 
     async function creditWallet(userId, userLabel, delta) {
       if (!userId) return;
-      const row = wallets.find(w => w.id === userId);
-      const nextCoins = Math.max(0, Number(row?.coins || 0) + delta);
+      let currentCoins = 0;
+      let username = userLabel || userId;
+      try {
+        const { data: fresh } = await sb.from("wallets").select("coins,username").eq("id", userId).maybeSingle();
+        if (fresh) {
+          currentCoins = Number(fresh.coins || 0);
+          username = fresh.username || username;
+        } else {
+          const cached = wallets.find(w => w.id === userId);
+          currentCoins = Number(cached?.coins || 0);
+          username = cached?.username || username;
+        }
+      } catch (_) {}
+
+      const nextCoins = Math.max(0, Math.floor(currentCoins + Number(delta || 0)));
       await sb.from("wallets").upsert({
         id: userId,
-        username: row?.username || userLabel || userId,
+        username,
         coins: nextCoins,
         updated_at: new Date().toISOString()
       });
@@ -326,6 +346,7 @@
     async function deleteUser(id, username) {
       if (!confirm(`Permanently delete ${username}?`)) return;
       try { await sb.from("deleted_users").upsert({ user_id: id, deleted_at: new Date().toISOString() }); } catch (_) {}
+      try { await sb.from("admin_requests").delete().eq("user_id", id); } catch (_) {}
       try { await sb.from("wallets").delete().eq("id", id); } catch (_) {}
       setMsg("User deleted");
       loadAll();
