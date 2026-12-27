@@ -228,6 +228,26 @@
       padding:14px;
       margin-bottom:14px;
     }
+    .hist-head {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      margin-bottom:8px;
+    }
+    .btn-refresh {
+      background:#182030;
+      color:var(--gold2);
+      border:1px solid #3c4d6a;
+      border-radius:6px;
+      padding:5px 10px;
+      font-size:11px;
+      font-weight:800;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    .btn-refresh:hover { border-color:var(--gold2); color:#ffffff; }
+    .btn-refresh:disabled { opacity:0.65; cursor:not-allowed; }
     .tier-grid {
       display:grid;
       grid-template-columns:repeat(3, minmax(0, 1fr));
@@ -248,7 +268,7 @@
     .tier-btn span { display:block; font-size:11px; color:#cbd5e1; margin-top:2px; }
     .qr-box { text-align:center; margin:10px 0 12px; }
     .qr-box img { width:200px; height:200px; border-radius:8px; border:1px solid var(--line); object-fit:cover; background:#0d121c; }
-    .hist-title { font-size:12px; font-weight:800; color:var(--muted); margin:12px 0 8px; text-transform:uppercase; }
+    .hist-title { font-size:12px; font-weight:800; color:var(--muted); margin:0; text-transform:uppercase; }
     .hist-list { display:flex; flex-direction:column; gap:8px; }
     .hist-item {
       background:#111622; border:1px solid var(--line); border-radius:6px;
@@ -594,6 +614,9 @@
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     tgSupportLink.href = TG_SUPPORT_URL;
 
+    let reqChannel = null;
+    let walletChannel = null;
+
     function syncAuthState(isLoggedIn) {
       document.body.classList.toggle("is-authenticated", Boolean(isLoggedIn));
       if (!isLoggedIn) {
@@ -766,6 +789,113 @@
       `).join("")}</div>`;
     }
 
+    async function syncRequestsFromServer(kind = null) {
+      if (!user) return;
+      try {
+        let q = sb
+          .from("admin_requests")
+          .select("id,kind,amount,bonus,utr,status,created_at")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false })
+          .limit(50);
+
+        if (kind) q = q.eq("kind", kind);
+
+        const { data, error } = await q;
+        if (error || !Array.isArray(data)) return;
+
+        const mapRows = (rows, targetKind) =>
+          rows
+            .filter((r) => r.kind === targetKind)
+            .map((r) => ({
+              id: r.id,
+              user: localStorage.getItem("w2e_user_label") || user?.email || "User",
+              amount: Number(r.amount || 0),
+              bonus: Number(r.bonus || 0),
+              utr: r.utr || "",
+              status: r.status || "PENDING",
+              time: r.created_at ? new Date(r.created_at).toLocaleString() : ""
+            }));
+
+        if (!kind || kind === "deposit") {
+          saveJSON(WALLET_KEYS.deposits, mapRows(data, "deposit"));
+        }
+        if (!kind || kind === "withdrawal") {
+          saveJSON(WALLET_KEYS.withdrawals, mapRows(data, "withdrawal"));
+        }
+
+        const { data: w } = await sb.from("wallets").select("coins").eq("id", user.id).maybeSingle();
+        if (w && typeof w.coins !== "undefined") {
+          setLocalBal(Number(w.coins || 0));
+        }
+      } catch (_) {}
+    }
+
+    async function refreshHistoryView(kind) {
+      const btnId = kind === "deposit" ? "depRefreshBtn" : "wdRefreshBtn";
+      const btn = document.getElementById(btnId);
+      if (btn) { btn.disabled = true; btn.textContent = "SYNCING..."; }
+
+      await syncRequestsFromServer(kind);
+
+      const depBox = document.getElementById("depHistBox");
+      if (depBox) depBox.innerHTML = renderHistoryHtml("deposit");
+
+      const wdBox = document.getElementById("wdHistBox");
+      if (wdBox) wdBox.innerHTML = renderHistoryHtml("withdraw");
+
+      const wdMeta = document.getElementById("wdMetaTxt");
+      if (wdMeta) {
+        const locked = Number(localStorage.getItem(WALLET_KEYS.lockedDeposit) || 0);
+        const wagered = Number(localStorage.getItem(WALLET_KEYS.wagered) || 0);
+        wdMeta.textContent = `Balance: ₹${getLocalBal()} • Minimum: ₹500 • Played: ₹${wagered} / Required: ₹${locked}`;
+      }
+
+      if (btn) { btn.disabled = false; btn.textContent = "Refresh"; }
+    }
+
+    function subscribeUserLiveUpdates(u) {
+      try {
+        if (reqChannel) sb.removeChannel(reqChannel);
+        if (walletChannel) sb.removeChannel(walletChannel);
+      } catch (_) {}
+
+      reqChannel = sb
+        .channel("w2e-req-" + u.id)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "admin_requests", filter: `user_id=eq.${u.id}` },
+          async (payload) => {
+            await syncRequestsFromServer();
+            const depBox = document.getElementById("depHistBox");
+            if (depBox) depBox.innerHTML = renderHistoryHtml("deposit");
+            const wdBox = document.getElementById("wdHistBox");
+            if (wdBox) wdBox.innerHTML = renderHistoryHtml("withdraw");
+
+            const st = payload?.new?.status;
+            const kind = payload?.new?.kind;
+            if (st === "APPROVED" || st === "REJECTED") {
+              statusToast.style.display = "block";
+              statusToast.textContent = `${(kind || "REQUEST").toUpperCase()} ${st}`;
+            }
+          }
+        )
+        .subscribe();
+
+      walletChannel = sb
+        .channel("w2e-wal-" + u.id)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "wallets", filter: `id=eq.${u.id}` },
+          (payload) => {
+            if (payload?.new && typeof payload.new.coins !== "undefined") {
+              setLocalBal(Number(payload.new.coins || 0));
+            }
+          }
+        )
+        .subscribe();
+    }
+
     function openDepositPage(step = 1) {
       if (!user) return openModal("login");
       document.getElementById("lobbyPage").style.display = "none";
@@ -793,8 +923,11 @@
             <button type="button" class="full btn-deposit" style="padding:11px;" onclick="openDepositPage(2)">Continue</button>
           </div>
           <div class="box">
-            <div class="hist-title" style="margin-top:0;">Deposits</div>
-            ${renderHistoryHtml("deposit")}
+            <div class="hist-head">
+              <div class="hist-title">Deposits</div>
+              <button type="button" id="depRefreshBtn" class="btn-refresh" onclick="refreshHistoryView('deposit')">Refresh</button>
+            </div>
+            <div id="depHistBox">${renderHistoryHtml("deposit")}</div>
           </div>
         `;
       } else {
@@ -816,11 +949,16 @@
             <div id="depErr" class="err"></div>
           </div>
           <div class="box">
-            <div class="hist-title" style="margin-top:0;">Deposits</div>
-            ${renderHistoryHtml("deposit")}
+            <div class="hist-head">
+              <div class="hist-title">Deposits</div>
+              <button type="button" id="depRefreshBtn" class="btn-refresh" onclick="refreshHistoryView('deposit')">Refresh</button>
+            </div>
+            <div id="depHistBox">${renderHistoryHtml("deposit")}</div>
           </div>
         `;
       }
+
+      refreshHistoryView("deposit");
     }
 
     function pickDepositTier(idx) {
@@ -888,7 +1026,7 @@
           <button type="button" class="btn-plain" onclick="showLobbyPage()">Back</button>
         </div>
         <div class="box">
-          <div class="muted">Balance: ₹${bal} • Minimum: ₹500 • Played: ₹${wagered} / Required: ₹${locked}</div>
+          <div class="muted" id="wdMetaTxt">Balance: ₹${bal} • Minimum: ₹500 • Played: ₹${wagered} / Required: ₹${locked}</div>
           ${!ruleOk ? `<div class="err" style="display:block;">Deposited money must be played in games before withdrawal.</div>` : ""}
           <input id="wdAmtInput" type="number" min="500" placeholder="Amount (min 500)" />
           <div class="upload-box">
@@ -899,10 +1037,15 @@
           <div id="wdErr" class="err"></div>
         </div>
         <div class="box">
-          <div class="hist-title" style="margin-top:0;">Withdrawals</div>
-          ${renderHistoryHtml("withdraw")}
+          <div class="hist-head">
+            <div class="hist-title">Withdrawals</div>
+            <button type="button" id="wdRefreshBtn" class="btn-refresh" onclick="refreshHistoryView('withdrawal')">Refresh</button>
+          </div>
+          <div id="wdHistBox">${renderHistoryHtml("withdraw")}</div>
         </div>
       `;
+
+      refreshHistoryView("withdrawal");
     }
 
     async function submitWithdrawRequest() {
@@ -1060,6 +1203,10 @@
 
     async function logout() {
       clearSessionTimers();
+      try {
+        if (reqChannel) sb.removeChannel(reqChannel);
+        if (walletChannel) sb.removeChannel(walletChannel);
+      } catch (_) {}
       localStorage.removeItem(LOGIN_TS_KEY);
       syncAuthState(false);
       await sb.auth.signOut();
@@ -1080,6 +1227,8 @@
       if (!w) { const ins = await sb.from("wallets").insert({ id: u.id, username: u.user_metadata?.mobile || u.email, coins: 0 }).select().single(); w = ins.data; }
       const coins = Number(w?.coins ?? 0);
       setLocalBal(coins);
+      await syncRequestsFromServer();
+      subscribeUserLiveUpdates(u);
     }
 
     ["loginMobile", "loginPass"].forEach((id) => {
