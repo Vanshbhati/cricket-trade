@@ -7,643 +7,269 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg:#0c0f15;
-      --panel:#12161f;
-      --panel2:#181e2b;
-      --line:#2b3446;
-      --text:#ffffff;
-      --muted:#9fb0c7;
-      --gold:#dca943;
-      --gold2:#f5d388;
-      --green:#22c55e;
-      --red:#ef4444;
-      --yellow:#eab308;
+      --bg:#0c0f15; --panel:#12161f; --line:#2b3446; --text:#ffffff; --muted:#9fb0c7;
+      --gold:#dca943; --gold2:#f5d388; --green:#22c55e; --red:#ef4444; --yellow:#eab308;
     }
     * { box-sizing:border-box; }
-    html, body {
-      margin:0; padding:0;
-      font-family:system-ui,-apple-system,sans-serif;
-      background:var(--bg); color:var(--text);
-    }
-    .topbar {
-      position:sticky; top:0; z-index:20;
-      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
-      padding:12px 16px; background:#0f131b; border-bottom:1px solid var(--line);
-    }
-    .brand {
-      display:inline-flex; align-items:center; gap:0;
-      font-weight:900; letter-spacing:0.2px; font-size:15px; color:#ffffff;
-    }
-    .brand-num { color:var(--gold2); font-size:15.5px; font-weight:900; }
-    .brand-tag {
-      margin-left:8px; font-size:10.5px; font-weight:800; letter-spacing:0.6px;
-      color:#cbd5e1; background:#1b2230; border:1px solid #334155;
-      padding:2px 8px; border-radius:999px; text-transform:uppercase;
-    }
-    .top-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .btn {
-      background:#1b2230; color:#e2e8f0; border:1px solid #334155;
-      border-radius:6px; padding:7px 11px; font-size:12px; font-weight:700;
-      cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:5px;
-    }
-    .btn:hover { border-color:#566987; color:#ffffff; }
-    .btn-gold {
-      background:linear-gradient(180deg,var(--gold2),var(--gold));
-      color:#0c0f15; border:none; font-weight:800;
-    }
-    .btn-approve {
-      background:linear-gradient(180deg, #1b6b3c 0%, #0d3b20 65%, #082614 100%);
-      color:#dcfce7; border:1px solid rgba(74, 222, 128, 0.55);
-      box-shadow:inset 0 1px 0 rgba(187, 247, 208, 0.3);
-    }
-    .btn-reject {
-      background:linear-gradient(180deg, #7c1d24 0%, #440d13 65%, #29070b 100%);
-      color:#fee2e2; border:1px solid rgba(248, 113, 113, 0.55);
-      box-shadow:inset 0 1px 0 rgba(254, 202, 202, 0.25);
-    }
+    html, body { margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+    .topbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:12px 14px; background:#0f131b; border-bottom:1px solid var(--line); }
+    .brand { font-weight:900; font-size:15px; }
+    .brand span { color:var(--gold2); }
+    .btn { background:#1b2230; color:#e2e8f0; border:1px solid #334155; border-radius:6px; padding:7px 11px; font-size:12px; font-weight:700; cursor:pointer; text-decoration:none; }
+    .btn-gold { background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#0c0f15; border:none; font-weight:800; }
+    .btn-ok { background:linear-gradient(180deg,#1b6b3c,#0b2e18); color:#dcfce7; border:1px solid rgba(74,222,128,0.55); }
+    .btn-no { background:linear-gradient(180deg,#7c1d24,#36090e); color:#fee2e2; border:1px solid rgba(248,113,113,0.55); }
     .btn-sm { padding:6px 10px; font-size:11.5px; }
-
-    .wrap { max-width:1060px; margin:0 auto; padding:16px 14px 80px; }
-    .lock-card {
-      max-width:390px; margin:56px auto;
-      background:var(--panel); border:1px solid var(--line);
-      border-radius:10px; padding:18px;
-    }
-    .lock-card h2 { margin:0 0 6px; font-size:18px; }
-    .muted { color:var(--muted); font-size:12px; line-height:1.45; }
-    input, select {
-      width:100%; background:#0c0f16; border:1px solid #2d384c; color:#ffffff;
-      border-radius:6px; padding:10px 12px; font-size:13.5px; outline:none;
-    }
-    input:focus, select:focus { border-color:#5b7091; }
-    .err-txt { color:#f87171; font-size:12px; font-weight:600; margin-top:8px; display:none; }
-
-    .stats-grid {
-      display:grid; grid-template-columns:repeat(4, minmax(0, 1fr));
-      gap:10px; margin-bottom:14px;
-    }
-    @media (max-width:760px) { .stats-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-    .stat {
-      background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px;
-    }
-    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px; }
-    .stat .v { font-size:20px; font-weight:900; margin-top:4px; }
-
-    .tabs {
-      display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;
-      border-bottom:1px solid var(--line); padding-bottom:10px;
-    }
-    .tab-btn {
-      background:var(--panel); color:var(--muted); border:1px solid var(--line);
-      border-radius:6px; padding:8px 13px; font-size:12.5px; font-weight:800; cursor:pointer;
-    }
-    .tab-btn.active { background:#1f283a; color:#ffffff; border-color:#64748b; }
-
-    .toolbar {
-      display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;
-      margin-bottom:12px;
-    }
-    .toolbar-left { display:flex; gap:8px; flex-wrap:wrap; flex:1 1 320px; }
-    .toolbar-left input { max-width:260px; }
-    .toolbar-left select { max-width:170px; }
-
-    .card-list { display:flex; flex-direction:column; gap:10px; }
-    .req-card {
-      background:var(--panel); border:1px solid var(--line); border-radius:8px;
-      padding:13px; display:grid; grid-template-columns:92px 1fr auto; gap:12px; align-items:center;
-    }
-    @media (max-width:680px) {
-      .req-card { grid-template-columns:72px 1fr; }
-      .req-actions { grid-column:1 / -1; display:flex; gap:8px; flex-wrap:wrap; }
-    }
-    .thumb {
-      width:100%; aspect-ratio:1 / 1; border-radius:6px; object-fit:cover;
-      background:#0c0f16; border:1px solid #2b3446; cursor:pointer;
-    }
-    .thumb-empty {
-      width:100%; aspect-ratio:1 / 1; border-radius:6px;
-      background:#0c0f16; border:1px dashed #334155;
-      display:flex; align-items:center; justify-content:center;
-      color:#64748b; font-size:10.5px; font-weight:700; text-align:center; padding:4px;
-    }
-    .meta-top { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .amt { font-size:15px; font-weight:900; }
-    .badge {
-      font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px;
-      border:1px solid transparent; text-transform:uppercase;
-    }
-    .st-PENDING { color:var(--yellow); background:rgba(234,179,8,0.12); border-color:rgba(234,179,8,0.45); }
-    .st-APPROVED { color:var(--green); background:rgba(34,197,94,0.12); border-color:rgba(34,197,94,0.45); }
-    .st-REJECTED { color:var(--red); background:rgba(239,68,68,0.12); border-color:rgba(239,68,68,0.45); }
-    .meta-sub { font-size:12px; color:var(--muted); margin-top:4px; word-break:break-word; }
-    .req-actions { display:flex; flex-direction:column; gap:6px; }
-
-    .user-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
-    @media (max-width:720px) { .user-grid { grid-template-columns:1fr; } }
-    .user-card {
-      background:var(--panel); border:1px solid var(--line); border-radius:8px;
-      padding:12px; display:flex; flex-direction:column; gap:10px;
-    }
-    .user-row { display:flex; align-items:center; gap:10px; }
-    .avatar {
-      width:44px; height:44px; border-radius:999px; object-fit:cover;
-      background:#1e2636; border:1px solid #3b4963;
-      display:flex; align-items:center; justify-content:center;
-      font-weight:800; font-size:13px; color:#e2e8f0; flex-shrink:0;
-    }
-    .adj-row { display:flex; gap:6px; flex-wrap:wrap; }
-    .adj-row input { width:110px; padding:7px 9px; font-size:12.5px; }
-
-    /* Lightbox */
-    .lb-bg {
-      position:fixed; inset:0; z-index:60; background:rgba(5,7,11,0.88);
-      display:none; align-items:center; justify-content:center; padding:16px;
-    }
-    .lb-card {
-      max-width:520px; width:100%; background:var(--panel); border:1px solid var(--line);
-      border-radius:10px; padding:12px;
-    }
-    .lb-card img { width:100%; max-height:72vh; object-fit:contain; border-radius:6px; background:#090c12; }
-    .lb-foot { display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px; }
+    .wrap { max-width:980px; margin:0 auto; padding:14px 12px 72px; }
+    .lock-card { max-width:380px; margin:56px auto; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px; }
+    input { width:100%; background:#0c0f16; border:1px solid #2d384c; color:#fff; border-radius:6px; padding:10px 12px; font-size:13.5px; outline:none; }
+    .muted { color:var(--muted); font-size:12px; }
+    .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:14px; }
+    @media (max-width:720px) { .stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    .stat { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:11px; }
+    .stat .k { font-size:10.5px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:19px; font-weight:900; margin-top:4px; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    .tab { background:var(--panel); color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:8px 13px; font-size:12.5px; font-weight:800; cursor:pointer; }
+    .tab.active { background:#1f283a; color:#fff; border-color:#64748b; }
+    .list { display:flex; flex-direction:column; gap:10px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; display:grid; grid-template-columns:84px 1fr auto; gap:12px; align-items:center; }
+    @media (max-width:640px) { .card { grid-template-columns:68px 1fr; } .actions { grid-column:1 / -1; display:flex; gap:8px; flex-wrap:wrap; } }
+    .thumb { width:100%; aspect-ratio:1/1; border-radius:6px; object-fit:cover; border:1px solid #2b3446; cursor:pointer; background:#0c0f16; }
+    .empty { width:100%; aspect-ratio:1/1; border-radius:6px; border:1px dashed #334155; display:flex; align-items:center; justify-content:center; color:#64748b; font-size:10.5px; }
+    .badge { font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px; margin-left:6px; }
+    .PENDING { color:var(--yellow); background:rgba(234,179,8,0.14); }
+    .APPROVED { color:var(--green); background:rgba(34,197,94,0.14); }
+    .REJECTED { color:var(--red); background:rgba(239,68,68,0.14); }
+    .actions { display:flex; flex-direction:column; gap:6px; }
+    .users-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    @media (max-width:700px) { .users-grid { grid-template-columns:1fr; } }
+    .u-card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:10px; }
+    .u-top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .u-left { display:flex; align-items:center; gap:10px; min-width:0; }
+    .avatar { width:44px; height:44px; border-radius:999px; object-fit:cover; background:#1e2636; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0; }
+    .adj { display:flex; gap:6px; }
+    .adj input { width:110px; padding:7px 9px; font-size:12.5px; }
+    .lb { position:fixed; inset:0; z-index:50; background:rgba(5,7,11,0.9); display:none; align-items:center; justify-content:center; padding:14px; }
+    .lb img { max-width:94vw; max-height:82vh; border-radius:8px; }
+    .msg { color:#4ade80; font-size:12px; margin-bottom:10px; min-height:16px; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div style="display:flex;align-items:center;">
-      <div class="brand">WIN<span class="brand-num">2</span>EARN</div>
-      <span class="brand-tag">Admin Panel</span>
-    </div>
-    <div class="top-actions">
+    <div class="brand">WIN<span>2</span>EARN ADMIN</div>
+    <div style="display:flex;gap:8px;">
       <a class="btn btn-sm" href="./index.html">Lobby</a>
-      <button class="btn btn-sm" id="refreshBtn" onclick="renderAll()" style="display:none;">Refresh</button>
-      <button class="btn btn-sm" id="lockBtn" onclick="lockAdmin()" style="display:none;">Lock</button>
+      <button class="btn btn-sm" onclick="loadAll()">Refresh</button>
+      <button class="btn btn-sm" onclick="lock()">Lock</button>
     </div>
   </header>
 
   <div class="wrap">
-    <!-- Passcode Gate -->
-    <div class="lock-card" id="lockScreen">
-      <div class="muted" style="text-transform:uppercase;letter-spacing:0.7px;font-weight:800;margin-bottom:4px;">Restricted Access</div>
-      <h2>Admin Sign In</h2>
-      <div class="muted" style="margin-bottom:12px;">Default PIN: <b>2026</b> (change <code>ADMIN_PIN</code> in code before production).</div>
-      <input id="adminPinInput" type="password" placeholder="Enter Admin PIN" />
-      <button class="btn btn-gold" style="width:100%;justify-content:center;margin-top:10px;padding:10px;" onclick="unlockAdmin()">Unlock Panel</button>
-      <div class="err-txt" id="pinErr">Invalid PIN.</div>
+    <div class="lock-card" id="lockBox">
+      <h3 style="margin:0 0 6px;">Admin PIN</h3>
+      <input id="pinInput" type="password" placeholder="Enter PIN" />
+      <button class="btn btn-gold" style="width:100%;margin-top:10px;padding:10px;" onclick="unlock()">Unlock</button>
+      <div id="pinErr" style="color:#f87171;font-size:12px;margin-top:8px;display:none;">Wrong PIN</div>
     </div>
 
-    <!-- Main Dashboard -->
-    <div id="adminDashboard" style="display:none;">
-      <div class="stats-grid">
-        <div class="stat">
-          <div class="k">Pending Deposits</div>
-          <div class="v" id="stPendDep" style="color:var(--yellow);">0</div>
-        </div>
-        <div class="stat">
-          <div class="k">Pending Withdrawals</div>
-          <div class="v" id="stPendWd" style="color:var(--red);">0</div>
-        </div>
-        <div class="stat">
-          <div class="k">Approved Deposits</div>
-          <div class="v" id="stApprDep" style="color:var(--green);">₹0</div>
-        </div>
-        <div class="stat">
-          <div class="k">Local Wallet Bal</div>
-          <div class="v" id="stLocalBal" style="color:var(--gold2);">₹0</div>
-        </div>
+    <div id="panel" style="display:none;">
+      <div class="msg" id="statusMsg"></div>
+      <div class="stats">
+        <div class="stat"><div class="k">Pending Deposits</div><div class="v" id="stPendDep" style="color:var(--yellow);">0</div></div>
+        <div class="stat"><div class="k">Pending Withdrawals</div><div class="v" id="stPendWd" style="color:var(--red);">0</div></div>
+        <div class="stat"><div class="k">Approved Deposits</div><div class="v" id="stApprDep" style="color:var(--green);">₹0</div></div>
+        <div class="stat"><div class="k">Total Wallets Bal</div><div class="v" id="stTotalBal" style="color:var(--gold2);">₹0</div></div>
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" data-tab="deposits" onclick="switchTab('deposits')">Deposits</button>
-        <button class="tab-btn" data-tab="withdrawals" onclick="switchTab('withdrawals')">Withdrawals</button>
-        <button class="tab-btn" data-tab="users" onclick="switchTab('users')">Users &amp; Wallets</button>
-        <button class="tab-btn" data-tab="tools" onclick="switchTab('tools')">Backup &amp; Tools</button>
+        <button class="tab active" data-t="deposits" onclick="setTab('deposits')">Deposits</button>
+        <button class="tab" data-t="withdrawals" onclick="setTab('withdrawals')">Withdrawals</button>
+        <button class="tab" data-t="users" onclick="setTab('users')">Users &amp; Wallets</button>
       </div>
 
-      <!-- Deposits Tab -->
-      <section id="tab-deposits">
-        <div class="toolbar">
-          <div class="toolbar-left">
-            <input id="depSearch" type="text" placeholder="Search UTR or user..." oninput="renderDeposits()" />
-            <select id="depFilter" onchange="renderDeposits()">
-              <option value="ALL">All Status</option>
-              <option value="PENDING" selected>Pending</option>
-              <option value="APPROVED">Approved</option>
-              <option value="REJECTED">Rejected</option>
-            </select>
-          </div>
-          <div class="muted" id="depCountTxt">0 records</div>
-        </div>
-        <div class="card-list" id="depositsList"></div>
-      </section>
-
-      <!-- Withdrawals Tab -->
-      <section id="tab-withdrawals" style="display:none;">
-        <div class="toolbar">
-          <div class="toolbar-left">
-            <input id="wdSearch" type="text" placeholder="Search ID or user..." oninput="renderWithdrawals()" />
-            <select id="wdFilter" onchange="renderWithdrawals()">
-              <option value="ALL">All Status</option>
-              <option value="PENDING" selected>Pending</option>
-              <option value="APPROVED">Approved</option>
-              <option value="REJECTED">Rejected</option>
-            </select>
-          </div>
-          <div class="muted" id="wdCountTxt">0 records</div>
-        </div>
-        <div class="card-list" id="withdrawalsList"></div>
-      </section>
-
-      <!-- Users Tab -->
-      <section id="tab-users" style="display:none;">
-        <div class="toolbar">
-          <div class="toolbar-left">
-            <input id="userSearch" type="text" placeholder="Search mobile or ID..." oninput="renderUsers()" />
-            <button class="btn btn-sm" onclick="syncSupabaseWallets()">Sync Supabase Wallets</button>
-          </div>
-          <div class="muted" id="syncStatusTxt">Local cache active</div>
-        </div>
-        <div class="user-grid" id="usersList"></div>
-      </section>
-
-      <!-- Tools Tab -->
-      <section id="tab-tools" style="display:none;">
-        <div class="stat" style="display:flex;flex-direction:column;gap:12px;">
-          <div>
-            <div class="amt">Export / Backup</div>
-            <div class="muted">Download deposits, withdrawals, balance, and avatars as JSON.</div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-gold" onclick="exportBackup()">Download JSON Backup</button>
-            <button class="btn btn-reject" onclick="clearProcessedHistory()">Clear Approved/Rejected History</button>
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <!-- Image Lightbox -->
-  <div class="lb-bg" id="lightbox" onclick="if(event.target===this)closeLightbox()">
-    <div class="lb-card">
-      <img id="lbImg" alt="Proof Preview" />
-      <div class="lb-foot">
-        <span class="muted" id="lbCaption">Proof</span>
-        <button class="btn btn-sm" onclick="closeLightbox()">Close</button>
+      <div id="tab-deposits" class="list"></div>
+      <div id="tab-withdrawals" class="list" style="display:none;"></div>
+      <div id="tab-users" style="display:none;">
+        <input id="userSearch" placeholder="Search mobile or ID..." oninput="renderUsers()" style="margin-bottom:10px;" />
+        <div class="users-grid" id="usersGrid"></div>
       </div>
     </div>
   </div>
+
+  <div class="lb" id="lb" onclick="this.style.display='none'"><img id="lbImg" alt="Preview" /></div>
 
   <script>
     const ADMIN_PIN = "2026";
-    const ADMIN_AUTH_KEY = "w2e_admin_unlocked_v1";
     const SUPABASE_URL = "https://djtlsagnookrciqhruiw.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_eXHfNWwFz-aJLtskkPJ_DA_-DIixi4o";
-
-    const WALLET_KEYS = {
-      bal: "w2e_demo_bal",
-      deposits: "w2e_deposits_v1",
-      withdrawals: "w2e_withdrawals_v1",
-      lockedDeposit: "w2e_locked_deposit_v1",
-      wagered: "w2e_wagered_v1"
-    };
-    const AVATAR_MAP_KEY = "w2e_user_avatars_v1";
-
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    let supaWallets = [];
-    let currentTab = "deposits";
 
-    function loadJSON(key, fallback) {
-      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
-      catch { return fallback; }
-    }
-    function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+    const CLEAN_FLAG = "w2e_prod_cleaned_v1";
+    const LEGACY_KEYS = ["w2e_demo_bal", "w2e_deposits_v1", "w2e_withdrawals_v1", "w2e_locked_deposit_v1", "w2e_wagered_v1"];
 
-    function unlockAdmin() {
-      const pin = (adminPinInput.value || "").trim();
-      if (pin !== ADMIN_PIN) {
-        pinErr.style.display = "block";
-        return;
-      }
-      pinErr.style.display = "none";
-      sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
-      showDashboard();
+    let requests = [];
+    let wallets = [];
+
+    function purgeLegacyLocalOnce() {
+      if (localStorage.getItem(CLEAN_FLAG) === "1") return;
+      LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
+      localStorage.setItem(CLEAN_FLAG, "1");
     }
 
-    function lockAdmin() {
-      sessionStorage.removeItem(ADMIN_AUTH_KEY);
-      adminDashboard.style.display = "none";
-      lockScreen.style.display = "block";
-      refreshBtn.style.display = "none";
-      lockBtn.style.display = "none";
-    }
+    function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+    function setMsg(t) { statusMsg.textContent = t; setTimeout(() => { if (statusMsg.textContent === t) statusMsg.textContent = ""; }, 3500); }
+    function openImg(src) { if (!src) return; lbImg.src = src; lb.style.display = "flex"; }
 
-    function showDashboard() {
-      lockScreen.style.display = "none";
-      adminDashboard.style.display = "block";
-      refreshBtn.style.display = "inline-flex";
-      lockBtn.style.display = "inline-flex";
-      renderAll();
-      syncSupabaseWallets();
+    function unlock() {
+      if (pinInput.value.trim() !== ADMIN_PIN) { pinErr.style.display = "block"; return; }
+      purgeLegacyLocalOnce();
+      sessionStorage.setItem("w2e_admin_ok", "1");
+      showPanel();
     }
+    function lock() { sessionStorage.removeItem("w2e_admin_ok"); panel.style.display = "none"; lockBox.style.display = "block"; }
+    function showPanel() { lockBox.style.display = "none"; panel.style.display = "block"; loadAll(); }
 
-    function switchTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      ["deposits", "withdrawals", "users", "tools"].forEach(id => {
-        document.getElementById("tab-" + id).style.display = id === tab ? "block" : "none";
+    function setTab(t) {
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.t === t));
+      ["deposits", "withdrawals", "users"].forEach(id => {
+        document.getElementById("tab-" + id).style.display = id === t ? (id === "users" ? "block" : "flex") : "none";
       });
     }
 
-    function openLightbox(src, caption) {
-      if (!src) return;
-      lbImg.src = src;
-      lbCaption.textContent = caption || "Proof";
-      lightbox.style.display = "flex";
-    }
-    function closeLightbox() {
-      lightbox.style.display = "none";
-      lbImg.src = "";
+    async function loadAll() {
+      try {
+        const { data, error } = await sb.from("admin_requests").select("*").order("created_at", { ascending: false }).limit(200);
+        requests = (!error && Array.isArray(data)) ? data : [];
+      } catch (_) { requests = []; }
+
+      try {
+        const { data, error } = await sb.from("wallets").select("id,username,coins,updated_at").order("updated_at", { ascending: false }).limit(200);
+        wallets = (!error && Array.isArray(data)) ? data : [];
+      } catch (_) { wallets = []; }
+
+      renderStats();
+      renderRequests("deposit", "tab-deposits");
+      renderRequests("withdrawal", "tab-withdrawals");
+      renderUsers();
     }
 
     function renderStats() {
-      const deps = loadJSON(WALLET_KEYS.deposits, []);
-      const wds = loadJSON(WALLET_KEYS.withdrawals, []);
-      const bal = Math.max(0, Number(localStorage.getItem(WALLET_KEYS.bal) || 0));
-
+      const deps = requests.filter(r => r.kind === "deposit");
+      const wds = requests.filter(r => r.kind === "withdrawal");
       stPendDep.textContent = deps.filter(d => d.status === "PENDING").length;
       stPendWd.textContent = wds.filter(w => w.status === "PENDING").length;
-      const approvedSum = deps
-        .filter(d => d.status === "APPROVED")
-        .reduce((acc, d) => acc + Number(d.amount || 0), 0);
-      stApprDep.textContent = `₹${approvedSum}`;
-      stLocalBal.textContent = `₹${bal}`;
+      const apprSum = deps.filter(d => d.status === "APPROVED").reduce((s, d) => s + Number(d.amount || 0), 0);
+      const totalBal = wallets.reduce((s, w) => s + Number(w.coins || 0), 0);
+      stApprDep.textContent = `₹${apprSum}`;
+      stTotalBal.textContent = `₹${totalBal}`;
     }
 
-    function renderDeposits() {
-      const q = (depSearch.value || "").trim().toLowerCase();
-      const filter = depFilter.value;
-      const list = loadJSON(WALLET_KEYS.deposits, []).filter(d => {
-        const matchSt = filter === "ALL" || d.status === filter;
-        const hay = `${d.id || ""} ${d.user || ""} ${d.utr || ""}`.toLowerCase();
-        return matchSt && (!q || hay.includes(q));
-      });
-      depCountTxt.textContent = `${list.length} records`;
+    function renderRequests(kind, elId) {
+      const list = requests.filter(r => r.kind === kind);
+      const el = document.getElementById(elId);
+      if (!list.length) { el.innerHTML = `<div class="muted">No ${kind} requests.</div>`; return; }
 
-      if (!list.length) {
-        depositsList.innerHTML = `<div class="muted">No deposit requests match.</div>`;
-        return;
-      }
-
-      depositsList.innerHTML = list.map(d => {
-        const proofHtml = d.proofDataUrl
-          ? `<img class="thumb" src="${d.proofDataUrl}" alt="UTR Proof" onclick="openLightbox(this.src, 'Deposit ${d.id} • UTR ${d.utr || ""}')" />`
-          : `<div class="thumb-empty">No Proof</div>`;
-        const actions = d.status === "PENDING"
-          ? `
-            <button class="btn btn-sm btn-approve" onclick="approveDeposit('${d.id}')">Approve</button>
-            <button class="btn btn-sm btn-reject" onclick="rejectDeposit('${d.id}')">Reject</button>
-          `
-          : `<button class="btn btn-sm" onclick="deleteDeposit('${d.id}')">Delete</button>`;
-
-        return `
-          <div class="req-card">
-            ${proofHtml}
-            <div>
-              <div class="meta-top">
-                <span class="amt">₹${Number(d.amount || 0)}</span>
-                ${d.bonus ? `<span class="badge" style="color:var(--gold2);background:rgba(220,169,67,0.12);border-color:rgba(220,169,67,0.4);">+₹${d.bonus} Bonus</span>` : ""}
-                <span class="badge st-${d.status}">${d.status}</span>
-              </div>
-              <div class="meta-sub">User: <b>${escapeHtml(d.user || "User")}</b> • UTR: <b>${escapeHtml(d.utr || "-")}</b></div>
-              <div class="meta-sub">ID: ${escapeHtml(d.id || "")} • ${escapeHtml(d.time || "")}</div>
-            </div>
-            <div class="req-actions">${actions}</div>
+      el.innerHTML = list.map(r => `
+        <div class="card">
+          ${r.proof_url ? `<img class="thumb" src="${r.proof_url}" onclick="openImg(this.src)" />` : `<div class="empty">No SS</div>`}
+          <div>
+            <div><b>₹${Number(r.amount || 0)}</b> ${r.bonus ? `<span class="muted">(+₹${r.bonus} bonus)</span>` : ""} <span class="badge ${r.status}">${r.status}</span></div>
+            <div class="muted" style="margin-top:4px;">User: <b>${esc(r.user_label)}</b>${r.utr ? ` • UTR: <b>${esc(r.utr)}</b>` : ""}</div>
+            <div class="muted">${esc(r.created_at ? new Date(r.created_at).toLocaleString() : "")}</div>
           </div>
-        `;
-      }).join("");
-    }
-
-    function approveDeposit(id) {
-      const deps = loadJSON(WALLET_KEYS.deposits, []);
-      const item = deps.find(d => d.id === id);
-      if (!item || item.status !== "PENDING") return;
-
-      const amt = Math.max(0, Number(item.amount || 0));
-      const bonus = Math.max(0, Number(item.bonus || 0));
-      const curBal = Math.max(0, Number(localStorage.getItem(WALLET_KEYS.bal) || 0));
-      const curLocked = Math.max(0, Number(localStorage.getItem(WALLET_KEYS.lockedDeposit) || 0));
-
-      localStorage.setItem(WALLET_KEYS.bal, String(curBal + amt + bonus));
-      localStorage.setItem(WALLET_KEYS.lockedDeposit, String(curLocked + amt));
-      item.status = "APPROVED";
-      saveJSON(WALLET_KEYS.deposits, deps);
-      renderAll();
-    }
-
-    function rejectDeposit(id) {
-      const deps = loadJSON(WALLET_KEYS.deposits, []);
-      const item = deps.find(d => d.id === id);
-      if (!item || item.status !== "PENDING") return;
-      item.status = "REJECTED";
-      saveJSON(WALLET_KEYS.deposits, deps);
-      renderAll();
-    }
-
-    function deleteDeposit(id) {
-      const deps = loadJSON(WALLET_KEYS.deposits, []).filter(d => d.id !== id);
-      saveJSON(WALLET_KEYS.deposits, deps);
-      renderAll();
-    }
-
-    function renderWithdrawals() {
-      const q = (wdSearch.value || "").trim().toLowerCase();
-      const filter = wdFilter.value;
-      const list = loadJSON(WALLET_KEYS.withdrawals, []).filter(w => {
-        const matchSt = filter === "ALL" || w.status === filter;
-        const hay = `${w.id || ""} ${w.user || ""}`.toLowerCase();
-        return matchSt && (!q || hay.includes(q));
-      });
-      wdCountTxt.textContent = `${list.length} records`;
-
-      if (!list.length) {
-        withdrawalsList.innerHTML = `<div class="muted">No withdrawal requests match.</div>`;
-        return;
-      }
-
-      withdrawalsList.innerHTML = list.map(w => {
-        const qrHtml = w.qrDataUrl
-          ? `<img class="thumb" src="${w.qrDataUrl}" alt="User QR" onclick="openLightbox(this.src, 'Withdraw ${w.id} • ₹${w.amount}')" />`
-          : `<div class="thumb-empty">No QR</div>`;
-        const actions = w.status === "PENDING"
-          ? `
-            <button class="btn btn-sm btn-approve" onclick="approveWithdraw('${w.id}')">Approve</button>
-            <button class="btn btn-sm btn-reject" onclick="rejectWithdraw('${w.id}', true)">Reject &amp; Refund</button>
-          `
-          : `<button class="btn btn-sm" onclick="deleteWithdraw('${w.id}')">Delete</button>`;
-
-        return `
-          <div class="req-card">
-            ${qrHtml}
-            <div>
-              <div class="meta-top">
-                <span class="amt">₹${Number(w.amount || 0)}</span>
-                <span class="badge st-${w.status}">${w.status}</span>
-              </div>
-              <div class="meta-sub">User: <b>${escapeHtml(w.user || "User")}</b></div>
-              <div class="meta-sub">ID: ${escapeHtml(w.id || "")} • ${escapeHtml(w.time || "")}</div>
-            </div>
-            <div class="req-actions">${actions}</div>
+          <div class="actions">
+            ${r.status === "PENDING" ? `
+              <button class="btn btn-sm btn-ok" onclick="decide('${r.id}','APPROVED')">Approve</button>
+              <button class="btn btn-sm btn-no" onclick="decide('${r.id}','REJECTED')">Reject</button>
+            ` : `<span class="muted">${r.status}</span>`}
           </div>
-        `;
-      }).join("");
+        </div>
+      `).join("");
     }
 
-    function approveWithdraw(id) {
-      const wds = loadJSON(WALLET_KEYS.withdrawals, []);
-      const item = wds.find(w => w.id === id);
-      if (!item || item.status !== "PENDING") return;
-      item.status = "APPROVED";
-      saveJSON(WALLET_KEYS.withdrawals, wds);
-      renderAll();
-    }
+    async function decide(id, status) {
+      const r = requests.find(x => x.id === id);
+      if (!r || r.status !== "PENDING") return;
 
-    function rejectWithdraw(id, refund = true) {
-      const wds = loadJSON(WALLET_KEYS.withdrawals, []);
-      const item = wds.find(w => w.id === id);
-      if (!item || item.status !== "PENDING") return;
-      item.status = "REJECTED";
-      if (refund) {
-        const curBal = Math.max(0, Number(localStorage.getItem(WALLET_KEYS.bal) || 0));
-        localStorage.setItem(WALLET_KEYS.bal, String(curBal + Number(item.amount || 0)));
+      const amt = Number(r.amount || 0);
+      const bonus = Number(r.bonus || 0);
+
+      if (status === "APPROVED" && r.kind === "deposit") {
+        await creditWallet(r.user_id, r.user_label, amt + bonus);
+      } else if (status === "REJECTED" && r.kind === "withdrawal") {
+        await creditWallet(r.user_id, r.user_label, amt);
       }
-      saveJSON(WALLET_KEYS.withdrawals, wds);
-      renderAll();
+
+      const { error } = await sb.from("admin_requests").update({ status }).eq("id", id);
+      if (error) { setMsg("Update failed: " + error.message); return; }
+
+      setMsg(`${r.kind} ${status.toLowerCase()}`);
+      loadAll();
     }
 
-    function deleteWithdraw(id) {
-      const wds = loadJSON(WALLET_KEYS.withdrawals, []).filter(w => w.id !== id);
-      saveJSON(WALLET_KEYS.withdrawals, wds);
-      renderAll();
-    }
-
-    async function syncSupabaseWallets() {
-      syncStatusTxt.textContent = "Syncing...";
-      try {
-        const { data, error } = await sb.from("wallets").select("id,username,coins,updated_at").order("updated_at", { ascending: false }).limit(50);
-        if (error) {
-          syncStatusTxt.textContent = "Supabase read restricted (RLS) — showing local";
-          renderUsers();
-          return;
-        }
-        supaWallets = Array.isArray(data) ? data : [];
-        syncStatusTxt.textContent = `Synced (${supaWallets.length} wallets)`;
-        renderUsers();
-      } catch (_) {
-        syncStatusTxt.textContent = "Offline — showing local";
-        renderUsers();
-      }
+    async function creditWallet(userId, userLabel, delta) {
+      if (!userId) return;
+      const row = wallets.find(w => w.id === userId);
+      const nextCoins = Math.max(0, Number(row?.coins || 0) + delta);
+      await sb.from("wallets").upsert({
+        id: userId,
+        username: row?.username || userLabel || userId,
+        coins: nextCoins,
+        updated_at: new Date().toISOString()
+      });
     }
 
     function renderUsers() {
       const q = (userSearch.value || "").trim().toLowerCase();
-      const avatars = loadJSON(AVATAR_MAP_KEY, {});
-      const localLabel = localStorage.getItem("w2e_user_label") || "Current User";
-      const localBal = Math.max(0, Number(localStorage.getItem(WALLET_KEYS.bal) || 0));
+      const rows = wallets
+        .map(w => ({ id: w.id, username: w.username || w.id, coins: Number(w.coins || 0) }))
+        .filter(r => !q || `${r.username} ${r.id}`.toLowerCase().includes(q));
 
-      const rows = [
-        { id: "local", username: localLabel, coins: localBal, isLocal: true },
-        ...supaWallets.map(w => ({ id: w.id, username: w.username || w.id, coins: Number(w.coins || 0), isLocal: false }))
-      ].filter(r => !q || `${r.username} ${r.id}`.toLowerCase().includes(q));
+      if (!rows.length) { usersGrid.innerHTML = `<div class="muted">No users in wallets.</div>`; return; }
 
-      usersList.innerHTML = rows.map(r => {
+      usersGrid.innerHTML = rows.map(r => {
         const digits = String(r.username || "").replace(/\D/g, "");
-        const avSrc = avatars[r.id] || (digits ? avatars[digits] : "") || "";
-        const avHtml = avSrc
-          ? `<img class="avatar" src="${avSrc}" alt="Avatar" onclick="openLightbox(this.src, '${escapeHtml(r.username)}')" style="cursor:pointer;" />`
-          : `<div class="avatar">${escapeHtml((digits || r.username || "U").slice(-2).toUpperCase())}</div>`;
-
         return `
-          <div class="user-card">
-            <div class="user-row">
-              ${avHtml}
-              <div style="min-width:0;flex:1;">
-                <div class="amt" style="font-size:13.5px;">${escapeHtml(r.username)} ${r.isLocal ? `<span class="badge" style="color:#93c5fd;background:rgba(59,130,246,0.12);border-color:rgba(96,165,250,0.4);">Local</span>` : ""}</div>
-                <div class="muted">Balance: <b>₹${r.coins}</b></div>
+          <div class="u-card">
+            <div class="u-top">
+              <div class="u-left">
+                <div class="avatar">${esc((digits || "U").slice(-2))}</div>
+                <div style="min-width:0;">
+                  <div style="font-weight:800;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;">${esc(r.username)}</div>
+                  <div class="muted">Balance: <b>₹${r.coins}</b></div>
+                </div>
               </div>
+              <button class="btn btn-sm btn-no" onclick="deleteUser('${esc(r.id)}','${esc(r.username)}')">Delete ID</button>
             </div>
-            <div class="adj-row">
-              <input id="adj-${escapeHtml(r.id)}" type="number" placeholder="Amount" />
-              <button class="btn btn-sm btn-approve" onclick="adjustBalance('${escapeHtml(r.id)}', ${r.isLocal}, 1)">+ Add</button>
-              <button class="btn btn-sm btn-reject" onclick="adjustBalance('${escapeHtml(r.id)}', ${r.isLocal}, -1)">- Deduct</button>
+            <div class="adj">
+              <input id="amt-${esc(r.id)}" type="number" placeholder="Amount" />
+              <button class="btn btn-sm btn-ok" onclick="changeBal('${esc(r.id)}','${esc(r.username)}',1)">+ Add</button>
+              <button class="btn btn-sm btn-no" onclick="changeBal('${esc(r.id)}','${esc(r.username)}',-1)">- Deduct</button>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    async function adjustBalance(id, isLocal, sign) {
-      const inp = document.getElementById("adj-" + id);
-      const delta = Math.max(0, Number(inp?.value || 0)) * sign;
-      if (!delta) return;
-
-      if (isLocal) {
-        const cur = Math.max(0, Number(localStorage.getItem(WALLET_KEYS.bal) || 0));
-        localStorage.setItem(WALLET_KEYS.bal, String(Math.max(0, cur + delta)));
-      } else {
-        const row = supaWallets.find(w => w.id === id);
-        if (!row) return;
-        const nextCoins = Math.max(0, Number(row.coins || 0) + delta);
-        const { error } = await sb.from("wallets").update({ coins: nextCoins, updated_at: new Date().toISOString() }).eq("id", id);
-        if (error) {
-          alert("Supabase update failed: " + error.message);
-          return;
-        }
-        row.coins = nextCoins;
-      }
-      if (inp) inp.value = "";
-      renderAll();
+    async function changeBal(id, username, sign) {
+      const v = Math.max(0, Number(document.getElementById("amt-" + id)?.value || 0)) * sign;
+      if (!v) return;
+      await creditWallet(id, username, v);
+      setMsg("Balance updated");
+      loadAll();
     }
 
-    function exportBackup() {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        localBalance: Number(localStorage.getItem(WALLET_KEYS.bal) || 0),
-        lockedDeposit: Number(localStorage.getItem(WALLET_KEYS.lockedDeposit) || 0),
-        wagered: Number(localStorage.getItem(WALLET_KEYS.wagered) || 0),
-        deposits: loadJSON(WALLET_KEYS.deposits, []),
-        withdrawals: loadJSON(WALLET_KEYS.withdrawals, []),
-        avatars: loadJSON(AVATAR_MAP_KEY, {})
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `win2earn-backup-${Date.now()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+    async function deleteUser(id, username) {
+      if (!confirm(`Permanently delete ${username}?`)) return;
+      try { await sb.from("deleted_users").upsert({ user_id: id, deleted_at: new Date().toISOString() }); } catch (_) {}
+      try { await sb.from("wallets").delete().eq("id", id); } catch (_) {}
+      setMsg("User deleted");
+      loadAll();
     }
 
-    function clearProcessedHistory() {
-      if (!confirm("Delete all APPROVED and REJECTED deposit/withdrawal history?")) return;
-      const deps = loadJSON(WALLET_KEYS.deposits, []).filter(d => d.status === "PENDING");
-      const wds = loadJSON(WALLET_KEYS.withdrawals, []).filter(w => w.status === "PENDING");
-      saveJSON(WALLET_KEYS.deposits, deps);
-      saveJSON(WALLET_KEYS.withdrawals, wds);
-      renderAll();
-    }
-
-    function escapeHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
-
-    function renderAll() {
-      renderStats();
-      renderDeposits();
-      renderWithdrawals();
-      renderUsers();
-    }
-
-    adminPinInput.addEventListener("keydown", e => { if (e.key === "Enter") unlockAdmin(); });
-    if (sessionStorage.getItem(ADMIN_AUTH_KEY) === "1") showDashboard();
+    pinInput.addEventListener("keydown", e => { if (e.key === "Enter") unlock(); });
+    if (sessionStorage.getItem("w2e_admin_ok") === "1") { purgeLegacyLocalOnce(); showPanel(); }
   </script>
 </body>
 </html>
