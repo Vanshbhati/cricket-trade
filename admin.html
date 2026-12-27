@@ -50,6 +50,7 @@
     .avatar { width:44px; height:44px; border-radius:999px; object-fit:cover; background:#1e2636; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0; }
     .adj { display:flex; gap:6px; }
     .adj input { width:110px; padding:7px 9px; font-size:12.5px; }
+    .sec-box { max-width:420px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px; display:flex; flex-direction:column; gap:10px; }
     .lb { position:fixed; inset:0; z-index:50; background:rgba(5,7,11,0.9); display:none; align-items:center; justify-content:center; padding:14px; }
     .lb img { max-width:94vw; max-height:82vh; border-radius:8px; }
     .msg { color:#4ade80; font-size:12px; margin-bottom:10px; min-height:16px; }
@@ -86,6 +87,7 @@
         <button class="tab active" data-t="deposits" onclick="setTab('deposits')">Deposits</button>
         <button class="tab" data-t="withdrawals" onclick="setTab('withdrawals')">Withdrawals</button>
         <button class="tab" data-t="users" onclick="setTab('users')">Users &amp; Wallets</button>
+        <button class="tab" data-t="security" onclick="setTab('security')">Security</button>
       </div>
 
       <div id="tab-deposits" class="list"></div>
@@ -94,13 +96,28 @@
         <input id="userSearch" placeholder="Search mobile or ID..." oninput="renderUsers()" style="margin-bottom:10px;" />
         <div class="users-grid" id="usersGrid"></div>
       </div>
+      <div id="tab-security" style="display:none;">
+        <div class="sec-box">
+          <div style="font-weight:800;font-size:14px;">Change Admin PIN / Password</div>
+          <div class="muted">Saved in this browser. Clearing browser data resets it to default.</div>
+          <input id="curPinInput" type="password" placeholder="Current PIN" />
+          <input id="newPinInput" type="password" placeholder="New PIN (min 4 chars)" />
+          <input id="confirmPinInput" type="password" placeholder="Confirm New PIN" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-gold" onclick="changeAdminPin()">Update PIN</button>
+            <button class="btn" onclick="resetAdminPin()">Reset to Default</button>
+          </div>
+          <div id="secMsg" class="muted"></div>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="lb" id="lb" onclick="this.style.display='none'"><img id="lbImg" alt="Preview" /></div>
 
   <script>
-    const ADMIN_PIN = "2026";
+    const DEFAULT_ADMIN_PIN = "2026";
+    const PIN_STORAGE_KEY = "w2e_admin_pin_v1";
     const SUPABASE_URL = "https://djtlsagnookrciqhruiw.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_eXHfNWwFz-aJLtskkPJ_DA_-DIixi4o";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -110,6 +127,11 @@
 
     let requests = [];
     let wallets = [];
+
+    function getAdminPin() {
+      const saved = (localStorage.getItem(PIN_STORAGE_KEY) || "").trim();
+      return saved || DEFAULT_ADMIN_PIN;
+    }
 
     function purgeLegacyLocalOnce() {
       if (localStorage.getItem(CLEAN_FLAG) === "1") return;
@@ -122,7 +144,8 @@
     function openImg(src) { if (!src) return; lbImg.src = src; lb.style.display = "flex"; }
 
     function unlock() {
-      if (pinInput.value.trim() !== ADMIN_PIN) { pinErr.style.display = "block"; return; }
+      if (pinInput.value.trim() !== getAdminPin()) { pinErr.style.display = "block"; return; }
+      pinErr.style.display = "none";
       purgeLegacyLocalOnce();
       sessionStorage.setItem("w2e_admin_ok", "1");
       showPanel();
@@ -130,10 +153,50 @@
     function lock() { sessionStorage.removeItem("w2e_admin_ok"); panel.style.display = "none"; lockBox.style.display = "block"; }
     function showPanel() { lockBox.style.display = "none"; panel.style.display = "block"; loadAll(); }
 
+    function changeAdminPin() {
+      const cur = (curPinInput.value || "").trim();
+      const next = (newPinInput.value || "").trim();
+      const conf = (confirmPinInput.value || "").trim();
+
+      if (cur !== getAdminPin()) {
+        secMsg.style.color = "#f87171";
+        secMsg.textContent = "Current PIN galat hai.";
+        return;
+      }
+      if (next.length < 4) {
+        secMsg.style.color = "#f87171";
+        secMsg.textContent = "New PIN kam se kam 4 characters ka hona chahiye.";
+        return;
+      }
+      if (next !== conf) {
+        secMsg.style.color = "#f87171";
+        secMsg.textContent = "New PIN aur Confirm PIN match nahi kar rahe.";
+        return;
+      }
+
+      localStorage.setItem(PIN_STORAGE_KEY, next);
+      curPinInput.value = "";
+      newPinInput.value = "";
+      confirmPinInput.value = "";
+      secMsg.style.color = "#4ade80";
+      secMsg.textContent = "Admin PIN update ho gaya.";
+      setMsg("Admin PIN updated");
+    }
+
+    function resetAdminPin() {
+      localStorage.removeItem(PIN_STORAGE_KEY);
+      curPinInput.value = "";
+      newPinInput.value = "";
+      confirmPinInput.value = "";
+      secMsg.style.color = "#f5d388";
+      secMsg.textContent = "Default PIN restore ho gaya.";
+      setMsg("Admin PIN reset to default");
+    }
+
     function setTab(t) {
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.t === t));
-      ["deposits", "withdrawals", "users"].forEach(id => {
-        document.getElementById("tab-" + id).style.display = id === t ? (id === "users" ? "block" : "flex") : "none";
+      ["deposits", "withdrawals", "users", "security"].forEach(id => {
+        document.getElementById("tab-" + id).style.display = id === t ? (id === "users" || id === "security" ? "block" : "flex") : "none";
       });
     }
 
