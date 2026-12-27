@@ -828,6 +828,22 @@
       openDepositPage(1);
     }
 
+    async function pushAdminRequest(payload) {
+      try {
+        await sb.from("admin_requests").insert({
+          id: payload.id,
+          kind: payload.kind,
+          user_id: user?.id || null,
+          user_label: payload.user,
+          amount: Number(payload.amount || 0),
+          bonus: Number(payload.bonus || 0),
+          utr: payload.utr || null,
+          proof_url: payload.proof_url || "",
+          status: "PENDING"
+        });
+      } catch (_) {}
+    }
+
     async function submitDepositRequest() {
       if (!user) return openModal("login");
       const err = document.getElementById("depErr");
@@ -836,8 +852,7 @@
       const file = document.getElementById("depProofFile")?.files?.[0];
       if (!utr) return showBox(err, "Enter UTR number.");
       const proofDataUrl = await fileToDataUrl(file);
-      const list = loadJSON(WALLET_KEYS.deposits, []);
-      list.unshift({
+      const req = {
         id: "DEP-" + Date.now(),
         user: localStorage.getItem("w2e_user_label") || user?.email || "Guest User",
         amount: selectedDepositTier.amount,
@@ -846,8 +861,11 @@
         proofDataUrl,
         status: "PENDING",
         time: new Date().toLocaleString()
-      });
+      };
+      const list = loadJSON(WALLET_KEYS.deposits, []);
+      list.unshift(req);
       saveJSON(WALLET_KEYS.deposits, list);
+      await pushAdminRequest({ ...req, kind: "deposit", proof_url: proofDataUrl });
       openDepositPage(1);
     }
 
@@ -900,17 +918,23 @@
       if (amt > getLocalBal()) return showBox(err, "Insufficient balance.");
       if (!file) return showBox(err, "Upload your scanner/QR.");
       const qrDataUrl = await fileToDataUrl(file);
-      setLocalBal(getLocalBal() - amt);
-      const list = loadJSON(WALLET_KEYS.withdrawals, []);
-      list.unshift({
+      const nextBal = getLocalBal() - amt;
+      setLocalBal(nextBal);
+      try {
+        await sb.from("wallets").update({ coins: nextBal, updated_at: new Date().toISOString() }).eq("id", user.id);
+      } catch (_) {}
+      const req = {
         id: "WD-" + Date.now(),
         user: localStorage.getItem("w2e_user_label") || user?.email || "Guest User",
         amount: amt,
         qrDataUrl,
         status: "PENDING",
         time: new Date().toLocaleString()
-      });
+      };
+      const list = loadJSON(WALLET_KEYS.withdrawals, []);
+      list.unshift(req);
       saveJSON(WALLET_KEYS.withdrawals, list);
+      await pushAdminRequest({ ...req, kind: "withdrawal", bonus: 0, utr: null, proof_url: qrDataUrl });
       openWithdrawPage();
     }
 
@@ -1044,6 +1068,10 @@
 
     async function bootUser(u) {
       if (armTwelveHourLogout()) return;
+      try {
+        const { data: del } = await sb.from("deleted_users").select("user_id").eq("user_id", u.id).maybeSingle();
+        if (del) { await logout(); return; }
+      } catch (_) {}
       user = u; window.user = user;
       syncAuthState(true);
       guestActions.style.display = "none"; userActions.style.display = "flex"; userTag.textContent = "NEW RELEASE";
@@ -1051,8 +1079,7 @@
       let { data: w } = await sb.from("wallets").select("*").eq("id", u.id).maybeSingle();
       if (!w) { const ins = await sb.from("wallets").insert({ id: u.id, username: u.user_metadata?.mobile || u.email, coins: 0 }).select().single(); w = ins.data; }
       const coins = Number(w?.coins ?? 0);
-      localStorage.setItem(WALLET_KEYS.bal, String(coins));
-      balPill.textContent = `Bal: ${coins}`;
+      setLocalBal(coins);
     }
 
     ["loginMobile", "loginPass"].forEach((id) => {
